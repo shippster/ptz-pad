@@ -3,6 +3,13 @@
 Each version's notes appear in the app's update notice and on the GitHub release.
 Write them for the people running the cameras: what changed and what they need to do.
 
+## 1.18.0 (2026-12-05)
+
+- **New setup: 4. Director + camera operator.** Two Xbox controllers, two people. Controller 1 is the director: it moves its own camera, puts shots on preview (LB + D-pad up), cuts or transitions (LB + D-pad down / right) and goes live (Menu), just like Director mode. Controller 2 is a camera operator: it moves its own camera with the same layout, but preview, cut, auto and Go live are off on it (it buzzes if pressed).
+- **The director can preview the operator's shot.** In this setup, hold LB and press D-pad left on controller 1 to put controller 2's camera on preview, then cut or transition to it.
+- **To use it:** choose **4. Director + camera operator** at the top, then press any button on each controller. The first controller pressed is the director. If the wrong one is the director, click **Swap 1 and 2** in the Controller 2 bar.
+- Controller 2's camera follows the camera operator rule in TriCaster setup when it is live on program (slowed or locked), so the operator cannot jolt a live shot.
+
 ## 1.17.0 (2026-11-15)
 
 - **Updates install inside the app.** When a new version is out, click **Update now** in the update notice. PTZ Pad downloads it right there with a progress bar, then installs it and reopens by itself. No GitHub page, no installer to run. It only starts when you click, so it never restarts during a show. Works with the Windows installer and the Linux app. The Windows portable copy and the Mac app keep the Download button for now (macOS only allows apps to update themselves once they're code-signed).

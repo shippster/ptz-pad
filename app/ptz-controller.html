@@ -175,7 +175,7 @@ p{margin:0}
 .cam.add{min-width:auto;align-items:center;padding:0 16px;color:var(--muted);border-style:dashed;background:transparent}
 
 /* second controller */
-.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px;padding:0;border:0}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px;padding:0;border:0}
 .modes legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .mode{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:start;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
 .mode input{position:absolute;opacity:0;pointer-events:none}
@@ -187,6 +187,7 @@ p{margin:0}
 .mode:has(input:checked) .mn{background:var(--text);color:var(--bg)}
 .mode:has(input:focus-visible){outline:2px solid var(--amber);outline-offset:2px}
 .mode .pads{margin-left:6px;font:600 12px/1 var(--cond);color:var(--muted);letter-spacing:.03em}
+@media (max-width:1100px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.modes{grid-template-columns:1fr}}
 .opnote{font-size:13px;color:var(--muted);background:var(--well);border-left:3px solid var(--line);padding:8px 10px;border-radius:0 6px 6px 0;margin:0 0 10px}
 body.mode-op tr.dironly td{opacity:.5}
@@ -441,6 +442,7 @@ h2{font-size:16px;margin:0}
   <label class="mode"><input type="radio" name="mode" value="director" id="modeDirector"><span class="mn">1</span><b>Director<span class="pads">1 controller</span></b><span class="d">Everything in PTZ Pad: drive cameras, put shots on preview, take them and go live.</span></label>
   <label class="mode"><input type="radio" name="mode" value="operator" id="modeOperator"><span class="mn">2</span><b>One camera operator<span class="pads">1 controller</span></b><span class="d">Pick a camera and move it. Nothing goes to preview or program from here.</span></label>
   <label class="mode"><input type="radio" name="mode" value="two" id="modeTwo"><span class="mn">3</span><b>Two camera operators<span class="pads">2 controllers</span></b><span class="d">Two controllers, each moving its own camera at once. Neither can preview or take a shot.</span></label>
+  <label class="mode"><input type="radio" name="mode" value="dirop" id="modeDirOp"><span class="mn">4</span><b>Director + camera operator<span class="pads">2 controllers</span></b><span class="d">Controller 1 directs: moves, previews and takes shots. Controller 2 only moves its own camera.</span></label>
 </fieldset>
 
 <nav class="cams" id="camStrip" aria-label="Cameras"></nav>
@@ -737,6 +739,14 @@ h2{font-size:16px;margin:0}
       <tr><td>Xbox button</td><td>Does nothing on controller 2. The pop-up camera belongs to controller 1.</td></tr>
       <tr><td>Wrong controller?</td><td>Click <b>Swap 1 and 2</b> in the Controller 2 bar. <b>Buzz it</b> rumbles controller 2.</td></tr>
     </table>
+    <h2 style="margin-top:16px">Director + camera operator</h2>
+    <table class="map">
+      <tr><td>Turn it on</td><td>Choose <b>4. Director + camera operator</b> at the top, then press any button on each controller. The first one pressed is controller 1, the director.</td></tr>
+      <tr><td>Controller 1 (director)</td><td>Everything in Director mode: move its camera, <b>LB + D-pad up</b> preview, <b>LB + D-pad down / right</b> cut / auto, <b>Menu</b> go live, and the pop-up camera. The dashboard’s Preview, Cut and Go live buttons work too.</td></tr>
+      <tr><td>Hold LB + D-pad left</td><td>Director: put <b>controller 2’s camera</b> on preview, then LB + D-pad down (cut) or right (auto) to take it.</td></tr>
+      <tr><td>Controller 2 (camera operator)</td><td>Moves its own camera with the same layout. Preview, cut, auto and Go live are off on it; it buzzes if pressed.</td></tr>
+      <tr><td>Wrong controller?</td><td>Click <b>Swap 1 and 2</b> in the Controller 2 bar to make the other controller the director.</td></tr>
+    </table>
     <p class="keys">No controller? Use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to move (<kbd>Shift</kbd> for full speed), <kbd>E</kbd>/<kbd>Q</kbd> zoom, <kbd>R</kbd>/<kbd>F</kbd> focus, <kbd>1</kbd>–<kbd>8</kbd> presets (<kbd>Alt</kbd> to save), <kbd>H</kbd> home, <kbd>-</kbd>/<kbd>=</kbd> tracking fine tune, <kbd>T</kbd> auto-track, <kbd>L</kbd> lock on speaker, <kbd>Enter</kbd> go live, <kbd>P</kbd> preview on TriCaster, <kbd>C</kbd> cut (<kbd>Shift</kbd>+<kbd>C</kbd> auto), <kbd>[</kbd> <kbd>]</kbd> switch camera.</p>
   </div>
 
@@ -831,7 +841,7 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 const MIN_MOVE = 1 / 24;
 const mapSpeed = (v, top) => (!v || top <= 0 ? 0 : Math.sign(v) * (Math.min(MIN_MOVE, top) + Math.max(0, top - MIN_MOVE) * Math.min(1, Math.abs(v))));
 const uid = () => Math.random().toString(36).slice(2, 9);
-const APP_VERSION = '1.17.0'; // keep in step with package.json "version"
+const APP_VERSION = '1.18.0'; // keep in step with package.json "version"
 document.getElementById('appVersion').textContent = 'v' + APP_VERSION;
 document.title = `PTZ Pad ${APP_VERSION}`;
 // Present when running inside the PTZ Pad desktop app (built-in bridge).
@@ -1004,6 +1014,7 @@ const NONE = { interval: 1000, pt: (c, p, t) => ({ key: `${p},${t}`, stop: !p &&
 const DRIVERS = { usb: USBD, mevo: NONE, video: NONE, 'visca-sony': VISCA, 'visca-udp': VISCA, 'visca-tcp': VISCA, 'http-ptzoptics': PTZO, panasonic: PANA, axis: AXIS, custom: CUSTOM, ndi: NDI };
 
 /* ================= state ================= */
+const MODES = ['director', 'operator', 'two', 'dirop'];
 const DEFAULT_SETTINGS = { deadzone: 0.12, triggerDz: 0.08,
   tc: { on: false, ip: '', user: '', pass: '', follow: 'preview', protectDir: 'normal', protectOp: 'slow', mode: 'take', confirm: false, pick: true },
   track: { v: 2, framing: 'medium', shots: {}, fps: 20, autoZoom: true, speed: 0.3, smooth: 0.6, zone: 0.1, lost: 'hold', search: 'zoom', lostPreset: 1, lostAfter: 5, tune: 0, precision: 'rb', missFrames: 10, holdMatch: 0.6,
@@ -1032,7 +1043,7 @@ try {
   state.settings.tc = { ...DEFAULT_SETTINGS.tc, ...oldTc };
   if (state.settings.tc.protectDir !== 'slow') state.settings.tc.protectDir = 'normal';
   // 1.9: a second controller drives its own camera at the same time as the first.
-  if (!['director', 'operator', 'two'].includes(state.settings.mode)) state.settings.mode = 'director';
+  if (!MODES.includes(state.settings.mode)) state.settings.mode = 'director';
   state.settings.op2 = { camId: null, maxSpeed: state.settings.maxSpeed ?? 0.7, ...(state.settings.op2 || {}) };
 }
 if (location.protocol.startsWith('http') && location.port === '8787' && !localStorage.getItem(STORE_KEY)) state.settings.bridge = location.origin;
@@ -1099,13 +1110,16 @@ const op2Set = () => state.settings.op2;
 // The camera controller 2 has picked (it may not have a controller yet).
 const op2Chosen = () => state.cams.find((c) => c.id === op2Set().camId && !c.popup) || null;
 // Controller 2's camera while a second controller is connected and in use.
-/* Three ways to use the dashboard:
+/* Four ways to use the dashboard:
    director: one controller and every feature, including preview, take and go live.
    operator: one controller that picks and moves cameras; it never switches the TriCaster.
-   two:      two controllers, each moving its own camera at once; neither switches. */
+   two:      two controllers, each moving its own camera at once; neither switches.
+   dirop:    two controllers; controller 1 (and the dashboard) is the director and switches,
+             controller 2 is a camera operator and never switches.
+   canSwitch() is about controller 1 and the dashboard; controller 2 never switches. */
 const appMode = () => state.settings.mode;
-const canSwitch = () => appMode() === 'director';
-const twoOps = () => appMode() === 'two';
+const canSwitch = () => appMode() === 'director' || appMode() === 'dirop';
+const twoOps = () => appMode() === 'two' || appMode() === 'dirop';
 const op2Cam = () => (twoOps() && OP2.padIndex != null ? op2Chosen() : null);
 const op2Live = () => !!op2Cam();
 const heldBy2 = (c) => !!(c && op2Live() && c.id === op2Set().camId);
@@ -1628,8 +1642,9 @@ function swapPads() {
 function renderPadChip(gp) {
   const two = OP2.padIndex != null && twoOps();
   $('padChip').className = 'chip' + (gp ? ' ok' : '');
-  $('padText').textContent = gp ? (two ? 'Controller 1: ' : '') + (gp.id.replace(/\s*\(.*$/, '') || 'Controller') + ' connected'
-    : padBlocked ? 'Controller blocked here. Use the on-screen pad.' : two ? 'Controller 1: press any button on it.' : 'No controller yet. Press any button on it.';
+  const c1 = appMode() === 'dirop' ? 'Controller 1 (director): ' : 'Controller 1: ';
+  $('padText').textContent = gp ? (two ? c1 : '') + (gp.id.replace(/\s*\(.*$/, '') || 'Controller') + ' connected'
+    : padBlocked ? 'Controller blocked here. Use the on-screen pad.' : two ? c1 + 'press any button on it.' : 'No controller yet. Press any button on it.';
 }
 
 const shape = (v) => {
@@ -1698,6 +1713,7 @@ function handleButtons(gp) {
   [1, 2, 3].forEach((i) => { if (edge(i)) preset(i + 1 + bank, save); });
   if (b[4] && tcOn() && canSwitch()) { // LB + D-pad: TriCaster switching (Director mode only)
     if (edge(12)) tcPreviewActive();
+    if (edge(14)) { const c2 = op2Cam(); if (c2) tcPreviewActive(c2); } // Director + camera operator: controller 2's shot on preview
     if (edge(13)) tcTake('cut');
     if (edge(15)) tcTake('auto');
   } else {
@@ -1743,17 +1759,15 @@ function handleButtons2(gp, cam) {
   const save = b[8], bank = b[4] ? 4 : 0;
   if (edge(0)) { if (b[4]) presetFor(cam, 5, save); else if (b[5]) presetFor(cam, 1, save); else trackA(cam); }
   [1, 2, 3].forEach((i) => { if (edge(i)) presetFor(cam, i + 1 + bank, save); });
-  if (b[4] && tcOn() && canSwitch()) {
-    if (edge(12)) tcPreviewActive(cam);
-    if (edge(13)) tcTake('cut');
-    if (edge(15)) tcTake('auto');
+  if (b[4] && tcOn() && appMode() === 'dirop' && (edge(12) || edge(13) || edge(15))) {
+    noSwitch(cam, 2); // controller 2 is the camera operator; controller 1 switches
   } else {
     if (edge(14)) stepCam2(-1);
     if (edge(15)) stepCam2(1);
     if (edge(12)) setSpeed2(op2Set().maxSpeed + 0.1);
     if (edge(13)) setSpeed2(op2Set().maxSpeed - 0.1);
   }
-  if (edge(9)) { if (b[8]) home(cam); else goLive(cam); }
+  if (edge(9)) { if (b[8]) home(cam); else noSwitch(cam, 2); }
   if (edge(10)) toggleAf(cam);
   if (edge(11)) toggleTracking(undefined, cam);
 }
@@ -2042,7 +2056,7 @@ function renderTc() {
 function liveLimit(cam) {
   if (!tcOn() || camAir(cam) !== 'pgm') return 1;
   const T = state.settings.tc;
-  if (canSwitch()) return T.protectDir === 'slow' ? 0.35 : 1;
+  if (canSwitch() && (!heldBy2(cam) || cam.id === state.activeId)) return T.protectDir === 'slow' ? 0.35 : 1;
   return T.protectOp === 'lock' ? 0 : T.protectOp === 'normal' ? 1 : 0.35;
 }
 function noteLiveLimit(cam, lim) {
@@ -2064,11 +2078,12 @@ async function tcShortcut(name, value) {
 }
 // Camera operators move cameras; only the director switches the TriCaster.
 let noSwitchAt = -1e9;
-function noSwitch(cam) {
+function noSwitch(cam, pad) {
   rumble(0.25, 50, cam);
   if (performance.now() - noSwitchAt < 3000) return;
   noSwitchAt = performance.now();
-  log('Camera operator mode: preview, take and go live are off. Choose Director at the top to switch shots.', 'err');
+  log(pad === 2 && appMode() === 'dirop' ? 'Controller 2 is the camera operator: preview, take and go live are on controller 1, the director.'
+    : 'Camera operator mode: preview, take and go live are off. Choose Director at the top to switch shots.', 'err');
 }
 async function tcPreviewActive(cam) {
   if (!canSwitch()) return noSwitch(cam);
@@ -2975,7 +2990,7 @@ function renderOp2() {
   $('pad2Chip').className = 'chip c2' + (connected ? ' ok' : '');
   if (connected) $('pad2Text').textContent = `Controller 2: ${c ? c.name : 'pick a camera'}`;
   renderPadChip(padIndex != null ? padAt(allPads(), padIndex) : null);
-  $('op2Title').textContent = 'Controller 2';
+  $('op2Title').textContent = appMode() === 'dirop' ? 'Controller 2 · camera operator' : 'Controller 2';
   $('op2Sub').textContent = !connected ? 'Press any button on the second Xbox controller.'
     : `${(pad.id || '').replace(/\s*\(.*$/, '') || 'Controller'}${c ? `, driving ${c.name}` : ''}`;
   const box = $('op2Cams');
@@ -3014,22 +3029,24 @@ function drawOp2() {
   $('o2State').textContent = st;
 }
 function setMode(m) {
-  if (!['director', 'operator', 'two'].includes(m) || m === appMode()) { renderMode(); return; }
-  const was = appMode();
-  if (was === 'two' && OP2.padIndex != null) dropPad2('off'); // stops controller 2's camera while it's still controller 2's
+  if (!MODES.includes(m) || m === appMode()) { renderMode(); return; }
+  const wasTwo = twoOps(), nowTwo = m === 'two' || m === 'dirop';
+  if (wasTwo && !nowTwo && OP2.padIndex != null) dropPad2('off'); // stops controller 2's camera while it's still controller 2's
   state.settings.mode = m; persist();
-  if (m === 'two') assignPads(allPads());
+  if (nowTwo) assignPads(allPads());
   glDisarm();
   log(m === 'director' ? 'Director mode: one controller, every feature including preview, take and go live.'
     : m === 'operator' ? 'One camera operator mode: pick a camera and move it. Preview, take and go live are off.'
+    : m === 'dirop' ? 'Director + camera operator mode: controller 1 is the director (preview, take, go live); controller 2 moves its own camera only.'
     : 'Two camera operators mode: press any button on each controller. Preview, take and go live are off.', 'ok');
   renderMode(); renderCams(); renderTc();
 }
 function renderMode() {
   const m = appMode();
   for (const el of document.querySelectorAll('input[name="mode"]')) el.checked = el.value === m;
-  document.body.classList.toggle('mode-op', m !== 'director');
-  $('op2Bar').hidden = m !== 'two';
+  document.body.classList.toggle('mode-op', !canSwitch());
+  $('op2Bar').hidden = !twoOps();
+  renderOp2();
 }
 for (const el of document.querySelectorAll('input[name="mode"]')) el.onchange = () => { if (el.checked) setMode(el.value); };
 $('op2SpdDown').onclick = () => setSpeed2(op2Set().maxSpeed - 0.1);
