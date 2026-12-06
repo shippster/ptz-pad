@@ -3,6 +3,12 @@
 Each version's notes appear in the app's update notice and on the GitHub release.
 Write them for the people running the cameras: what changed and what they need to do.
 
+## 1.19.0 (2026-12-06)
+
+- **Pick which controller is the director.** In **4. Director + camera operator**, the Controller 2 bar now has a **Make controller 2 the director** button. Click it and that controller becomes the director (it is then called controller 1), and the other becomes the camera operator.
+- **Or pick it from the controller.** On the controller that should direct, hold **View** and press **LB + RB**. It buzzes long to confirm.
+- **Each person keeps their camera.** Only the roles change: the new director stays on the camera they were driving, and so does the new camera operator.
+
 ## 1.18.0 (2026-12-05)
 
 - **New setup: 4. Director + camera operator.** Two Xbox controllers, two people. Controller 1 is the director: it moves its own camera, puts shots on preview (LB + D-pad up), cuts or transitions (LB + D-pad down / right) and goes live (Menu), just like Director mode. Controller 2 is a camera operator: it moves its own camera with the same layout, but preview, cut, auto and Go live are off on it (it buzzes if pressed).

@@ -220,6 +220,8 @@ body.mode-op tr.dironly td:last-child::after{content:" Director mode only.";font
 .op2spd output{font:700 19px/1 var(--cond);color:var(--text);min-width:3.2ch;text-align:center;font-variant-numeric:tabular-nums}
 .op2acts{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
 .op2acts .btn{padding:6px 11px;font-size:13.5px}
+.op2dir .btn{padding:6px 11px;font-size:13.5px}
+.op2dir .btn:disabled{opacity:.5;cursor:default}
 .op2note{flex-basis:100%;font-size:12.5px;color:var(--amber);margin:0}
 .op2bar .check{margin:0;font-size:13px;color:var(--muted)}
 
@@ -456,6 +458,9 @@ h2{font-size:16px;margin:0}
       <span id="o2State"></span>
     </div>
     <div class="op2spd"><button class="btn" type="button" id="op2SpdDown" aria-label="Lower controller 2 max speed">−</button><output id="op2Spd">70%</output><button class="btn" type="button" id="op2SpdUp" aria-label="Raise controller 2 max speed">+</button><span>max speed</span></div>
+    <div class="op2dir" id="op2Dir" hidden>
+      <button class="btn" type="button" id="dirIs2" title="Controller 2 becomes the director (and is then called controller 1). Each person keeps their camera. On a controller: hold View and press LB + RB.">Make controller 2 the director</button>
+    </div>
     <div class="op2acts">
       <button class="btn" type="button" id="op2Identify" title="Buzz controller 2 so you know which one it is">Buzz it</button>
       <button class="btn" type="button" id="op2Swap" title="Swap which physical controller is 1 and which is 2">Swap 1 and 2</button>
@@ -745,7 +750,8 @@ h2{font-size:16px;margin:0}
       <tr><td>Controller 1 (director)</td><td>Everything in Director mode: move its camera, <b>LB + D-pad up</b> preview, <b>LB + D-pad down / right</b> cut / auto, <b>Menu</b> go live, and the pop-up camera. The dashboard’s Preview, Cut and Go live buttons work too.</td></tr>
       <tr><td>Hold LB + D-pad left</td><td>Director: put <b>controller 2’s camera</b> on preview, then LB + D-pad down (cut) or right (auto) to take it.</td></tr>
       <tr><td>Controller 2 (camera operator)</td><td>Moves its own camera with the same layout. Preview, cut, auto and Go live are off on it; it buzzes if pressed.</td></tr>
-      <tr><td>Wrong controller?</td><td>Click <b>Swap 1 and 2</b> in the Controller 2 bar to make the other controller the director.</td></tr>
+      <tr><td>Pick the director</td><td>In the Controller 2 bar, click <b>Make controller 2 the director</b>, or on the controller that should direct, <b>hold View and press LB + RB</b>. It becomes controller 1 (the director) and buzzes long. Each person keeps the camera they were on; only the roles change.</td></tr>
+      <tr><td>Who is who?</td><td>The first controller pressed starts as the director. <b>Buzz it</b> rumbles the camera operator’s controller.</td></tr>
     </table>
     <p class="keys">No controller? Use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to move (<kbd>Shift</kbd> for full speed), <kbd>E</kbd>/<kbd>Q</kbd> zoom, <kbd>R</kbd>/<kbd>F</kbd> focus, <kbd>1</kbd>–<kbd>8</kbd> presets (<kbd>Alt</kbd> to save), <kbd>H</kbd> home, <kbd>-</kbd>/<kbd>=</kbd> tracking fine tune, <kbd>T</kbd> auto-track, <kbd>L</kbd> lock on speaker, <kbd>Enter</kbd> go live, <kbd>P</kbd> preview on TriCaster, <kbd>C</kbd> cut (<kbd>Shift</kbd>+<kbd>C</kbd> auto), <kbd>[</kbd> <kbd>]</kbd> switch camera.</p>
   </div>
@@ -841,7 +847,7 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 const MIN_MOVE = 1 / 24;
 const mapSpeed = (v, top) => (!v || top <= 0 ? 0 : Math.sign(v) * (Math.min(MIN_MOVE, top) + Math.max(0, top - MIN_MOVE) * Math.min(1, Math.abs(v))));
 const uid = () => Math.random().toString(36).slice(2, 9);
-const APP_VERSION = '1.18.0'; // keep in step with package.json "version"
+const APP_VERSION = '1.19.0'; // keep in step with package.json "version"
 document.getElementById('appVersion').textContent = 'v' + APP_VERSION;
 document.title = `PTZ Pad ${APP_VERSION}`;
 // Present when running inside the PTZ Pad desktop app (built-in bridge).
@@ -1639,6 +1645,30 @@ function swapPads() {
   rumble(0.35, 80);
   setTimeout(() => { const c = op2Cam(); if (c) rumble(0.35, 80, c); }, 250);
 }
+/* Director + camera operator: make controller 2 the director. The physical controllers trade
+   places (the director is always controller 1 inside PTZ Pad) and so do their cameras, so each
+   person keeps the camera they were driving and only the roles change. */
+function makeDirector2() {
+  if (appMode() !== 'dirop') return;
+  if (OP2.padIndex == null || padIndex == null) return log('Connect both controllers first, then pick the director.', 'err');
+  const pads = allPads(), c1 = activeCam(), c2 = op2Chosen();
+  if (c1 && !trackers.has(c1.id)) stopAll(c1);
+  if (c2 && c2 !== c1 && !trackers.has(c2.id)) stopAll(c2);
+  [padIndex, OP2.padIndex] = [OP2.padIndex, padIndex];
+  seenPad = null; OP2.seen = null;
+  if (c1 && c2 && c1.id !== c2.id) {
+    state.activeId = c2.id; editingId = c2.id;
+    op2Set().camId = c1.id;
+  }
+  persist();
+  glDisarm();
+  renderPadChip(padAt(pads, padIndex)); renderCams(); renderOp2();
+  loadForm(); renderTarget(); renderTracking(); camShown(); renderTc();
+  const n1 = activeCam(), n2 = op2Chosen();
+  log(`New director: the other controller is now controller 1 (director)${n1 ? `, on ${n1.name}` : ''}. Controller 2 is the camera operator${n2 && n2 !== n1 ? `, on ${n2.name}` : ''}.`, 'ok');
+  rumble(0.8, 400);
+  setTimeout(() => { if (n2) rumble(0.3, 80, n2); }, 450);
+}
 function renderPadChip(gp) {
   const two = OP2.padIndex != null && twoOps();
   $('padChip').className = 'chip' + (gp ? ' ok' : '');
@@ -1697,6 +1727,7 @@ function handleButtons(gp) {
   if (edge(4)) bumpAt.lb = tnow;
   if (edge(5)) bumpAt.rb = tnow;
   const bumpers = (edge(4) || edge(5)) && b[4] && b[5] && Math.abs(bumpAt.lb - bumpAt.rb) < 150;
+  if (bumpers && b[8] && appMode() === 'dirop') { log('Controller 1 is already the director.'); rumble(0.6, 250); prevBtn = b; return; }
   if (edge(16) || bumpers) { togglePopup(); prevBtn = b; return; }
   if (POP.open) {
     if (edge(1)) closePopup();
@@ -1755,6 +1786,8 @@ function handleButtons2(gp, cam) {
   const edge = (i) => b[i] && !prev[i];
   OP2.prev = b;
   if (edge(16)) return; // the Xbox button and the pop-up camera belong to controller 1
+  // Director + camera operator: hold View and press LB + RB to make this controller the director.
+  if (appMode() === 'dirop' && b[8] && b[4] && b[5] && (edge(4) || edge(5))) { makeDirector2(); return; }
   if (!cam) { if (edge(14)) stepCam2(-1); if (edge(15)) stepCam2(1); return; }
   const save = b[8], bank = b[4] ? 4 : 0;
   if (edge(0)) { if (b[4]) presetFor(cam, 5, save); else if (b[5]) presetFor(cam, 1, save); else trackA(cam); }
@@ -2991,6 +3024,8 @@ function renderOp2() {
   if (connected) $('pad2Text').textContent = `Controller 2: ${c ? c.name : 'pick a camera'}`;
   renderPadChip(padIndex != null ? padAt(allPads(), padIndex) : null);
   $('op2Title').textContent = appMode() === 'dirop' ? 'Controller 2 · camera operator' : 'Controller 2';
+  $('op2Dir').hidden = appMode() !== 'dirop';
+  $('dirIs2').disabled = !connected || padIndex == null;
   $('op2Sub').textContent = !connected ? 'Press any button on the second Xbox controller.'
     : `${(pad.id || '').replace(/\s*\(.*$/, '') || 'Controller'}${c ? `, driving ${c.name}` : ''}`;
   const box = $('op2Cams');
@@ -3052,6 +3087,7 @@ for (const el of document.querySelectorAll('input[name="mode"]')) el.onchange = 
 $('op2SpdDown').onclick = () => setSpeed2(op2Set().maxSpeed - 0.1);
 $('op2SpdUp').onclick = () => setSpeed2(op2Set().maxSpeed + 0.1);
 $('op2Swap').onclick = swapPads;
+$('dirIs2').onclick = makeDirector2;
 $('op2Identify').onclick = () => {
   const gp = getPad2();
   if (!gp) return log('No second controller yet. Press any button on it.', 'err');
