@@ -15,6 +15,13 @@ if (!gotLock) {
   app.quit();
 }
 
+// lwbroadcaster:// links (the training page's "Back to LW Broadcaster" button) only bring this
+// window to the front. The link's contents are ignored, so a web page can't make the app do anything else.
+// Windows and Linux deliver the link as a second launch ('second-instance' below); macOS as 'open-url'.
+if (process.defaultApp && process.argv.length >= 2) app.setAsDefaultProtocolClient('lwbroadcaster', process.execPath, [path.resolve(process.argv[1])]);
+else app.setAsDefaultProtocolClient('lwbroadcaster');
+app.on('open-url', (e) => { e.preventDefault(); showWindow(); });
+
 // ptzpad://app/... serves files from this folder, so the tracker can load its
 // model and WebAssembly (which browsers refuse to fetch from file:// pages).
 protocol.registerSchemesAsPrivileged([
@@ -256,13 +263,15 @@ setInterval(() => {
 }, 1000);
 
 /* ---------- app lifecycle ---------- */
-app.on('second-instance', () => {
-  // Launched again while running: show this copy (and reopen its window if it was closed).
+app.on('second-instance', () => showWindow());
+function showWindow() {
+  // Launched again, or an lwbroadcaster:// link opened, while running: show this copy
+  // (and reopen its window if it was closed).
   if (!win) { if (app.isReady()) createWindow(); return; }
   if (win.isMinimized()) win.restore();
   win.show();
   win.focus();
-});
+}
 app.whenReady().then(() => {
   if (!gotLock) return; // another copy is running; this one is quitting
   protocol.handle('ptzpad', async (req) => {

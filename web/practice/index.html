@@ -1236,16 +1236,17 @@ $('bReset').onclick = () => {
 
 /* ---------- back to LW Broadcaster ----------
    Never opens a second LW Broadcaster: one already running (desktop app or web version) would then read the same
-   controller twice. Came from the web version in this tab: go back to it. Otherwise LW Broadcaster is still open in its
-   own window, so close this tab if the browser allows it, or say how to switch. */
+   controller twice. Came from the web version in this tab: go back to it. Otherwise open an lwbroadcaster:// link,
+   which brings the desktop app to the front (main.js), and say how to switch in case it isn't installed. */
 $('backPad').onclick = () => {
   const ref = document.referrer, app = location.origin + location.pathname.replace(/practice\/?[^/]*$/, '');
   if (ref && ref.startsWith(app) && !ref.includes('/practice') && history.length > 1) { history.back(); return; }
-  try { window.close(); } catch (e) {}
+  // The desktop app answers lwbroadcaster:// links by coming to the front (the browser may ask first).
+  if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) { try { location.href = 'lwbroadcaster://show'; } catch (e) {} }
   setTimeout(() => {
     $('backMsg').hidden = false;
-    $('backMsg').textContent = 'LW Broadcaster is still open in its own window. Close this tab, or switch to it with Alt+Tab (Cmd+Tab on a Mac). Your progress here is saved.';
-  }, 250);
+    $('backMsg').textContent = 'If LW Broadcaster didn\'t come to the front, it\'s still open in its own window: switch to it with Alt+Tab (Cmd+Tab on a Mac). Your progress here is saved.';
+  }, 400);
 };
 
 /* ---------- tabs ---------- */
