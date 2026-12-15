@@ -170,6 +170,7 @@ p{margin:0}
 .shotbtns button[aria-pressed="true"].custom::after{color:var(--amber)}
 #shotNote{margin:4px 0 0}
 .linkbtn{background:none;border:0;padding:2px 4px;color:var(--amber);cursor:pointer;font-size:12.5px}
+a.linkbtn{text-decoration:none;font:500 13px Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:normal}
 .linkbtn:disabled{color:var(--dim);cursor:default}
 .cam .trk{color:var(--tally);font-weight:600}
 .cam.add{min-width:auto;align-items:center;padding:0 16px;color:var(--muted);border-style:dashed;background:transparent}
@@ -416,6 +417,7 @@ h2{font-size:16px;margin:0}
     <span>LW Broadcaster</span>
     <span class="ver" id="appVersion"></span>
     <button class="linkbtn updcheck" id="updCheck" type="button" title="See if a newer LW Broadcaster is out">Check for updates</button>
+    <a class="linkbtn" id="trainLink" href="https://shippster.github.io/ptz-pad/practice/" title="Lessons, a practice camera, quizzes and the toolkit for camera volunteers. Opens away from the live cameras.">Camera training</a>
     <span class="updmsg" id="updMsg" aria-live="polite"></span>
   </div>
   <div class="status">
