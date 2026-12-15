@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--
+  PTZ Pad practice camera and camera training (published with the web version at /practice/).
+  A virtual PTZ camera that uses the same Xbox controller layout and stick feel as
+  app/ptz-controller.html (shape, trig, mapSpeed, handleButtons). When the controller
+  layout changes there, update this page: its button handling, the Controls table and
+  the module 6 quiz answers.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PTZ practice camera</title>
+<meta name="claude:search" content="A virtual PTZ camera that practises the same Xbox controller layout as the PTZ Pad dashboard. Pan, tilt and zoom over a drawn church sanctuary with a pastor, band and congregation, using a paired controller, touch controls or the keyboard. Includes framing drills with bronze, silver and gold mastery, module quizzes with picture questions, and XP, levels and badges for a volunteer camera course, plus steps for pairing an Xbox controller to an iPhone, Android phone or computer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14161a;--panel:#1d2026;--line:#2c3038;--ink:#eef0f3;--dim:#a3a9b4;--red:#ff3b30;--green:#34c759;--wood:#c08a4e;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}
+h2{font-size:28px;margin-bottom:12px}
+h3{font-size:21px;margin-bottom:6px}
+a{color:#8fc7ff}
+button{font:600 15px Barlow,sans-serif;color:var(--ink);background:#2a2f38;border:1px solid #3a404b;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{background:#333944}
+button:focus-visible,select:focus-visible{outline:3px solid #8fc7ff;outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg)}
+select{font:16px Barlow,sans-serif;color:var(--ink);background:#2a2f38;border:1px solid #3a404b;border-radius:10px;min-height:44px;padding:0 10px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header.top{padding:18px 0 0}
+header.top .hdr{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+header p{margin:4px 0 0;color:var(--dim)}
+#chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:15px}
+#chip i{width:10px;height:10px;border-radius:50%;background:#666;flex:none}
+#chip.ok i{background:var(--green)}#chip.bad i{background:var(--red)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.mon{position:relative;background:#000;border-radius:12px;overflow:hidden;border:3px solid #000;aspect-ratio:16/9}
+.mon.live{border-color:var(--red)}
+.mon canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;inset:0;pointer-events:none;font:600 14px Barlow,sans-serif;text-shadow:0 1px 3px #000}
+.hud .tl,.hud .tr,.hud .bl,.hud .br{position:absolute;display:flex;gap:6px;flex-wrap:wrap}
+.hud .tl{top:8px;left:10px}.hud .tr{top:8px;right:10px}.hud .bl{bottom:8px;left:10px}.hud .br{bottom:8px;right:10px}
+.tag{background:rgba(0,0,0,.6);padding:2px 8px;border-radius:6px}
+.tag.red{background:var(--red)}.tag.amber{background:#c77800}
+#toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(10,12,15,.88);padding:10px 16px;border-radius:10px;max-width:86%;text-align:center;font-size:16px;opacity:0;transition:opacity .25s}
+#toast.show{opacity:1}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.bar .sp{flex:1}
+.side{display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card p{margin:6px 0}
+.drills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.drills button{min-height:40px;padding:0 10px;font-size:14px}
+.drills button.on.done::after{color:#0a7a2f}
+#dStatus{font-weight:600;margin-top:8px;padding:8px 10px;border-radius:8px;background:#262a31}
+#dStatus.pass{background:#12391f;color:#b8f5c8}
+.meter{height:8px;background:#262a31;border-radius:4px;overflow:hidden;margin-top:8px}
+.meter b{display:block;height:100%;width:0;background:var(--green);transition:width .1s}
+.reads{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:15px;margin-top:8px}
+.reads dt{color:var(--dim)}.reads dd{margin:0;font-weight:600}
+.padcard{margin-top:12px}
+.padsvg{width:100%;max-width:320px;display:block;margin:0 auto}
+.padsvg .body{fill:#2a2f38;stroke:#454c58;stroke-width:1.5}
+.padsvg .k{fill:#3a404b;stroke:#59606d}.padsvg .k.on{fill:var(--green)}
+.padsvg .stick{fill:#1f232a;stroke:#59606d}.padsvg .nub{fill:#59606d}.padsvg .nub.on{fill:var(--green)}
+.padsvg text{fill:var(--ink);font:600 9px Barlow,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+/* touch controls */
+#touch{display:none;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+#touch.show{display:grid}
+.joy{width:150px;height:150px;border-radius:50%;background:#20242b;border:2px solid #3a404b;position:relative;touch-action:none}
+.joy b{position:absolute;width:60px;height:60px;border-radius:50%;background:#59606d;left:45px;top:45px}
+.rock{width:70px;height:150px;border-radius:35px;background:#20242b;border:2px solid #3a404b;position:relative;touch-action:none;font:700 14px Barlow,sans-serif;color:var(--dim);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:10px 0}
+.rock b{position:absolute;left:12px;width:42px;height:42px;border-radius:50%;background:#59606d;top:52px}
+.tbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tbtns button{min-width:54px}
+@media(max-width:520px){.joy{width:120px;height:120px}.joy b{width:50px;height:50px;left:35px;top:35px}.rock{width:60px;height:120px}.rock b{left:7px;top:37px}}
+section{padding:34px 0 8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+ol{padding-left:22px;margin:6px 0}li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td{border-top:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap;padding-right:16px}
+.note{color:var(--dim);font-size:14px}
+.warn{border-left:4px solid var(--red)}
+kbd{font:600 13px ui-monospace,monospace;background:#2a2f38;border:1px solid #454c58;border-radius:4px;padding:1px 5px}
+.xpbox{min-width:240px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.lvl{display:flex;justify-content:space-between;gap:12px;font:700 20px "Barlow Condensed",sans-serif}
+.lvl #xpNum{color:var(--gold)}
+.xpbar{height:10px;background:#262a31;border-radius:5px;overflow:hidden;margin:6px 0 4px}
+.xpbar b{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.tabs{display:flex;gap:6px;padding-top:12px;padding-bottom:0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border-radius:10px 10px 0 0;border-bottom:0;background:transparent;flex:none}
+.tabs button[aria-selected=true]{background:var(--panel);border-color:var(--line);color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
+.chiprow{display:flex;justify-content:flex-end;padding:12px 0}
+.qlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.qitem{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:12px 14px;min-height:96px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.qitem b{font:700 19px "Barlow Condensed",sans-serif}
+.qitem small{color:var(--dim);font-weight:500}
+.qitem .st{margin-top:auto;font-weight:600}
+.pass{color:#7ee39a}.gold{color:var(--gold)}
+.qbox{margin:16px 0 30px;max-width:760px}
+.qbox h3{font-size:24px}
+.qq{font-size:19px;font-weight:600;margin:10px 0}
+.qimg{width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin:8px 0}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;justify-content:flex-start;padding:10px 14px;line-height:1.3;font-weight:500}
+.opts button.right{background:#12391f;border-color:#2f8a4a;color:#c8f7d4}
+.opts button.wrong{background:#4a1616;border-color:#a33;color:#ffd0d0}
+.why{margin-top:10px;padding:10px 12px;border-radius:8px;background:#262a31}
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.rung{padding:10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--dim)}
+.rung b{display:block;color:var(--ink);font:700 18px "Barlow Condensed",sans-serif}
+.rung.got{border-color:var(--gold)}.rung.got b{color:var(--gold)}
+.rung.now{background:#2b2615}
+.mastery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.mrow{padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.medals{display:flex;gap:4px}
+.medal{width:22px;height:22px;border-radius:50%;background:#2a2f38;border:2px solid #3a404b}
+.medal.m1.on{background:#b0763c;border-color:#d79a5c}.medal.m2.on{background:#a9b2bd;border-color:#dfe5ec}.medal.m3.on{background:#e0b43a;border-color:#ffd970}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.badge{padding:12px;border-radius:12px;background:var(--panel);border:1px dashed #3a404b;color:var(--dim)}
+.badge b{display:block;color:var(--dim);font:700 18px "Barlow Condensed",sans-serif}
+.badge.got{border:1px solid var(--gold);color:var(--ink)}.badge.got b{color:var(--gold)}
+input{font:16px Barlow,sans-serif;color:var(--ink);background:#20242b;border:1px solid #3a404b;border-radius:10px;min-height:44px;padding:0 12px;flex:1;min-width:200px}
+#xpPop{position:fixed;left:50%;top:84px;transform:translate(-50%,0);background:var(--gold);color:#1a1405;font:700 22px "Barlow Condensed",sans-serif;padding:8px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:9}
+#xpPop.show{opacity:1;transform:translate(-50%,8px)}
+@media(prefers-reduced-motion:reduce){#xpPop,.xpbar b{transition:none}}
+footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
+@media(prefers-reduced-motion:reduce){#toast,.meter b{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap hdr">
+  <div><h1>Camera training</h1><p>Drive a virtual PTZ camera with the same controller layout as PTZ Pad 1.19.0, pass the module quizzes, and level up.</p></div>
+  <div class="xpbox" aria-live="polite"><div class="lvl"><span id="lvlName">Trainee</span><span id="xpNum">0 XP</span></div><div class="xpbar"><b id="xpBar"></b></div><div class="note" id="xpNext">100 XP to Spotter</div></div>
+</div>
+<nav class="wrap tabs" role="tablist">
+  <button role="tab" data-tab="practice">Practice camera</button><button role="tab" data-tab="quizzes">Quizzes</button><button role="tab" data-tab="progress">Progress</button>
+</nav></header>
+
+<main class="wrap">
+ <div id="t-practice" class="tab">
+  <div class="chiprow"><div id="chip"><i></i><span id="chipText">No controller yet. Press any button on it.</span></div></div>
+  <div class="stage">
+    <div>
+      <div class="mon" id="mon">
+        <canvas id="cv" aria-label="Virtual camera view of a church sanctuary"></canvas>
+        <div class="hud">
+          <div class="tl"><span class="tag" id="hCam">Camera 1</span><span class="tag red" id="hLive" hidden>ON AIR</span></div>
+          <div class="tr"><span class="tag" id="hZoom">1.0×</span><span class="tag" id="hShot">Wide</span></div>
+          <div class="bl"><span class="tag" id="hSpeed">Max speed 70%</span><span class="tag amber" id="hPrec" hidden>PRECISION</span></div>
+          <div class="br"><span class="tag" id="hFocus">Auto focus</span></div>
+          <div id="toast"></div>
+        </div>
+      </div>
+      <div class="bar">
+        <button id="bGrid" class="on" aria-pressed="true">Thirds grid</button>
+        <button id="bTouch" aria-pressed="false">Touch controls</button>
+        <button id="bFull">Full screen</button>
+        <span class="sp"></span>
+        <label class="note" for="sDelay">Video delay</label>
+        <select id="sDelay"><option value="0">None</option><option value="150">0.15 s</option><option value="300">0.3 s</option></select>
+      </div>
+      <div id="touch" aria-label="Touch controls">
+        <div class="joy" id="joy" aria-label="Pan and tilt stick"><b></b></div>
+        <div class="tbtns">
+          <button data-t="p1">Preset 1</button><button data-t="p2">Preset 2</button><button data-t="p3">Preset 3</button><button data-t="p4">Preset 4</button>
+          <button data-t="save" id="tSave">Save to…</button><button data-t="prec" id="tPrec">Precision</button>
+          <button data-t="slow">Speed −</button><button data-t="fast">Speed +</button>
+          <button data-t="cam">Next camera</button><button data-t="live">Go live</button><button data-t="home">Home</button>
+        </div>
+        <div class="rock" id="rock" aria-label="Zoom rocker"><span>IN</span><span>OUT</span><b></b></div>
+      </div>
+      <div class="card padcard">
+        <svg class="padsvg" viewBox="0 0 320 200" aria-hidden="true">
+          <rect class="k" data-b="6" x="62" y="4" width="46" height="14" rx="5"/><text x="85" y="11">LT</text>
+          <rect class="k" data-b="7" x="212" y="4" width="46" height="14" rx="5"/><text x="235" y="11">RT</text>
+          <rect class="k" data-b="4" x="50" y="22" width="74" height="13" rx="6"/><text x="87" y="28.5">LB</text>
+          <rect class="k" data-b="5" x="196" y="22" width="74" height="13" rx="6"/><text x="233" y="28.5">RB</text>
+          <path class="body" d="M64 40 Q160 26 256 40 Q300 48 311 118 Q320 182 284 188 Q258 192 238 152 Q160 142 82 152 Q62 192 36 188 Q0 182 9 118 Q20 48 64 40Z"/>
+          <circle class="stick" cx="92" cy="84" r="20"/><circle class="nub" id="nubL" cx="92" cy="84" r="9"/>
+          <circle class="stick" cx="198" cy="128" r="18"/><circle class="nub" id="nubR" cx="198" cy="128" r="8"/>
+          <circle class="k" data-b="8" cx="141" cy="78" r="6"/><circle class="k" data-b="9" cx="179" cy="78" r="6"/>
+          <text x="141" y="92">View</text><text x="179" y="92">Menu</text>
+          <rect class="k" data-b="12" x="116" y="110" width="14" height="14" rx="2"/>
+          <rect class="k" data-b="13" x="116" y="138" width="14" height="14" rx="2"/>
+          <rect class="k" data-b="14" x="102" y="124" width="14" height="14" rx="2"/>
+          <rect class="k" data-b="15" x="130" y="124" width="14" height="14" rx="2"/>
+          <circle class="k" data-b="3" cx="232" cy="64" r="10"/><text x="232" y="64">Y</text>
+          <circle class="k" data-b="2" cx="212" cy="84" r="10"/><text x="212" y="84">X</text>
+          <circle class="k" data-b="1" cx="252" cy="84" r="10"/><text x="252" y="84">B</text>
+          <circle class="k" data-b="0" cx="232" cy="104" r="10"/><text x="232" y="104">A</text>
+        </svg>
+        <p class="note" id="lastAct" style="text-align:center;margin-bottom:0">Buttons light up as you press them.</p>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Drills</h3>
+        <div class="drills" id="drills"></div>
+        <div id="dTitle" style="font-weight:600"></div>
+        <p id="dText"></p>
+        <div id="dStatus">Pick a drill, or just drive.</div>
+        <div class="meter"><b id="dMeter"></b></div>
+        <dl class="reads">
+          <dt>Shot</dt><dd id="rShot">–</dd>
+          <dt>Headroom</dt><dd id="rHead">–</dd>
+          <dt>Speaker in frame</dt><dd id="rPos">–</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <section id="pair">
+    <h2>Pair your Xbox controller</h2>
+    <p>Use an Xbox controller with Bluetooth: the Xbox Series X|S controller, the Elite Series 2, the Adaptive Controller, or an Xbox One controller from 2016 or later (the plastic around its Xbox button is part of the face, not the top). Turn it on with the Xbox button, then hold the small pair button on the top edge until the Xbox button flashes fast.</p>
+    <div class="cols">
+      <div class="card"><h3>iPhone or iPad</h3><ol>
+        <li>Settings, Bluetooth, and pick <b>Xbox Wireless Controller</b>. Series X|S controllers need iOS 14.5 or later.</li>
+        <li>Open this page in Safari (Chrome on iPhone works the same way).</li>
+        <li>Turn the phone sideways, tap the page once, then press any button on the controller.</li>
+      </ol></div>
+      <div class="card"><h3>Android</h3><ol>
+        <li>Settings, Connected devices, <b>Pair new device</b>, and pick <b>Xbox Wireless Controller</b>.</li>
+        <li>Open this page in Chrome.</li>
+        <li>Turn the phone sideways, tap the page once, then press any button.</li>
+      </ol></div>
+      <div class="card"><h3>Computer</h3><ol>
+        <li>Plug the controller in with a USB-C cable (older ones use micro-USB), or pair it in Bluetooth settings.</li>
+        <li>Open this page in Chrome, Edge or Safari.</li>
+        <li>Press any button on the controller.</li>
+      </ol></div>
+    </div>
+    <div class="card warn" style="margin-top:14px">
+      <h3>Good to know</h3>
+      <ul>
+        <li><b>Press a button first.</b> Browsers hide a controller from a page until you press a button on it while the page is open.</li>
+        <li><b>The Xbox button belongs to the phone.</b> On iPhone and Android the system keeps it, so use <b>LB and RB together</b> for the pop-up camera, as you can in PTZ Pad on Windows.</li>
+        <li><b>Use your own controller at home.</b> An Xbox controller remembers one Bluetooth device, so a church controller paired to your phone has to be paired with the church computer again before Sunday.</li>
+        <li><b>Nothing happens?</b> If the chip at the top says the controller is blocked, this viewer isn't passing the controller to the page. Use touch controls or the keyboard here.</li>
+        <li>No rumble here. PTZ Pad buzzes the controller; phones and this page don't.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="map">
+    <h2>Controls</h2>
+    <p>The same layout as PTZ Pad. What the practice camera doesn't do is marked.</p>
+    <table>
+      <tr><td>Left stick</td><td>Pan and tilt. A harder push moves faster.</td></tr>
+      <tr><td>RT / LT</td><td>Zoom in / out. Pressure sets speed.</td></tr>
+      <tr><td>Right stick up / down</td><td>Zoom in / out.</td></tr>
+      <tr><td>Hold RB</td><td>Precision mode: slow, fine moves (30% of max speed).</td></tr>
+      <tr><td>D-pad up / down</td><td>Raise / lower max speed, 10% a press.</td></tr>
+      <tr><td>D-pad left / right</td><td>Previous / next camera (three practice cameras).</td></tr>
+      <tr><td>B, X, Y</td><td>Recall presets 2 to 4.</td></tr>
+      <tr><td>Hold RB + A</td><td>Recall preset 1.</td></tr>
+      <tr><td>Hold LB + A, B, X, Y</td><td>Recall presets 5 to 8.</td></tr>
+      <tr><td>Hold View + preset</td><td>Save the current shot to that preset.</td></tr>
+      <tr><td>Hold View + Menu</td><td>Home position.</td></tr>
+      <tr><td>Menu</td><td>Go live. Here it only lights ON AIR; in PTZ Pad it puts the camera on the TriCaster program.</td></tr>
+      <tr><td>Left stick click</td><td>Auto / manual focus (shown only).</td></tr>
+      <tr><td>A, right stick click</td><td>Auto-tracking in PTZ Pad. Not in the practice camera.</td></tr>
+      <tr><td>LB + RB, Xbox button</td><td>Pop-up camera in PTZ Pad. Not in the practice camera.</td></tr>
+      <tr><td>Hold LB + D-pad</td><td>TriCaster preview, cut and auto in PTZ Pad. Not in the practice camera.</td></tr>
+    </table>
+    <p class="keys note" style="margin-top:12px">No controller? Keyboard: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to move (<kbd>Shift</kbd> for full speed), <kbd>E</kbd>/<kbd>Q</kbd> zoom, <kbd>1</kbd>–<kbd>8</kbd> presets (<kbd>Alt</kbd> to save), <kbd>H</kbd> home, <kbd>[</kbd> <kbd>]</kbd> camera, <kbd>Enter</kbd> go live. On a phone, use Touch controls.</p>
+  </section>
+ </div>
+ <div id="t-quizzes" class="tab" hidden>
+  <section style="padding-top:18px">
+    <h2>Module quizzes</h2>
+    <p>One check for each of the course's 8 modules. Score 80% to pass. Passing earns 50 XP, passing on your first try 25 more, and a perfect score another 25. Retakes can pick up the bonuses you missed.</p>
+    <div class="qlist" id="qList"></div>
+  </section>
+  <div id="qBox" class="card qbox" hidden></div>
+ </div>
+ <div id="t-progress" class="tab" hidden>
+  <section style="padding-top:18px">
+    <h2>Your progress</h2>
+    <div class="ladder" id="ladder"></div>
+    <h3 style="margin-top:22px">Drill mastery</h3>
+    <p class="note">Bronze for passing a drill, silver and gold for doing it faster or smoother. Tap a drill on the Practice camera tab again to go for a better medal.</p>
+    <div class="mastery" id="mastery"></div>
+    <h3 style="margin-top:22px">Badges</h3>
+    <div class="badges" id="badges"></div>
+    <h3 style="margin-top:22px">Move your progress</h3>
+    <p class="note">Progress is saved in this browser. To carry it to another phone or computer, copy your progress code here and paste it there.</p>
+    <div class="bar"><button id="bCopy">Copy progress code</button><button id="bPasteOpen">Paste a code</button><button id="bReset">Start over</button></div>
+    <div id="pasteRow" class="bar" hidden><input id="codeIn" aria-label="Progress code" placeholder="Paste a progress code"><button id="bLoad">Load it</button></div>
+    <p class="note" id="codeMsg"></p>
+    <p class="note">XP is for fun and practice. A lead's sign-off after three services is what clears you to run cameras alone.</p>
+  </section>
+ </div>
+</main>
+<div id="xpPop" aria-hidden="true"></div>
+<footer class="wrap">
+  <p>The camera's speeds, zoom range and the sanctuary are made up for practice; the stick feel (dead zone 12%, response curve 1.7, slowest speed 1/24, precision 30%) matches PTZ Pad's defaults. On Sunday the real cameras may move a little faster or slower than this.</p>
+</footer>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- PTZ Pad 1.19.0 stick feel (copied from app/ptz-controller.html) ---------- */
+const S = { deadzone: 0.12, triggerDz: 0.08, expo: 1.7, precision: 0.3, maxSpeed: 0.7 };
+const MIN_MOVE = 1 / 24;
+const shape = (v) => { const a = Math.abs(v); return a < S.deadzone ? 0 : Math.sign(v) * Math.pow((Math.min(a, 1) - S.deadzone) / (1 - S.deadzone), S.expo); };
+const trig = (b) => { const v = b ? b.value : 0; return v < S.triggerDz ? 0 : Math.pow((v - S.triggerDz) / (1 - S.triggerDz), 1.4); };
+const mapSpeed = (v, top) => (!v || top <= 0 ? 0 : Math.sign(v) * (Math.min(MIN_MOVE, top) + Math.max(0, top - MIN_MOVE) * Math.min(1, Math.abs(v))));
+
+/* ---------- virtual camera model (guesses, marked in the footer) ---------- */
+const HFOV = 64;            // degrees wide at 1x
+const ZMAX = 20;            // 20x optical zoom
+const PAN_MAX = 55, TILT_MAX = 38; // degrees a second at full command
+const ZOOM_RATE = Math.log(ZMAX) / 4; // full trigger: 1x to 20x in about 4 s
+const TAU = 0.14;           // how quickly the camera reaches the commanded speed
+const CAMS = [
+  { name: 'Camera 1 · center, back', ox: 0, oy: 0, s: 1, home: { pan: 0, tilt: 0, z: 1 } },
+  { name: 'Camera 2 · left side', ox: -30, oy: -2, s: 1.5, home: { pan: 22, tilt: 0, z: 1.2 } },
+  { name: 'Camera 3 · right side', ox: 32, oy: -2, s: 1.5, home: { pan: -26, tilt: 0, z: 1.2 } },
+];
+for (const c of CAMS) Object.assign(c, { pan: c.home.pan, tilt: c.home.tilt, lz: Math.log(c.home.z), vp: 0, vt: 0, vz: 0, presets: {}, go: null });
+let ci = 0, live = -1, af = true, grid = true, delayMs = 0, precision = false;
+const cam = () => CAMS[ci];
+
+/* ---------- sanctuary scene, in degrees as seen from camera 1 (x right, y up) ---------- */
+const H = 4.6; // a standing adult on stage
+const people = {
+  pastor: { x: -4, feet: -7.2, h: H, shirt: '#2f5d8a', pants: '#2a2a30', skin: '#c99a76', hair: '#3b2a20', face: 0, walk: 0, arm: 0 },
+  leader: { x: 10.5, feet: -6.6, h: H * 0.97, shirt: '#8a3b3b', pants: '#30303a', skin: '#8d5a3c', hair: '#1c1410', face: 0, walk: 0, arm: 0, guitar: true },
+  keys: { x: 21, feet: -6.4, h: H * 0.95, shirt: '#3c6b48', pants: '#2b2b2b', skin: '#e0b896', hair: '#a8743c', face: -0.6, walk: 0, arm: 0 },
+  drums: { x: 15.5, feet: -5.4, h: H * 0.7, shirt: '#444', pants: '#222', skin: '#b98563', hair: '#222', face: 0, walk: 0, arm: 0, seated: true },
+};
+const audience = [];
+{ let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const hairs = ['#2a1d15', '#4a3426', '#1a1a1a', '#7a5a3a', '#999', '#c9a46a'];
+  for (let row = 0; row < 4; row++) for (let x = -70; x < 70; x += 2.4 + row * 0.9) {
+    if (Math.abs(x) < 4 && row < 3) continue; // aisle
+    if (rnd() < 0.18) continue;
+    const r = 0.9 + row * 0.55, y = -15 - row * 5.2 + rnd() * 0.6;
+    audience.push({ x: x + rnd() * 1.2, y, r, hair: hairs[(rnd() * hairs.length) | 0], shirt: `hsl(${(rnd() * 360) | 0} 25% ${25 + rnd() * 20}%)` });
+  }
+  audience.sort((a, b) => b.y - a.y);
+}
+
+/* pastor script: walks between marks, pauses, sometimes turns */
+const MARKS = [{ x: -4, wait: 7, face: 0 }, { x: 4, wait: 5, face: -1 }, { x: -13, wait: 6, face: 1 }, { x: -6, wait: 5, face: 0 }, { x: 7, wait: 4, face: -1 }];
+const P = { mode: 'loop', i: 0, t: 0, waiting: true };
+function pastorStep(dt, now) {
+  const p = people.pastor;
+  if (P.mode === 'pulpit') { p.x = -4; p.walk = 0; p.face = 0; p.arm = Math.sin(now / 900) * 0.25; return; }
+  if (P.mode === 'turned') { p.x = -9; p.walk = 0; p.face = 1; p.arm = 0.15; return; }
+  const m = MARKS[P.i];
+  if (P.waiting) {
+    P.t += dt; p.walk = 0; p.face = m.face; p.arm = Math.sin(now / 700) * 0.35;
+    if (P.t > m.wait) { P.waiting = false; P.i = (P.i + 1) % MARKS.length; }
+  } else {
+    const tgt = MARKS[P.i].x, d = tgt - p.x, step = 1.1 * dt;
+    if (Math.abs(d) <= step) { p.x = tgt; P.waiting = true; P.t = 0; }
+    else { p.x += Math.sign(d) * step; p.face = Math.sign(d); p.walk += dt * 6; }
+    p.arm = 0;
+  }
+}
+
+/* ---------- drawing ---------- */
+const cv = $('cv'); let ctx = cv.getContext('2d');
+let W = 0, Hc = 0, dpr = 1;
+const ro = new ResizeObserver(() => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth * dpr; Hc = cv.clientHeight * dpr; cv.width = W; cv.height = Hc; });
+ro.observe(cv);
+
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function box(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+function figure(p, now) {
+  const { x, feet: f, h } = p, hr = h * 0.068, sw = p.walk ? Math.sin(p.walk) * h * 0.05 : 0;
+  ctx.fillStyle = p.pants;
+  if (p.seated) { box(x - h * 0.13, f + h * 0.35, h * 0.26, h * 0.12, p.pants); }
+  else { box(x - h * 0.11 + sw, f, h * 0.09, h * 0.48, p.pants); box(x + h * 0.02 - sw, f, h * 0.09, h * 0.48, p.pants); box(x - h * 0.12 + sw, f, h * 0.12, h * 0.03, '#111'); box(x + h * 0.01 - sw, f, h * 0.12, h * 0.03, '#111'); }
+  const t0 = p.seated ? f + h * 0.45 : f + h * 0.46, t1 = f + h * 0.83;
+  ctx.fillStyle = p.shirt; rr(x - h * 0.15, t0, h * 0.3, t1 - t0, h * 0.06); ctx.fill();
+  // arms
+  ctx.strokeStyle = p.shirt; ctx.lineWidth = h * 0.07; ctx.lineCap = 'round';
+  const drum = p.seated ? Math.sin(now / 140) * 0.3 : 0;
+  for (const side of [-1, 1]) {
+    const lift = side === 1 ? p.arm + drum : -drum * 0.8 + (p.guitar ? 0.2 : 0);
+    ctx.beginPath(); ctx.moveTo(x + side * h * 0.14, t1 - h * 0.04);
+    const ex = x + side * h * (0.2 + 0.08 * lift), ey = t1 - h * 0.2 + h * 0.12 * lift;
+    ctx.lineTo(ex, ey); ctx.lineTo(ex - side * h * 0.05 * (1 - lift), ey - h * 0.1 + h * 0.18 * Math.max(0, lift)); ctx.stroke();
+  }
+  if (p.guitar) { ctx.fillStyle = '#7a4a1f'; ctx.beginPath(); ctx.ellipse(x - h * 0.02, f + h * 0.55, h * 0.12, h * 0.09, -0.4, 0, 7); ctx.fill(); box(x, f + h * 0.6, h * 0.22, h * 0.025, '#3a2a1a'); }
+  box(x - h * 0.03, t1, h * 0.06, h * 0.05, p.skin);
+  const hc = f + h - hr;
+  ctx.fillStyle = p.skin; ctx.beginPath(); ctx.arc(x + p.face * hr * 0.15, hc, hr, 0, 7); ctx.fill();
+  ctx.fillStyle = p.hair; ctx.beginPath(); ctx.arc(x + p.face * hr * 0.15 - p.face * hr * 0.2, hc + hr * 0.25, hr * 0.98, 0.1, Math.PI - 0.1); ctx.fill();
+  // eyes look where the person faces
+  ctx.fillStyle = '#1a1a1a';
+  const ex = x + p.face * hr * 0.45;
+  if (Math.abs(p.face) < 0.5) { ctx.beginPath(); ctx.arc(ex - hr * 0.35, hc - hr * 0.05, hr * 0.11, 0, 7); ctx.arc(ex + hr * 0.35, hc - hr * 0.05, hr * 0.11, 0, 7); ctx.fill(); }
+  else { ctx.beginPath(); ctx.arc(ex + p.face * hr * 0.25, hc - hr * 0.05, hr * 0.11, 0, 7); ctx.fill(); }
+}
+function scene(now) {
+  // ceiling and walls
+  const g = ctx.createLinearGradient(0, 40, 0, -10); g.addColorStop(0, '#1c1a1f'); g.addColorStop(0.35, '#3d3532'); g.addColorStop(1, '#5c4f45');
+  box(-200, -10, 400, 50, g);
+  box(-34, -6.5, 68, 28, '#7a6656'); // stage back wall
+  for (let x = -34; x < 34; x += 4) box(x, -6.5, 0.15, 28, '#6c5a4c');
+  // lighting truss and beams
+  box(-40, 21, 80, 0.6, '#222');
+  for (const [lx, col] of [[-26, '#ffd9a0'], [-12, '#a8c8ff'], [0, '#fff1d6'], [12, '#a8c8ff'], [26, '#ffd9a0']]) {
+    const lg = ctx.createLinearGradient(0, 21, 0, -6); lg.addColorStop(0, col + '55'); lg.addColorStop(1, col + '00');
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(lx - 0.5, 21); ctx.lineTo(lx + 0.5, 21); ctx.lineTo(lx + 6, -6.5); ctx.lineTo(lx - 6, -6.5); ctx.fill();
+    box(lx - 0.6, 20.2, 1.2, 1, '#111');
+  }
+  // cross with glow
+  const cg = ctx.createRadialGradient(0, 8, 0.5, 0, 8, 9); cg.addColorStop(0, '#fff4dd99'); cg.addColorStop(1, '#fff4dd00');
+  ctx.fillStyle = cg; ctx.fillRect(-9, -1, 18, 18);
+  box(-0.4, 2, 0.8, 11.5, '#5a3a22'); box(-3, 9, 6, 0.8, '#5a3a22');
+  // screens
+  for (const sx of [-25, 25]) { box(sx - 6.8, 3.6, 13.6, 7.8, '#111'); const sg = ctx.createLinearGradient(sx - 6.5, 0, sx + 6.5, 0); sg.addColorStop(0, '#24456b'); sg.addColorStop(1, '#3a2a5a'); box(sx - 6.5, 3.9, 13, 7.2, sg); }
+  // side walls with tall windows
+  for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const wx = side * (44 + i * 11);
+    box(wx - 2.6, -2, 5.2, 16, '#2b2a33');
+    const wg = ctx.createLinearGradient(0, -2, 0, 14); wg.addColorStop(0, '#5f7fa8'); wg.addColorStop(0.5, '#a5875a'); wg.addColorStop(1, '#6b3d4f');
+    box(wx - 2.2, -1.6, 4.4, 15.2, wg); box(wx - 0.08, -1.6, 0.16, 15.2, '#2b2a33'); box(wx - 2.2, 6, 4.4, 0.16, '#2b2a33');
+  }
+  box(58, 5, 3.2, 1.4, '#b31b1b'); // exit sign
+  // band gear
+  box(9, -6.5, 16, 1.0, '#4a3a2e'); // riser
+  ctx.fillStyle = '#ccc'; ctx.beginPath(); ctx.arc(15.5, -4.6, 1.1, 0, 7); ctx.fill(); box(14.2, -5.6, 2.6, 0.9, '#8a1d1d');
+  ctx.fillStyle = '#c9a43a'; ctx.beginPath(); ctx.ellipse(13.2, -2.2, 1, 0.15, 0, 0, 7); ctx.ellipse(18, -2, 1, 0.15, 0, 0, 7); ctx.fill();
+  figure(people.drums, now);
+  box(18.6, -3.8, 4.4, 0.5, '#111'); box(18.9, -6.4, 0.2, 2.6, '#333'); box(22.5, -6.4, 0.2, 2.6, '#333');
+  figure(people.keys, now);
+  box(10.4, -6.6, 0.08, 3.8, '#333'); // mic stand
+  figure(people.leader, now);
+  // stage floor
+  box(-40, -8.2, 80, 1.7, '#6b4a2f'); box(-40, -8.2, 80, 0.25, '#4a3220');
+  box(-40, -10, 80, 1.8, '#3a2a1e');
+  // plants
+  for (const px of [-30, 30]) { ctx.fillStyle = '#2f5a35'; ctx.beginPath(); ctx.arc(px, -4.4, 1.7, 0, 7); ctx.arc(px - 1, -3.2, 1.2, 0, 7); ctx.arc(px + 1, -3.3, 1.2, 0, 7); ctx.fill(); box(px - 0.9, -7, 1.8, 1.8, '#5a4636'); }
+  // pastor and pulpit (pulpit in front of the pastor when he's behind it)
+  figure(people.pastor, now);
+  box(-5.4, -7.2, 2.8, 2.9, 'rgba(210,225,240,.55)'); box(-5.6, -4.4, 3.2, 0.25, '#cfd8e2');
+  // floor and audience
+  box(-200, -40, 400, 30, '#2a2420');
+  for (const a of audience) {
+    ctx.fillStyle = a.shirt; rr(a.x - a.r * 1.6, a.y - a.r * 3.2, a.r * 3.2, a.r * 2.4, a.r * 0.8); ctx.fill();
+    ctx.fillStyle = a.hair; ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 7); ctx.fill();
+  }
+  for (let r = 0; r < 4; r++) box(-75, -17.6 - r * 5.2, 150, 0.9, '#4a3324'); // pew backs
+}
+function screenText(c, k) {
+  // lyrics on both screens, drawn upright in screen space
+  for (const sx of [-25, 25]) {
+    const p = toScreen(c, sx, 7.5, k);
+    const size = 1.3 * k * c.s * dpr;
+    if (size < 4) continue;
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `600 ${size}px Barlow, sans-serif`;
+    ctx.fillText('Welcome home', p.x, p.y - size * 0.7);
+    ctx.font = `400 ${size * 0.6}px Barlow, sans-serif`;
+    ctx.fillText('Sunday service', p.x, p.y + size * 0.5);
+  }
+}
+const kOf = (c, lz) => W / (HFOV / Math.exp(lz)) / dpr; // CSS px per camera degree
+function toScreen(c, x, y, k) { return { x: W / 2 + k * dpr * ((x - c.ox) * c.s - c.view.pan), y: Hc / 2 - k * dpr * ((y - c.oy) * c.s - c.view.tilt) }; }
+function render(now, c = cam(), still = false) {
+  const v = c.view, k = kOf(c, v.lz) * dpr;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, Hc);
+  ctx.setTransform(k * c.s, 0, 0, -k * c.s, W / 2 - k * (c.ox * c.s + v.pan), Hc / 2 + k * (c.oy * c.s + v.tilt));
+  scene(now);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  screenText(c, k / dpr);
+  if (!af) { ctx.fillStyle = 'rgba(0,0,0,0)'; }
+  if (grid && !still) {
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = dpr;
+    ctx.beginPath();
+    for (const f of [1 / 3, 2 / 3]) { ctx.moveTo(W * f, 0); ctx.lineTo(W * f, Hc); ctx.moveTo(0, Hc * f); ctx.lineTo(W, Hc * f); }
+    ctx.stroke();
+  }
+}
+
+/* ---------- input ---------- */
+let padIdx = null, prev = [], padBlocked = false, policyBlocked = false;
+try { const pp = document.permissionsPolicy || document.featurePolicy; if (pp && pp.allowsFeature && !pp.allowsFeature('gamepad')) policyBlocked = true; } catch (e) {}
+function pads() {
+  try { return navigator.getGamepads ? navigator.getGamepads() : []; }
+  catch (e) { padBlocked = true; return []; }
+}
+function getPad() {
+  const list = pads();
+  if (padIdx != null && list[padIdx] && list[padIdx].connected !== false) return list[padIdx];
+  padIdx = null;
+  for (const p of list) if (p && p.connected !== false && (p.buttons.some((b) => b.pressed) || Math.abs(p.axes[0] || 0) > 0.5)) { padIdx = p.index; prev = p.buttons.map((b) => !!b.pressed); return p; }
+  for (const p of list) if (p && p.connected !== false) { padIdx = p.index; prev = p.buttons.map((b) => !!b.pressed); return p; }
+  return null;
+}
+addEventListener('gamepadconnected', (e) => { padIdx = e.gamepad.index; prev = e.gamepad.buttons.map((b) => !!b.pressed); toast('Controller connected. Drive!'); });
+addEventListener('gamepaddisconnected', () => { padIdx = null; });
+let chipState = '';
+function chip(gp) {
+  let st, txt;
+  if (gp) { st = 'ok'; txt = (gp.id.replace(/\s*\(.*$/, '') || 'Controller') + ' connected'; }
+  else if (padBlocked || policyBlocked) { st = 'bad'; txt = 'Controller blocked in this viewer. Use touch or keys.'; }
+  else if (!navigator.getGamepads) { st = 'bad'; txt = 'This browser has no controller support.'; }
+  else { st = ''; txt = 'No controller yet. Press any button on it.'; }
+  if (st + txt === chipState) return; chipState = st + txt;
+  $('chip').className = st; $('chipText').textContent = txt;
+}
+
+const keys = new Set();
+const KEYMOVE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyQ', 'KeyE', 'ShiftLeft', 'ShiftRight']);
+addEventListener('keydown', (e) => {
+  if (e.target.closest('input,select,textarea')) return;
+  if (KEYMOVE.has(e.code)) { keys.add(e.code); if (!e.code.startsWith('Shift')) e.preventDefault(); return; }
+  if (e.repeat) return;
+  const d = /^Digit([1-8])$/.exec(e.code);
+  if (d) { preset(+d[1], e.altKey); e.preventDefault(); }
+  else if (e.code === 'KeyH') home();
+  else if (e.code === 'BracketLeft') stepCam(-1);
+  else if (e.code === 'BracketRight') stepCam(1);
+  else if (e.code === 'Enter') goLive();
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+
+const touch = { pan: 0, tilt: 0, zoom: 0, prec: false, save: false };
+function stickPad(el, knob, onMove, vertical) {
+  let id = null;
+  const set = (e) => {
+    const r = el.getBoundingClientRect();
+    let dx = (e.clientX - r.left - r.width / 2) / (r.width / 2 - 20), dy = (e.clientY - r.top - r.height / 2) / (r.height / 2 - 20);
+    if (vertical) dx = 0;
+    const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+    knob.style.transform = `translate(${dx * (r.width / 2 - 30)}px,${dy * (r.height / 2 - 30)}px)`;
+    onMove(dx, -dy);
+  };
+  el.addEventListener('pointerdown', (e) => { id = e.pointerId; el.setPointerCapture(id); set(e); });
+  el.addEventListener('pointermove', (e) => { if (e.pointerId === id) set(e); });
+  const end = (e) => { if (e.pointerId !== id) return; id = null; knob.style.transform = ''; onMove(0, 0); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+stickPad($('joy'), $('joy').querySelector('b'), (x, y) => { touch.pan = x; touch.tilt = y; });
+stickPad($('rock'), $('rock').querySelector('b'), (x, y) => { touch.zoom = y; }, true);
+const tPrec = $('tPrec');
+tPrec.addEventListener('pointerdown', () => { touch.prec = true; tPrec.classList.add('on'); });
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) tPrec.addEventListener(ev, () => { touch.prec = false; tPrec.classList.remove('on'); });
+document.querySelectorAll('#touch [data-t]').forEach((b) => b.addEventListener('click', () => {
+  const t = b.dataset.t;
+  if (t[0] === 'p' && t !== 'prec') { preset(+t[1], touch.save); touch.save = false; $('tSave').classList.remove('on'); }
+  else if (t === 'save') { touch.save = !touch.save; $('tSave').classList.toggle('on', touch.save); if (touch.save) toast('Now tap the preset to save this shot to.'); }
+  else if (t === 'slow') setSpeed(S.maxSpeed - 0.1);
+  else if (t === 'fast') setSpeed(S.maxSpeed + 0.1);
+  else if (t === 'cam') stepCam(1);
+  else if (t === 'live') goLive();
+  else if (t === 'home') home();
+}));
+
+const NAMES = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick click', 'Right stick click', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right', 'Xbox button'];
+let bumpAt = { lb: -1e9, rb: -1e9 };
+function handleButtons(gp) {
+  const b = gp.buttons.map((x) => !!x.pressed);
+  const edge = (i) => b[i] && !prev[i];
+  const pressed = b.map((x, i) => (x && !prev[i] ? NAMES[i] : null)).filter(Boolean);
+  if (pressed.length) $('lastAct').textContent = 'Pressed: ' + pressed.join(' + ');
+  const tnow = performance.now();
+  if (edge(4)) bumpAt.lb = tnow;
+  if (edge(5)) bumpAt.rb = tnow;
+  const bumpers = (edge(4) || edge(5)) && b[4] && b[5] && Math.abs(bumpAt.lb - bumpAt.rb) < 150;
+  if (edge(16) || bumpers) { toast('In PTZ Pad this opens the pop-up camera (Camera 6).'); prev = b; return; }
+  const save = b[8], bank = b[4] ? 4 : 0;
+  if (edge(0)) { if (b[4]) preset(5, save); else if (b[5]) preset(1, save); else if (!save) toast('In PTZ Pad, A starts the auto-tracking preview. Not in practice mode.'); }
+  [1, 2, 3].forEach((i) => { if (edge(i)) preset(i + 1 + bank, save); });
+  if (b[4] && (edge(12) || edge(13) || edge(15))) toast('In PTZ Pad, LB + D-pad previews, cuts or transitions on the TriCaster.');
+  else {
+    if (edge(14)) stepCam(-1);
+    if (edge(15)) stepCam(1);
+    if (edge(12)) setSpeed(S.maxSpeed + 0.1);
+    if (edge(13)) setSpeed(S.maxSpeed - 0.1);
+  }
+  if (edge(9)) { if (b[8]) home(); else goLive(); }
+  if (edge(10)) { af = !af; $('hFocus').textContent = af ? 'Auto focus' : 'Manual focus'; toast(af ? 'Auto focus' : 'Manual focus. (Focus isn\'t simulated.)'); }
+  if (edge(11)) toast('In PTZ Pad the right stick click turns auto-tracking on or off.');
+  prev = b;
+}
+function readInput() {
+  let pan = 0, tilt = 0, zoom = 0, prec = false;
+  const gp = getPad();
+  chip(gp);
+  if (gp) {
+    handleButtons(gp);
+    pan = shape(gp.axes[0] || 0); tilt = -shape(gp.axes[1] || 0);
+    zoom = trig(gp.buttons[7]) - trig(gp.buttons[6]);
+    const rz = -shape(gp.axes[3] || 0);
+    if (Math.abs(rz) > Math.abs(zoom)) zoom = rz;
+    prec = !!(gp.buttons[5] && gp.buttons[5].pressed);
+    drawPad(gp);
+  }
+  const k = (c) => (keys.has(c) ? 1 : 0);
+  const km = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 1 : 0.5;
+  const kp = (k('KeyD') || k('ArrowRight')) - (k('KeyA') || k('ArrowLeft'));
+  const kt = (k('KeyW') || k('ArrowUp')) - (k('KeyS') || k('ArrowDown'));
+  if (kp || kt) { const m = Math.hypot(kp, kt); pan = (kp / m) * km; tilt = (kt / m) * km; }
+  if (k('KeyE') || k('KeyQ')) zoom = (k('KeyE') - k('KeyQ')) * 0.6;
+  if (touch.pan || touch.tilt) { pan = shape(touch.pan); tilt = shape(touch.tilt); }
+  if (touch.zoom) zoom = shape(touch.zoom);
+  if (touch.prec) prec = true;
+  precision = prec;
+  const pf = prec ? S.precision : 1, top = S.maxSpeed * pf;
+  return { pan: mapSpeed(clamp(pan, -1, 1), top), tilt: mapSpeed(clamp(tilt, -1, 1), top), zoom: mapSpeed(clamp(zoom, -1, 1), pf) };
+}
+const padEls = [...document.querySelectorAll('.padsvg .k')];
+function drawPad(gp) {
+  for (const el of padEls) { const b = gp.buttons[+el.dataset.b]; el.classList.toggle('on', !!b && (b.pressed || b.value > 0.15)); }
+  $('nubL').setAttribute('transform', `translate(${(gp.axes[0] || 0) * 10} ${(gp.axes[1] || 0) * 10})`);
+  $('nubR').setAttribute('transform', `translate(${(gp.axes[2] || 0) * 9} ${(gp.axes[3] || 0) * 9})`);
+  $('nubL').classList.toggle('on', !!(gp.buttons[10] && gp.buttons[10].pressed));
+  $('nubR').classList.toggle('on', !!(gp.buttons[11] && gp.buttons[11].pressed));
+}
+
+/* ---------- actions ---------- */
+let toastT = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+function setSpeed(v) { S.maxSpeed = clamp(Math.round(v * 10) / 10, 0.1, 1); toast('Max speed ' + Math.round(S.maxSpeed * 100) + '%'); }
+function stepCam(d) { const c = cam(); c.vp = c.vt = c.vz = 0; ci = (ci + d + CAMS.length) % CAMS.length; toast(cam().name); emit('cam'); }
+function goLive() { live = live === ci ? -1 : ci; toast(live === ci ? cam().name.split(' ·')[0] + ' is live' : 'Off air'); emit('live'); }
+function moveTo(c, t, label) { c.go = { from: { pan: c.pan, tilt: c.tilt, lz: c.lz }, to: t, t: 0, dur: clamp(Math.hypot(t.pan - c.pan, t.tilt - c.tilt) / 40 + Math.abs(t.lz - c.lz) / 1.2, 0.6, 2.5) }; c.vp = c.vt = c.vz = 0; if (label) toast(label); }
+function preset(n, save) {
+  const c = cam();
+  if (save) { c.presets[n] = { pan: c.pan, tilt: c.tilt, lz: c.lz }; toast(`Saved preset ${n}`); emit('save', n); return; }
+  const p = c.presets[n];
+  if (!p) { toast(`Preset ${n} is empty. Hold View and press its button to save it.`); return; }
+  moveTo(c, p, `Preset ${n}`); emit('recall', n);
+}
+function home() { const c = cam(); moveTo(c, { pan: c.home.pan, tilt: c.home.tilt, lz: Math.log(c.home.z) }, 'Home'); }
+
+/* ---------- camera motion ---------- */
+const hist = [];
+function step(dt, now) {
+  const v = readInput();
+  for (const c of CAMS) {
+    const me = c === cam();
+    const cmd = me ? v : { pan: 0, tilt: 0, zoom: 0 };
+    if (c.go && (cmd.pan || cmd.tilt || cmd.zoom)) c.go = null;
+    if (c.go) {
+      const g = c.go; g.t += dt; const u = clamp(g.t / g.dur, 0, 1), e = u * u * (3 - 2 * u);
+      c.pan = g.from.pan + (g.to.pan - g.from.pan) * e; c.tilt = g.from.tilt + (g.to.tilt - g.from.tilt) * e; c.lz = g.from.lz + (g.to.lz - g.from.lz) * e;
+      if (u >= 1) c.go = null;
+      continue;
+    }
+    const a = 1 - Math.exp(-dt / TAU);
+    c.vp += (cmd.pan * PAN_MAX - c.vp) * a; c.vt += (cmd.tilt * TILT_MAX - c.vt) * a; c.vz += (cmd.zoom * ZOOM_RATE - c.vz) * a;
+    if (!cmd.pan && Math.abs(c.vp) < 0.05) c.vp = 0;
+    if (!cmd.tilt && Math.abs(c.vt) < 0.05) c.vt = 0;
+    if (!cmd.zoom && Math.abs(c.vz) < 0.002) c.vz = 0;
+    c.pan = clamp(c.pan + c.vp * dt, -110, 110); c.tilt = clamp(c.tilt + c.vt * dt, -30, 30); c.lz = clamp(c.lz + c.vz * dt, 0, Math.log(ZMAX));
+    if (c.pan === 110 || c.pan === -110) c.vp = 0;
+  }
+  // video delay: show where the camera was a moment ago
+  const c = cam();
+  hist.push({ t: now, ci, pan: c.pan, tilt: c.tilt, lz: c.lz });
+  while (hist.length > 2 && now - hist[1].t > delayMs + 50) hist.shift();
+  let shown = hist[hist.length - 1];
+  if (delayMs) for (const h of hist) { if (now - h.t <= delayMs) { shown = h; break; } }
+  c.view = shown.ci === ci ? shown : { pan: c.pan, tilt: c.tilt, lz: c.lz };
+}
+
+/* ---------- framing measurements on the pastor ---------- */
+function measure(c) {
+  const v = c.view, p = people.pastor;
+  const fw = HFOV / Math.exp(v.lz), fh = fw * 9 / 16; // frame size in camera degrees
+  const hs = p.h * c.s;                               // pastor height in camera degrees
+  const headTop = (p.feet + p.h - c.oy) * c.s, eyeY = (p.feet + p.h * 0.93 - c.oy) * c.s, hx = (p.x - c.ox) * c.s;
+  const fx = (hx - v.pan) / fw + 0.5;                 // 0 left edge, 1 right edge
+  const eyeFromTop = (v.tilt + fh / 2 - eyeY) / fh;   // 0 top, 1 bottom
+  const room = (v.tilt + fh / 2 - headTop) / fh;      // headroom as a share of frame height
+  const ratio = fh / hs;
+  const inFrame = fx > 0.05 && fx < 0.95 && eyeFromTop > 0.03 && eyeFromTop < 0.97;
+  const shot = ratio > 2.2 ? 'Wide' : ratio > 1.1 ? 'Feet-up' : ratio > 0.72 ? 'Knees-up' : ratio > 0.44 ? 'Waist-up' : ratio > 0.27 ? 'Elbows-up' : 'Too tight';
+  return { fx, eyeFromTop, room, ratio, inFrame, shot, fw, fh };
+}
+
+/* ---------- drills ---------- */
+const listeners = [];
+function emit(type, n) { for (const f of listeners) f(type, n); }
+let drill = null, hold = 0;
+function status(txt, pass) { const s = $('dStatus'); s.textContent = txt; s.classList.toggle('pass', !!pass); }
+function meter(f) { $('dMeter').style.width = Math.round(clamp(f, 0, 1) * 100) + '%'; }
+function holdFor(ok, secs, dt, okText, notText) {
+  hold = ok ? hold + dt : 0; meter(hold / secs);
+  if (hold >= secs) return true;
+  status(ok ? okText + ' Hold it…' : notText, false); return false;
+}
+const pct = (f) => Math.round(f * 100) + '%';
+const DRILLS = [
+  { id: 'free', name: 'Free drive', text: 'The pastor preaches and walks; the band plays. Try every button. Watch the controller picture light up.', pastor: 'loop', start() { status('Just drive. Pick a drill when you’re ready.'); meter(0); }, tick() {} },
+  { id: 'cross', name: '1 · Find the cross', text: 'Pan and tilt to the cross on the back wall, center it, and zoom in to at least 3×. Push the stick only a little for slow moves.', pastor: 'loop',
+    tick(m, c, dt) {
+      const v = c.view, fw = HFOV / Math.exp(v.lz), fh = fw * 9 / 16;
+      const x = ((0 - c.ox) * c.s - v.pan) / fw, y = ((8 - c.oy) * c.s - v.tilt) / fh, z = Math.exp(v.lz);
+      return holdFor(Math.abs(x) < 0.08 && Math.abs(y) < 0.1 && z >= 3, 1.5, dt, 'Centered at ' + z.toFixed(1) + '×.', z < 3 ? `Zoom: ${z.toFixed(1)}×. Get to 3× with RT.` : 'Center the cross in the frame.');
+    } },
+  { id: 'headroom', name: '2 · Medium shot, good headroom', text: 'The pastor is at the pulpit. Frame him waist up, with a little space above his head (about a finger’s width on a phone) and his eyes near the top third line.', pastor: 'pulpit',
+    tick(m, c, dt) {
+      const sizeOk = m.ratio > 0.42 && m.ratio < 0.75, roomOk = m.room > 0.03 && m.room < 0.16, xOk = m.fx > 0.28 && m.fx < 0.72;
+      const why = !m.inFrame ? 'Find the pastor at the pulpit.' : m.ratio >= 0.75 ? 'Zoom in: waist up is a medium shot.' : m.ratio <= 0.42 ? 'Too tight. Zoom out to waist up.' : m.room <= 0.03 ? 'Head is cut off or touching the top. Tilt up a little.' : m.room >= 0.16 ? 'Too much headroom. Tilt down so his eyes sit near the top third line.' : 'Bring him nearer the middle.';
+      return holdFor(sizeOk && roomOk && xOk && m.inFrame, 2, dt, 'Nice medium shot.', why);
+    } },
+  { id: 'thirds', name: '3 · Rule of thirds, lead room', text: 'The pastor has turned to talk to the right side of the room. Frame him waist up or closer, with his head on the left third line, so there’s room in front of where he’s looking.', pastor: 'turned',
+    tick(m, c, dt) {
+      const ok = m.inFrame && m.ratio < 0.75 && m.ratio > 0.25 && m.fx > 0.25 && m.fx < 0.42 && m.room > 0.02 && m.room < 0.18;
+      const why = !m.inFrame ? 'Find the pastor, stage left of the pulpit.' : m.ratio >= 0.75 ? 'Zoom in to waist up or closer.' : m.fx >= 0.42 ? 'Give him lead room: put his head on the left third line.' : m.fx <= 0.25 ? 'Too far left. Ease him toward the left third line.' : m.room <= 0.02 ? 'Tilt up: he needs a little headroom.' : 'Too much headroom. Tilt down a little.';
+      return holdFor(ok, 2, dt, 'Lead room looks right.', why);
+    } },
+  { id: 'follow', name: '4 · Follow the walk', text: 'The pastor walks the stage for 40 seconds. Keep him framed full or medium wide. Make a few long, slow moves instead of many quick jabs.', pastor: 'loop',
+    start() { this.t = 0; this.inF = 0; this.room = 0; this.moves = 0; this.moving = false; P.i = 0; P.waiting = true; P.t = 0; people.pastor.x = -4; },
+    tick(m, c, dt) {
+      this.t += dt;
+      const sized = m.ratio < 1.6 && m.ratio > 0.4;
+      if (m.inFrame && sized) this.inF += dt;
+      if (m.inFrame && sized && m.room > 0.02 && m.room < 0.22) this.room += dt;
+      const mv = Math.abs(c.vp) > 0.3; if (mv && !this.moving) this.moves++; this.moving = mv;
+      meter(this.t / 40);
+      if (this.t < 40) { status(`${Math.ceil(40 - this.t)} s left · framed ${pct(this.inF / this.t)} · moves ${this.moves}`, false); return false; }
+      const f = this.inF / this.t, r = this.room / this.t; this.f = f; this.r = r;
+      if (f >= 0.8) { status(`Done: framed ${pct(f)}, good headroom ${pct(r)}, ${this.moves} moves. Fewer, smoother moves look better on the stream.`, true); this.over = true; return true; }
+      status(`Framed ${pct(f)} of the time. Aim for 80%. Press Start again to retry; try a wider shot.`, false); this.over = true; return false;
+    } },
+  { id: 'push', name: '5 · Slow push-in', text: 'Start wide. Zoom in slowly to a close-up of the pastor at the pulpit, taking at least 4 seconds, and keep his head in the frame the whole way. Light pressure on RT.', pastor: 'pulpit',
+    start() { const c = cam(); moveTo(c, { pan: c.home.pan, tilt: c.home.tilt, lz: 0 }); this.t0 = null; this.lost = false; },
+    tick(m, c, dt) {
+      const z = Math.exp(c.view.lz);
+      if (this.t0 == null) { meter(0); if (z > 1.3 && !c.go) { this.t0 = performance.now(); this.lost = false; } status(z <= 1.3 ? 'Wide. Squeeze RT gently to begin.' : 'Zoom back out to wide to begin.', false); return false; }
+      if (!m.inFrame) this.lost = true;
+      const secs = (performance.now() - this.t0) / 1000;
+      meter(clamp(Math.log(z) / Math.log(1 / 0.42 * 4.5), 0, 1));
+      if (z <= 1.15) { this.t0 = null; return false; }
+      if (m.ratio <= 0.42) {
+        if (this.lost) status('He left the frame on the way in. Zoom out to wide and try again.', false);
+        else if (secs < 4) status(`Close-up in ${secs.toFixed(1)} s: too quick. Zoom out and go slower.`, false);
+        else { this.secs = secs; status(`Smooth: close-up in ${secs.toFixed(1)} s, head in frame the whole way.`, true); return true; }
+        return false;
+      }
+      status(`${secs.toFixed(1)} s · ${m.shot}`, false); return false;
+    } },
+  { id: 'preset', name: '6 · Save and recall a preset', text: 'Frame the pastor at the pulpit, waist up. Hold View and press B to save it as preset 2. Pan somewhere else, then press B alone to recall it.', pastor: 'pulpit',
+    start() { this.stage = 0; },
+    on(type, n) { const c = cam(); if (type === 'save' && n === 2) { const m = measure(c); this.stage = m.inFrame && m.ratio < 1.1 ? 1 : -1; } if (type === 'recall' && n === 2 && this.stage === 2) this.stage = 3; },
+    tick(m, c, dt) {
+      const p = c.presets[2];
+      if (this.stage === -1) { status('Saved, but the pastor wasn’t framed tight enough. Frame him waist up and save again (View + B).', false); meter(0); return false; }
+      if (this.stage === 0) { status('Frame him, then hold View and press B.', false); meter(0); return false; }
+      if (this.stage === 1) { meter(0.4); status('Saved to preset 2. Now pan away from the pulpit.', false); if (p && Math.abs(c.pan - p.pan) > 6) this.stage = 2; return false; }
+      if (this.stage === 2) { meter(0.7); status('Now press B to go back to preset 2.', false); return false; }
+      if (!c.go) { meter(1); status('Preset 2 recalled. On Sunday, presets get you to a shot fast and the same every time.', true); return true; }
+      return false;
+    } },
+];
+listeners.push((type, n) => { if (drill && drill.on) drill.on(type, n); });
+function renderDrills() {
+  $('drills').innerHTML = DRILLS.map((d) => `<button data-d="${d.id}" class="${drill === d ? 'on' : ''} ${tierOf(d.id) ? 'done' : ''}">${d.name}${tierOf(d.id) ? ' · ' + ['', 'Bronze', 'Silver', 'Gold'][tierOf(d.id)] : ''}</button>`).join('');
+  $('drills').querySelectorAll('button').forEach((b) => (b.onclick = () => startDrill(DRILLS.find((d) => d.id === b.dataset.d))));
+}
+function startDrill(d) {
+  drill = d; hold = 0; d.over = false; d.passed = false; d.t0 = performance.now(); P.mode = d.pastor;
+  $('dTitle').textContent = d.name.replace(/^\d · /, ''); $('dText').textContent = d.text;
+  if (d.start) d.start(); else { status('Go.', false); meter(0); }
+  renderDrills();
+}
+function drillTick(m, c, dt) {
+  if (!drill || drill.passed || (drill.over && drill.id === 'follow')) return;
+  if (drill.tick(m, c, dt) === true) {
+    drill.passed = true;
+    const tier = TIERS[drill.id] ? TIERS[drill.id](drill, (performance.now() - drill.t0) / 1000) : 1;
+    const base = drill.id === 'follow' ? $('dStatus').textContent : $('dStatus').textContent.replace(' Hold it…', '');
+    status(base + ' ' + ['', 'Bronze!', 'Silver!', 'Gold!'][tier] + (tier < 3 ? ' ' + TIER_HINT[drill.id] : ''), true);
+    awardDrill(drill.id, tier);
+  }
+}
+
+/* ---------- XP, levels, badges ----------
+   Saved in this browser under one key. XP is worked out from the best result per quiz and
+   drill, so retakes never count twice. The event log follows the course's shape:
+   {source, kind, module|drill, score, attempt, xp, ts}. */
+const STORE = 'ptzTraining.v1';
+const blank = () => ({ v: 1, quiz: {}, drills: {}, log: [] });
+let G = blank();
+try { const raw = localStorage.getItem(STORE); if (raw) G = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
+try { // the first version of this page kept passed drills under another key: count them as bronze
+  for (const id of JSON.parse(localStorage.getItem('ptzPractice.done') || '[]')) if (id !== 'free' && !G.drills[id]) G.drills[id] = { tier: 1 };
+} catch (e) {}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(G)); } catch (e) {} }
+const LEVELS = [['Trainee', 0], ['Spotter', 100], ['Framer', 300], ['Steady hand', 600], ['Camera operator', 1000], ['Smooth operator', 1500], ['Shot caller', 2000], ['Broadcast pro', 2300]];
+const DRILL_XP = [0, 50, 100, 200]; // bronze 50, silver +50, gold +100
+const TIERS = {
+  cross: (d, s) => (s <= 8 ? 3 : s <= 15 ? 2 : 1),
+  headroom: (d, s) => (s <= 10 ? 3 : s <= 20 ? 2 : 1),
+  thirds: (d, s) => (s <= 10 ? 3 : s <= 20 ? 2 : 1),
+  preset: (d, s) => (s <= 20 ? 3 : s <= 40 ? 2 : 1),
+  push: (d) => (d.secs >= 8 ? 3 : d.secs >= 6 ? 2 : 1),
+  follow: (d) => (d.f >= 0.95 && d.r >= 0.85 && d.moves <= 10 ? 3 : d.f >= 0.9 && d.r >= 0.7 ? 2 : 1),
+};
+const TIER_HINT = {
+  cross: 'Silver under 15 s, gold under 8 s. Tap the drill to go again.',
+  headroom: 'Silver under 20 s, gold under 10 s. Tap the drill to go again.',
+  thirds: 'Silver under 20 s, gold under 10 s. Tap the drill to go again.',
+  preset: 'Silver under 40 s, gold under 20 s. Tap the drill to go again.',
+  push: 'Silver takes 6 s or more, gold 8 s or more. Tap the drill to go again.',
+  follow: 'Silver: framed 90%, good headroom 70%. Gold: 95%, 85% and 10 moves or fewer.',
+};
+const tierOf = (id) => (G.drills[id] ? G.drills[id].tier : 0);
+const quizXp = (r) => (r && r.passed ? 50 + (r.firstTry ? 25 : 0) + (r.perfect ? 25 : 0) : 0);
+function totalXp() {
+  let xp = 0;
+  for (const id in G.quiz) xp += quizXp(G.quiz[id]);
+  for (const id in G.drills) xp += DRILL_XP[G.drills[id].tier] || 0;
+  if (G.signoff) xp += 300;
+  return xp;
+}
+function levelOf(xp) { let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1][1]) i++; return i; }
+let popT = 0;
+function popXp(text) { const p = $('xpPop'); p.textContent = text; p.classList.add('show'); clearTimeout(popT); popT = setTimeout(() => p.classList.remove('show'), 2200); }
+function gain(before, label) {
+  const after = totalXp(), d = after - before;
+  if (d > 0) {
+    const lb = levelOf(before), la = levelOf(after);
+    popXp(la > lb ? `+${d} XP · Level up: ${LEVELS[la][0]}!` : `+${d} XP${label ? ' · ' + label : ''}`);
+  }
+  save(); renderAll();
+}
+function awardDrill(id, tier) {
+  const before = totalXp(), old = tierOf(id);
+  G.log.push({ source: 'drill', kind: 'drill', drill: id, score: tier, attempt: ((G.drills[id] && G.drills[id].attempts) || 0) + 1, xp: Math.max(0, DRILL_XP[tier] - DRILL_XP[old]), ts: Date.now() });
+  G.drills[id] = { tier: Math.max(tier, old), attempts: ((G.drills[id] && G.drills[id].attempts) || 0) + 1 };
+  if (G.log.length > 300) G.log = G.log.slice(-300);
+  gain(before, ['', 'Bronze', 'Silver', 'Gold'][tier]);
+}
+const BADGES = [
+  ['First shot', 'Pass any drill.', () => Object.keys(G.drills).length > 0],
+  ['Quiz whiz', 'Get a perfect score on any quiz.', () => Object.values(G.quiz).some((r) => r.perfect)],
+  ['Course check', 'Pass all 8 module quizzes.', () => QUIZZES.every((q) => G.quiz[q.id] && G.quiz[q.id].passed)],
+  ['Steady hand', 'Gold on Follow the walk.', () => tierOf('follow') === 3],
+  ['Preset pro', 'Gold on Save and recall a preset.', () => tierOf('preset') === 3],
+  ['All gold', 'Gold on all six drills.', () => Object.keys(TIERS).every((id) => tierOf(id) === 3)],
+  ['Shot caller', 'Reach 2,000 XP: every quiz and every drill mastered.', () => totalXp() >= 2000],
+];
+
+/* ---------- quizzes (from the course's module lessons; Part 2 answers from PTZ Pad 1.19.0) ---------- */
+// still: a rendered frame of the pastor. ratio = frame height / pastor height, room = headroom share, fx = head across the frame
+const QUIZZES = [
+  { id: 'm1', name: 'Your role on a live stream', qs: [
+    { q: 'What do viewers on YouTube see right now?', o: ['Preview', 'Program', 'Whatever camera you are driving', 'The Command log'], a: 1, why: 'Program is the live output. Anything on program is seen by everyone watching.' },
+    { q: 'Who decides when your shot goes live?', o: ['You, as soon as it looks good', 'The director', 'PTZ Pad, automatically', 'The worship leader'], a: 1, why: 'You build the shot. The director decides when it goes to program.' },
+    { q: 'Who watches our stream?', o: ['Only staff checking the feed', 'Members at home, the sick, travelers and first-time visitors', 'Only people who missed church by accident', 'Nobody until the recording is posted'], a: 1, why: 'For many people the stream is how they join the service, so every shot matters.' },
+    { q: 'What makes a shot intentional?', o: ['It points the viewer\'s attention where it should go', 'It keeps moving so it stays interesting', 'It is always wide', 'It follows whoever is loudest'], a: 0, why: 'An intentional shot shows viewers what matters right now.' },
+    { q: 'Your camera is on program. What do you do with it?', o: ['Hold it steady unless the director asks for a slow move', 'Reframe it quickly so it looks better', 'Zoom in to make it interesting', 'Send it home'], a: 0, why: 'The golden rule: don\'t move a live camera unless the director asks for a slow move.' },
+  ] },
+  { id: 'm2', name: 'Shot sizes', qs: [
+    { q: 'Name this shot.', still: { ratio: 0.58, room: 0.08, fx: 0.5 }, o: ['Wide', 'Knees-up', 'Waist-up', 'Elbows-up'], a: 2, why: 'Waist-up: the frame cuts at the waist. It\'s our standard for the preacher and worship leaders.' },
+    { q: 'Name this shot.', still: { ratio: 0.9, room: 0.07, fx: 0.5, x: 4 }, o: ['Feet-up', 'Knees-up', 'Waist-up', 'Wide'], a: 1, why: 'Knees-up: wider, for someone who moves around the stage.' },
+    { q: 'Name this shot.', still: { ratio: 5, room: 0.6, fx: 0.5 }, o: ['Wide', 'Feet-up', 'Side profile', 'Knees-up'], a: 0, why: 'Wide (establishing): it shows the room. It\'s also the safe shot.' },
+    { q: 'Name this shot.', still: { ratio: 0.33, room: 0.07, fx: 0.5 }, o: ['Waist-up', 'Knees-up', 'Elbows-up', 'Wide'], a: 2, why: 'Elbows-up: tight, for personal or emotional moments.' },
+    { q: 'What is our standard shot for the preacher?', o: ['Wide', 'Waist-up', 'Elbows-up', 'Feet-up'], a: 1, why: 'Waist-up is our standard for worship leaders and the preacher.' },
+    { q: 'Something goes wrong. Which shot is the safe shot?', o: ['Elbows-up on the preacher', 'A side profile', 'The wide shot', 'Whatever is on preview'], a: 2, why: 'The wide shot shows the room and is always safe to go to.' },
+  ] },
+  { id: 'm3', name: 'Framing', qs: [
+    { q: 'What\'s wrong with this shot?', still: { ratio: 0.6, room: 0.34, fx: 0.5 }, o: ['Too much headroom', 'Head cut off', 'No looking room', 'Nothing, it\'s good'], a: 0, why: 'Too much space above the head. Tilt down so the eyes sit near the top third line.' },
+    { q: 'What\'s wrong with this shot?', still: { ratio: 0.5, room: -0.06, fx: 0.5 }, o: ['Too much headroom', 'Top of the head cut off', 'No looking room', 'Nothing, it\'s good'], a: 1, why: 'The top of the head is cut off. Tilt up to leave a little headroom.' },
+    { q: 'The preacher is looking to the right of the room. What\'s wrong with this shot?', still: { ratio: 0.55, room: 0.08, fx: 0.7, face: 1 }, o: ['Too much headroom', 'Head cut off', 'No looking room in front of their face', 'Nothing, it\'s good'], a: 2, why: 'Leave space on the side the person faces. Put them on the left third line when they look right.' },
+    { q: 'The preacher is looking to the right of the room. What\'s wrong with this shot?', still: { ratio: 0.55, room: 0.08, fx: 0.36, face: 1 }, o: ['Too much headroom', 'Head cut off', 'No looking room', 'Nothing, it\'s good'], a: 3, why: 'Good: a little headroom, and room in front of where they are looking.' },
+    { q: 'What\'s the quick headroom test?', o: ['Imagine a hand resting on their head and keep that much space', 'Put their head in the exact center', 'Leave a third of the frame above them', 'Touch the top of the frame with their hair'], a: 0, why: 'About a hand\'s height above the head is right.' },
+    { q: 'Not sure how to frame someone?', o: ['Go wide', 'Center and waist-up', 'Elbows-up on the rule of thirds', 'Zoom in slowly until it looks right'], a: 1, why: 'When in doubt, center and waist-up.' },
+  ] },
+  { id: 'm4', name: 'Moving and zooming', qs: [
+    { q: 'When is a slow push-in a good idea?', o: ['During a quiet song or a key sermon point', 'Whenever the shot feels boring', 'At every song change', 'Never'], a: 0, why: 'Zoom with a purpose, never just to stay busy.' },
+    { q: 'Which describes a smooth move?', o: ['Start slow, keep a steady speed, ease out', 'Short quick jabs of the stick', 'Full speed, then stop fast', 'Always pan and zoom together'], a: 0, why: 'Start slow, hold a steady speed, ease out, and do one move at a time.' },
+    { q: 'The preacher walks the stage a lot. What do you do?', o: ['Go wider and lead them', 'Zoom in tight and chase them', 'Make quick moves to keep up', 'Stay on the pulpit until they come back'], a: 0, why: 'Lead the person, don\'t chase them; go wider if they move a lot.' },
+    { q: 'What does it mean to lead a moving person?', o: ['Leave space in the direction they are moving', 'Keep them on the edge they came from', 'Zoom in as they move', 'Wait until they stop, then move'], a: 0, why: 'Space ahead of them keeps them from walking out of the frame.' },
+    { q: 'What\'s the golden rule?', o: ['Don\'t move a live camera unless the director asks for a slow move', 'Always keep the camera moving', 'Use full speed on program', 'Recall presets while live'], a: 0, why: 'Everything on program is seen, including your adjustments.' },
+  ] },
+  { id: 'm5', name: 'PTZ Pad and the TriCaster', qs: [
+    { q: 'A camera button in PTZ Pad is red. What does that mean?', o: ['It\'s on preview', 'It\'s live on program', 'It has lost its connection', 'It\'s auto-tracking'], a: 1, why: 'Red tally means live on program; green means preview.' },
+    { q: 'A camera button is green. What does that mean?', o: ['It\'s on preview', 'It\'s live on program', 'It\'s your controller\'s camera', 'It\'s ready to update'], a: 0, why: 'Green means preview: the next shot lined up.' },
+    { q: 'Your controller gives a short double rumble. Why?', o: ['The battery is low', 'Your camera just went live', 'A preset was saved', 'Auto-tracking lost the speaker'], a: 1, why: 'PTZ Pad double-rumbles when your camera goes on program.' },
+    { q: 'Which setup lets two people each drive their own camera, with no switching?', o: ['1. Director', '2. One camera operator', '3. Two camera operators', '4. Director + camera operator'], a: 2, why: 'Two camera operators: each controller drives its own camera; preview, cut and Go live are off.' },
+    { q: 'Which of these belongs to leads, not volunteers?', o: ['The Presets panel', 'Feel and connection', 'The camera list', 'The Command log'], a: 1, why: 'Camera settings, Feel and connection, TriCaster setup and Tracking PID control belong to leads.' },
+    { q: 'How are our five cameras connected?', o: ['All five over NDI', '2 VISCA and 3 NDI', '3 VISCA and 2 NDI', 'All five over USB'], a: 1, why: 'Two VISCA cameras and three NDI cameras feed the TriCaster TC1.' },
+  ] },
+  { id: 'm6', name: 'Driving with the Xbox controller', qs: [
+    { q: 'How do you zoom in?', o: ['RT', 'LT', 'RB', 'Y'], a: 0, why: 'RT zooms in and LT zooms out; trigger pressure sets the speed.' },
+    { q: 'You need a slow, fine move. What do you hold?', o: ['LB', 'RB', 'View', 'A'], a: 1, why: 'Hold RB for precision mode.' },
+    { q: 'Which button recalls preset 3?', o: ['B', 'X', 'Y', 'A'], a: 1, why: 'B, X and Y recall presets 2, 3 and 4.' },
+    { q: 'How do you recall preset 1?', o: ['A', 'Hold RB + A', 'Hold LB + A', 'Hold View + A'], a: 1, why: 'A is for auto-tracking now, so preset 1 is RB + A.' },
+    { q: 'How do you recall preset 6?', o: ['Hold LB + B', 'Hold RB + B', 'Hold View + B', 'D-pad right'], a: 0, why: 'Hold LB for presets 5 to 8: A, B, X, Y.' },
+    { q: 'How do you move to the next camera?', o: ['D-pad right', 'D-pad up', 'Right stick', 'Menu'], a: 0, why: 'D-pad left and right step through the cameras. Check the highlighted camera before you move.' },
+    { q: 'How do you raise the max speed?', o: ['D-pad up', 'Hold RB', 'Push the stick harder', 'Y'], a: 0, why: 'D-pad up and down raise and lower max speed.' },
+    { q: 'How do you send a camera home?', o: ['Hold View + Menu', 'Menu', 'Left stick click', 'Hold LB + RB'], a: 0, why: 'View + Menu is Home. Menu alone is Go live in Director mode.' },
+    { q: 'The Xbox button opens Game Bar instead of the pop-up camera. What do you press?', o: ['LB + RB together', 'View + Menu', 'Right stick click', 'Hold RB + A'], a: 0, why: 'LB and RB pressed at the same moment open the pop-up camera.' },
+  ] },
+  { id: 'm7', name: 'Running cameras live', qs: [
+    { q: 'You\'re in camera operator mode and press Menu. What happens?', o: ['Your camera goes live', 'The controller buzzes and nothing goes live', 'The camera goes home', 'The TriCaster cuts to wide'], a: 1, why: 'In camera operator mode, preview, cut and Go live are off, and the controller buzzes.' },
+    { q: 'Two controllers are in use. What do D-pad left and right do?', o: ['Step cameras, skipping the other person\'s camera', 'Swap controllers', 'Change max speed', 'Nothing'], a: 0, why: 'Each controller skips the camera the other one has.' },
+    { q: 'Controller 1 and 2 are the wrong way round. What fixes it?', o: ['Swap 1 and 2 in the Controller 2 bar', 'Restart PTZ Pad', 'Unplug both controllers', 'View + Menu'], a: 0, why: 'Swap 1 and 2 switches them. Buzz it shows which controller is which.' },
+    { q: 'Why not watch the stream on your phone while you run a camera?', o: ['YouTube runs 10 to 30 seconds behind', 'It uses the church Wi-Fi', 'The phone shows preview only', 'It turns off tally'], a: 0, why: 'Watch PTZ Pad and the TriCaster, which are live.' },
+    { q: 'What\'s part of the pre-stream check?', o: ['Press a button on each controller so PTZ Pad picks it up', 'Update PTZ Pad', 'Save new presets', 'Change Feel and connection'], a: 0, why: 'Also choose the right setup and check every camera answers and tally shows.' },
+    { q: 'What do you do after the stream?', o: ['Home the cameras, close PTZ Pad, put controllers on chargers, note problems', 'Leave everything for next week', 'Unplug the cameras', 'Delete the presets'], a: 0, why: 'That leaves the booth ready for the next person.' },
+  ] },
+  { id: 'm8', name: 'Auto-tracking and problems', qs: [
+    { q: 'What does the first press of A do?', o: ['Starts a tracking preview; the camera stays still', 'Recalls preset 1', 'Starts following straight away', 'Goes live'], a: 0, why: 'You see the green comfort zone and a red box on the person it will follow.' },
+    { q: 'What does the second press of A do?', o: ['Goes live and locks on the person in the red box', 'Stops tracking', 'Saves a preset', 'Opens the pop-up camera'], a: 0, why: 'Press A again to go back to the preview.' },
+    { q: 'Tracking is on and you need to fix the shot. What do you do?', o: ['Move the left stick or triggers; let go and tracking resumes', 'Turn tracking off first', 'Press A twice', 'Recall a preset'], a: 0, why: 'Your sticks always win, and tracking picks up again when you let go.' },
+    { q: 'How do you turn auto-tracking off?', o: ['Right stick click', 'Left stick click', 'B', 'View + Menu'], a: 0, why: 'Right stick click turns tracking off.' },
+    { q: 'Tracking is following the wrong person. What do you do?', o: ['Click the right person in the main monitor, or press L to unlock', 'Restart PTZ Pad', 'Zoom out all the way', 'Unplug the camera'], a: 0, why: 'A click picks a new person; L unlocks.' },
+    { q: 'The controller stops responding. First fix?', o: ['Reconnect it and press a button, or use the keyboard backup', 'Restart the TriCaster', 'Change TriCaster setup', 'Wait for the service to end'], a: 0, why: 'Press a button so PTZ Pad picks it up; W A S D works meanwhile.' },
+    { q: 'A camera won\'t move during the service. What do you do?', o: ['Tell the director, who cuts away; a lead checks its connection', 'Keep pressing the stick harder', 'Open camera settings and change its address', 'Press Update now'], a: 0, why: 'Get it off program first, then a lead checks NDI or VISCA.' },
+  ] },
+];
+
+let QZ = null; // the quiz being taken
+function shotStill(sp) {
+  const p = people.pastor, h = p.h, x = sp.x != null ? sp.x : 1.5;
+  const fh = sp.ratio * h, fw = fh * 16 / 9, z = clamp(HFOV / fw, 1, ZMAX);
+  const fhz = HFOV / z * 9 / 16, fwz = HFOV / z;
+  return { pan: x - (sp.fx - 0.5) * fwz, tilt: p.feet + h + sp.room * fhz - fhz / 2, lz: Math.log(z), x, face: sp.face || 0 };
+}
+function drawStill(canvas, sp) {
+  const v = shotStill(sp), p = people.pastor, keep = { x: p.x, face: p.face, walk: p.walk, arm: p.arm };
+  const saved = { ctx, W, Hc };
+  const r = Math.min(2, devicePixelRatio || 1);
+  canvas.width = canvas.clientWidth * r; canvas.height = canvas.clientHeight * r;
+  ctx = canvas.getContext('2d'); W = canvas.width; Hc = canvas.height;
+  Object.assign(p, { x: v.x, face: v.face, walk: 0, arm: 0.1 });
+  try { render(0, { ox: 0, oy: 0, s: 1, view: v }, true); } finally { Object.assign(p, keep); ctx = saved.ctx; W = saved.W; Hc = saved.Hc; }
+}
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function renderQuizList() {
+  $('qList').innerHTML = QUIZZES.map((z, i) => {
+    const r = G.quiz[z.id];
+    const st = !r ? `<span class="st">Not taken · up to 100 XP</span>` : r.passed ? `<span class="st ${r.perfect ? 'gold' : 'pass'}">Passed · best ${r.best}% · ${quizXp(r)} XP</span>` : `<span class="st">Best ${r.best}% · try again</span>`;
+    return `<button class="qitem" data-q="${z.id}"><small>Module ${i + 1}</small><b>${esc(z.name)}</b><small>${z.qs.length} questions</small>${st}</button>`;
+  }).join('');
+  $('qList').querySelectorAll('button').forEach((b) => (b.onclick = () => startQuiz(b.dataset.q)));
+}
+function startQuiz(id) {
+  const z = QUIZZES.find((q) => q.id === id);
+  QZ = { z, i: 0, right: 0, answered: false };
+  $('qBox').hidden = false; showQ(); $('qBox').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+function showQ() {
+  const { z, i } = QZ, item = z.qs[i];
+  QZ.answered = false;
+  $('qBox').innerHTML = `<h3>${esc(z.name)}</h3><div class="note">Question ${i + 1} of ${z.qs.length}</div>
+    ${item.still ? '<canvas class="qimg" id="qImg" aria-label="A camera shot of the pastor"></canvas>' : ''}
+    <div class="qq">${esc(item.q)}</div><div class="opts">${item.o.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join('')}</div><div id="qWhy"></div>`;
+  if (item.still) requestAnimationFrame(() => drawStill($('qImg'), item.still));
+  $('qBox').querySelectorAll('.opts button').forEach((b) => (b.onclick = () => answer(+b.dataset.k)));
+}
+function answer(k) {
+  if (QZ.answered) return;
+  QZ.answered = true;
+  const item = QZ.z.qs[QZ.i], ok = k === item.a;
+  if (ok) QZ.right++;
+  $('qBox').querySelectorAll('.opts button').forEach((b) => { const n = +b.dataset.k; if (n === item.a) b.classList.add('right'); else if (n === k) b.classList.add('wrong'); b.disabled = true; });
+  const last = QZ.i + 1 >= QZ.z.qs.length;
+  $('qWhy').innerHTML = `<div class="why"><b>${ok ? 'Right.' : 'Not quite.'}</b> ${esc(item.why)}</div><div class="bar"><button id="qNext" class="on">${last ? 'See my score' : 'Next question'}</button></div>`;
+  $('qNext').onclick = () => { if (last) finishQuiz(); else { QZ.i++; showQ(); } };
+  $('qNext').focus();
+}
+function finishQuiz() {
+  const { z, right } = QZ, n = z.qs.length, pct = Math.round((right / n) * 100), passed = pct >= 80;
+  const before = totalXp(), old = G.quiz[z.id] || { attempts: 0, best: 0 };
+  const r = { attempts: old.attempts + 1, best: Math.max(old.best || 0, pct), passed: !!old.passed || passed, firstTry: !!old.firstTry || (passed && old.attempts === 0), perfect: !!old.perfect || pct === 100 };
+  G.quiz[z.id] = r;
+  G.log.push({ source: 'course', kind: 'quiz', module: QUIZZES.indexOf(z) + 1, score: pct, attempt: r.attempts, xp: quizXp(r) - quizXp(old), ts: Date.now() });
+  if (G.log.length > 300) G.log = G.log.slice(-300);
+  gain(before, passed ? 'Quiz passed' : '');
+  const gained = quizXp(r) - quizXp(old);
+  $('qBox').innerHTML = `<h3>${esc(z.name)}: ${right} of ${n} (${pct}%)</h3>
+    <p>${passed ? (pct === 100 ? 'Perfect score.' : 'Passed.') : 'You need 80% to pass. Read the module again and retry.'} ${gained > 0 ? `You earned <b class="gold">${gained} XP</b>.` : r.passed ? 'No new XP this time.' : ''}</p>
+    ${r.passed && !r.perfect ? '<p class="note">A perfect score on a retake earns 25 more XP.</p>' : ''}
+    <div class="bar"><button id="qAgain">Take it again</button><button id="qDone" class="on">Back to quizzes</button></div>`;
+  $('qAgain').onclick = () => startQuiz(z.id);
+  $('qDone').onclick = () => { $('qBox').hidden = true; $('qList').scrollIntoView({ block: 'start' }); };
+}
+
+/* ---------- progress tab and header ---------- */
+const DRILL_NAMES = { cross: 'Find the cross', headroom: 'Medium shot, good headroom', thirds: 'Rule of thirds, lead room', follow: 'Follow the walk', push: 'Slow push-in', preset: 'Save and recall a preset' };
+function renderAll() {
+  const xp = totalXp(), li = levelOf(xp), next = LEVELS[li + 1];
+  $('lvlName').textContent = LEVELS[li][0];
+  $('xpNum').textContent = xp.toLocaleString() + ' XP';
+  $('xpBar').style.width = next ? Math.round(((xp - LEVELS[li][1]) / (next[1] - LEVELS[li][1])) * 100) + '%' : '100%';
+  $('xpNext').textContent = !next ? 'Top level reached' : li + 1 === LEVELS.length - 1 ? 'Broadcast pro comes with your lead sign-off' : `${next[1] - xp} XP to ${next[0]}`;
+  $('ladder').innerHTML = LEVELS.map(([n, at], i) => `<div class="rung ${xp >= at ? 'got' : ''} ${i === li ? 'now' : ''}"><b>${n}</b>${at.toLocaleString()} XP${i === LEVELS.length - 1 ? ' + sign-off' : ''}</div>`).join('');
+  $('mastery').innerHTML = Object.keys(TIERS).map((id) => { const t = tierOf(id); return `<div class="mrow"><span>${DRILL_NAMES[id]}<br><small class="note">${t ? ['', 'Bronze', 'Silver', 'Gold'][t] + ' · ' + DRILL_XP[t] + ' XP' : 'Not yet'}</small></span><span class="medals" aria-label="${['No medal', 'Bronze', 'Silver', 'Gold'][t]}">${[1, 2, 3].map((m) => `<i class="medal m${m} ${t >= m ? 'on' : ''}"></i>`).join('')}</span></div>`; }).join('');
+  $('badges').innerHTML = BADGES.map(([n, d, f]) => `<div class="badge ${f() ? 'got' : ''}"><b>${n}</b>${d}</div>`).join('');
+  renderQuizList();
+  if (typeof renderDrills === 'function' && drill) renderDrills();
+}
+function code() { return 'PTZ1-' + btoa(unescape(encodeURIComponent(JSON.stringify({ quiz: G.quiz, drills: G.drills })))); }
+$('bCopy').onclick = async () => {
+  const c = code();
+  try { await navigator.clipboard.writeText(c); $('codeMsg').textContent = 'Copied. Paste it on your other device under Progress, Paste a code.'; }
+  catch (e) { $('codeIn').value = c; $('pasteRow').hidden = false; $('codeIn').select(); $('codeMsg').textContent = 'Copy the code in the box above.'; }
+};
+$('bPasteOpen').onclick = () => { $('pasteRow').hidden = false; $('codeIn').focus(); };
+$('bLoad').onclick = () => {
+  try {
+    const t = $('codeIn').value.trim();
+    if (!t.startsWith('PTZ1-')) throw 0;
+    const d = JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));
+    const before = totalXp();
+    for (const id in d.quiz || {}) { const a = G.quiz[id] || {}, b = d.quiz[id]; G.quiz[id] = { attempts: Math.max(a.attempts || 0, b.attempts || 0), best: Math.max(a.best || 0, b.best || 0), passed: !!(a.passed || b.passed), firstTry: !!(a.firstTry || b.firstTry), perfect: !!(a.perfect || b.perfect) }; }
+    for (const id in d.drills || {}) if (TIERS[id]) G.drills[id] = { tier: clamp(Math.max(tierOf(id), +d.drills[id].tier || 0), 0, 3), attempts: Math.max((G.drills[id] && G.drills[id].attempts) || 0, d.drills[id].attempts || 0) };
+    gain(before, 'Progress loaded');
+    $('codeMsg').textContent = 'Loaded. Your best results from both devices are combined.';
+    $('pasteRow').hidden = true;
+  } catch (e) { $('codeMsg').textContent = 'That code didn\'t work. Copy the whole code, starting with PTZ1-.'; }
+};
+let resetArmed = false;
+$('bReset').onclick = () => {
+  if (!resetArmed) { resetArmed = true; $('bReset').textContent = 'Tap again to erase all progress'; setTimeout(() => { resetArmed = false; $('bReset').textContent = 'Start over'; }, 4000); return; }
+  G = blank(); try { localStorage.removeItem('ptzPractice.done'); } catch (e) {} save(); renderAll(); resetArmed = false; $('bReset').textContent = 'Start over'; $('codeMsg').textContent = 'Progress erased.';
+};
+
+/* ---------- tabs ---------- */
+const TABS = ['practice', 'quizzes', 'progress'];
+function route() {
+  const h = location.hash.slice(1), t = TABS.includes(h) ? h : 'practice';
+  for (const n of TABS) { $('t-' + n).hidden = n !== t; const b = document.querySelector(`[data-tab="${n}"]`); b.setAttribute('aria-selected', n === t); }
+  if (t !== 'quizzes') $('qBox').hidden = true;
+}
+document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { if (location.hash !== '#' + b.dataset.tab) location.hash = b.dataset.tab; route(); }));
+addEventListener('hashchange', route);
+
+/* ---------- HUD and loop ---------- */
+function hud(m, c) {
+  const z = Math.exp(c.view.lz);
+  $('hCam').textContent = c.name.split(' ·')[0];
+  $('hZoom').textContent = z.toFixed(1) + '×';
+  $('hShot').textContent = m.inFrame ? m.shot : 'Pastor not in shot';
+  $('hSpeed').textContent = 'Max speed ' + Math.round(S.maxSpeed * 100) + '%';
+  $('hPrec').hidden = !precision; $('hLive').hidden = live !== ci; $('mon').classList.toggle('live', live === ci);
+  $('rShot').textContent = m.inFrame ? m.shot : 'not in shot';
+  $('rHead').textContent = !m.inFrame ? '–' : m.room < 0 ? 'head cut off' : m.room < 0.03 ? 'tight (' + pct(m.room) + ')' : m.room > 0.18 ? 'too much (' + pct(m.room) + ')' : 'good (' + pct(m.room) + ')';
+  $('rPos').textContent = !m.inFrame ? '–' : m.fx < 0.42 ? 'left third' : m.fx > 0.58 ? 'right third' : 'center';
+}
+let last = performance.now(), hudT = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  pastorStep(dt, now);
+  people.leader.arm = Math.sin(now / 500) * 0.2; people.keys.arm = Math.sin(now / 420) * 0.15;
+  step(dt, now);
+  const c = cam(), m = measure(c);
+  if (W && Hc) render(now);
+  drillTick(m, c, dt);
+  hudT += dt; if (hudT > 0.1) { hudT = 0; hud(m, c); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- page controls ---------- */
+$('bGrid').onclick = () => { grid = !grid; $('bGrid').classList.toggle('on', grid); $('bGrid').setAttribute('aria-pressed', grid); };
+const bT = $('bTouch');
+function showTouch(on) { $('touch').classList.toggle('show', on); bT.classList.toggle('on', on); bT.setAttribute('aria-pressed', on); }
+bT.onclick = () => showTouch(!$('touch').classList.contains('show'));
+if (matchMedia('(pointer: coarse)').matches) showTouch(true);
+$('bFull').onclick = async () => { try { const m = $('mon'); if (document.fullscreenElement) await document.exitFullscreen(); else if (m.requestFullscreen) await m.requestFullscreen(); else if (m.webkitRequestFullscreen) m.webkitRequestFullscreen(); else toast('Full screen isn’t available here. Turn the phone sideways instead.'); } catch (e) { toast('Full screen isn’t available here. Turn the phone sideways instead.'); } };
+$('sDelay').onchange = (e) => { delayMs = +e.target.value; };
+addEventListener('gamepadconnected', () => { if (!matchMedia('(pointer: coarse)').matches) showTouch(false); });
+
+for (const c of CAMS) c.view = { pan: c.pan, tilt: c.tilt, lz: c.lz };
+startDrill(DRILLS[0]);
+renderAll(); route();
+chip(null);
+requestAnimationFrame(frame);
+window.__ptzPractice = { G, QUIZZES, totalXp, startQuiz, CAMS, people, measure, cam, S, P, startDrill: (id) => startDrill(DRILLS.find((d) => d.id === id)) };
+}
+</script>
+</body>
+</html>

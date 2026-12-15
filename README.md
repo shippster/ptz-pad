@@ -57,6 +57,10 @@ The first time, the browser asks whether the page may reach devices on your loca
 
 Auto-tracking and stream testing need the desktop app. The controller, presets, operator modes, VISCA, HTTP, NDI and TriCaster all work in the web version.
 
+## Practice camera
+
+The web version includes a practice camera at https://shippster.github.io/ptz-pad/practice/ for training camera volunteers away from the booth. Pair an Xbox controller to a phone or computer, open the page, and press any button: a virtual PTZ camera over a drawn sanctuary responds with PTZ Pad's controller layout and stick feel. It has framing drills with bronze, silver and gold medals, a quiz for each module of the volunteer course, and XP and levels, saved in that browser (a progress code moves them to another device). The page is `web/practice/index.html`; when the controller layout changes, update it too.
+
 ## First launch notes
 
 - Windows may show a SmartScreen warning because the app isn't code-signed. Choose More info, then Run anyway.
