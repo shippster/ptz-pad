@@ -1,6 +1,6 @@
 {
   "name": "ptz-pad",
-  "productName": "PTZ Pad",
+  "productName": "LW Broadcaster",
   "version": "1.19.0",
   "description": "Drive PTZ cameras with an Xbox controller. VISCA, NDI, PTZOptics, Panasonic, Axis and custom HTTP, with auto-tracking from NDI, RTSP or SRT video.",
   "main": "main.js",
@@ -24,7 +24,7 @@
   },
   "build": {
     "appId": "app.ptzpad.controller",
-    "productName": "PTZ Pad",
+    "productName": "LW Broadcaster",
     "files": [
       "main.js",
       "preload.js",
@@ -46,10 +46,10 @@
     },
     "nsis": {
       "oneClick": true,
-      "artifactName": "PTZ-Pad-Setup-${version}.${ext}"
+      "artifactName": "LW-Broadcaster-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "PTZ-Pad-Portable-${version}.${ext}"
+      "artifactName": "LW-Broadcaster-Portable-${version}.${ext}"
     },
     "mac": {
       "target": [
@@ -57,21 +57,21 @@
       ],
       "category": "public.app-category.video",
       "extendInfo": {
-        "NSLocalNetworkUsageDescription": "PTZ Pad finds NDI cameras and sends them pan, tilt, zoom and preset commands on your local network.",
-        "NSBluetoothAlwaysUsageDescription": "PTZ Pad uses Bluetooth game controllers to drive your cameras.",
+        "NSLocalNetworkUsageDescription": "LW Broadcaster finds NDI cameras and sends them pan, tilt, zoom and preset commands on your local network.",
+        "NSBluetoothAlwaysUsageDescription": "LW Broadcaster uses Bluetooth game controllers to drive your cameras.",
         "NSBonjourServices": [
           "_ndi._tcp"
         ],
-        "NSCameraUsageDescription": "PTZ Pad shows the picture from USB, USB-C and built-in cameras and follows the speaker in it."
+        "NSCameraUsageDescription": "LW Broadcaster shows the picture from USB, USB-C and built-in cameras and follows the speaker in it."
       },
-      "artifactName": "PTZ-Pad-${version}-${arch}.${ext}"
+      "artifactName": "LW-Broadcaster-${version}-${arch}.${ext}"
     },
     "linux": {
       "target": [
         "AppImage"
       ],
       "category": "Video",
-      "artifactName": "PTZ-Pad-${version}.${ext}"
+      "artifactName": "LW-Broadcaster-${version}.${ext}"
     },
     "asarUnpack": [
       "node_modules/koffi/**",

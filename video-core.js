@@ -24,7 +24,7 @@ function findFfmpeg() {
 
 const ALLOWED = /^(rtsps?|srt|rtmps?|udp|https?):\/\//i;
 const hidePass = (s) => String(s).replace(/(\/\/[^:/@\s]+:)[^@\s]+@/g, '$1••••@');
-const NO_FFMPEG = 'FFmpeg isn’t installed. Run the Start PTZ Pad launcher again with internet on.';
+const NO_FFMPEG = 'FFmpeg isn’t installed. Run the Start LW Broadcaster launcher again with internet on.';
 
 function inputArgs(url, { transport = 'tcp' } = {}) {
   const a = ['-hide_banner', '-nostdin', '-loglevel', 'info',
@@ -44,7 +44,7 @@ function explain(tail, url) {
   if (/Connection refused/i.test(t)) return 'The camera refused the connection. Check the port, and that RTSP or SRT streaming is turned on in the camera.';
   if (/timed out|Connection timed out|Immediate exit requested/i.test(t)) return 'The camera didn’t answer. Check the IP address and that this computer can reach it.';
   if (/Protocol not found|Unknown protocol/i.test(t)) return `This copy of FFmpeg can’t open ${url.split(':')[0].toUpperCase()} streams.`;
-  if (/Invalid data found/i.test(t)) return 'The stream answered, but PTZ Pad couldn’t understand its video.';
+  if (/Invalid data found/i.test(t)) return 'The stream answered, but LW Broadcaster couldn’t understand its video.';
   const last = tail.filter((l) => !/^\s*(Stream|Input|Output|Metadata|Duration|Press|  )/.test(l)).pop();
   return last ? hidePass(last.trim()) : 'The stream stopped.';
 }

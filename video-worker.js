@@ -1,5 +1,5 @@
 /*
- * PTZ Pad tracking video, in its own background process.
+ * LW Broadcaster tracking video, in its own background process.
  *
  * NDI and FFmpeg video run here, not in the main app, so if either ever
  * crashes, camera control and the controller keep working and the app

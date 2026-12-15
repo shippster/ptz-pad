@@ -1,10 +1,10 @@
 #!/bin/bash
-# Double-click to add the PTZ Pad helper to the Claude desktop app.
+# Double-click to add the LW Broadcaster helper to the Claude desktop app.
 cd "$(dirname "$0")" || exit 1
 ROOT="$(pwd)"
 fail() { echo; echo " Setup didn't finish: $1"; read -r -p " Press Return to close." _; exit 1; }
 echo
-echo " Setting up the PTZ Pad helper for the Claude desktop app."
+echo " Setting up the LW Broadcaster helper for the Claude desktop app."
 echo " The first run needs an internet connection."
 echo
 if [ ! -x runtime/node/bin/npm ]; then

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /*
- * PTZ Pad helper: a local MCP server for the Claude desktop app.
+ * LW Broadcaster helper: a local MCP server for the Claude desktop app.
  *
- * The private PTZ Pad page on claude.ai can't reach cameras on your network
+ * The private LW Broadcaster page on claude.ai can't reach cameras on your network
  * by itself, so it asks this helper (through the Claude desktop app) to send
  * each command. Speaks MCP over stdio; stdout carries protocol messages only.
  */
@@ -17,8 +17,8 @@ const MAX_COMMANDS = 16;
 const TOOLS = [
   {
     name: 'ptz_status',
-    title: 'PTZ Pad helper status',
-    description: 'Reports that the PTZ Pad helper is running, its version, and whether the NDI Runtime is available.',
+    title: 'LW Broadcaster helper status',
+    description: 'Reports that the LW Broadcaster helper is running, its version, and whether the NDI Runtime is available.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -88,8 +88,8 @@ async function onMessage(msg) {
         return reply(id, {
           protocolVersion: params.protocolVersion || '2025-06-18',
           capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: 'ptz-pad', title: 'PTZ Pad', version: VERSION },
-          instructions: 'Sends camera control commands for the PTZ Pad page. Use ptz_status to check the helper.',
+          serverInfo: { name: 'ptz-pad', title: 'LW Broadcaster', version: VERSION },
+          instructions: 'Sends camera control commands for the LW Broadcaster page. Use ptz_status to check the helper.',
         });
       case 'ping':
         return reply(id, {});

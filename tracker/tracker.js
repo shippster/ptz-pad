@@ -1,4 +1,4 @@
-// Runs in PTZ Pad's hidden tracker window: finds people in each frame with
+// Runs in LW Broadcaster's hidden tracker window: finds people in each frame with
 // MediaPipe Pose (on-device) and reports who to follow.
 import { FilesetResolver, PoseLandmarker } from '../node_modules/@mediapipe/tasks-vision/vision_bundle.mjs';
 import { summarize, pick, frameShift, dropFragments } from './logic.js';

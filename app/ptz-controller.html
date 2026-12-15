@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PTZ Pad</title>
+<title>LW Broadcaster</title>
 <meta name="theme-color" content="#1c2127">
 <script>
 /* Installable web version: add the manifest and icons only when this page is a plain
@@ -413,9 +413,9 @@ h2{font-size:16px;margin:0}
 <header class="top">
   <div class="brand">
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M21 14l7-4v12l-7-4z" fill="currentColor"/><circle cx="12" cy="16" r="2.6" fill="#ff4a3d"/></svg>
-    <span>PTZ Pad</span>
+    <span>LW Broadcaster</span>
     <span class="ver" id="appVersion"></span>
-    <button class="linkbtn updcheck" id="updCheck" type="button" title="See if a newer PTZ Pad is out">Check for updates</button>
+    <button class="linkbtn updcheck" id="updCheck" type="button" title="See if a newer LW Broadcaster is out">Check for updates</button>
     <span class="updmsg" id="updMsg" aria-live="polite"></span>
   </div>
   <div class="status">
@@ -441,7 +441,7 @@ h2{font-size:16px;margin:0}
 
 <fieldset class="modes" id="modes">
   <legend>How the controllers are used</legend>
-  <label class="mode"><input type="radio" name="mode" value="director" id="modeDirector"><span class="mn">1</span><b>Director<span class="pads">1 controller</span></b><span class="d">Everything in PTZ Pad: drive cameras, put shots on preview, take them and go live.</span></label>
+  <label class="mode"><input type="radio" name="mode" value="director" id="modeDirector"><span class="mn">1</span><b>Director<span class="pads">1 controller</span></b><span class="d">Everything in LW Broadcaster: drive cameras, put shots on preview, take them and go live.</span></label>
   <label class="mode"><input type="radio" name="mode" value="operator" id="modeOperator"><span class="mn">2</span><b>One camera operator<span class="pads">1 controller</span></b><span class="d">Pick a camera and move it. Nothing goes to preview or program from here.</span></label>
   <label class="mode"><input type="radio" name="mode" value="two" id="modeTwo"><span class="mn">3</span><b>Two camera operators<span class="pads">2 controllers</span></b><span class="d">Two controllers, each moving its own camera at once. Neither can preview or take a shot.</span></label>
   <label class="mode"><input type="radio" name="mode" value="dirop" id="modeDirOp"><span class="mn">4</span><b>Director + camera operator<span class="pads">2 controllers</span></b><span class="d">Controller 1 directs: moves, previews and takes shots. Controller 2 only moves its own camera.</span></label>
@@ -569,7 +569,7 @@ h2{font-size:16px;margin:0}
       <details id="tcSetup">
         <summary>TriCaster setup</summary>
         <div class="tcsetup">
-      <label class="check"><input type="checkbox" id="tcOn"> Use a TriCaster with PTZ Pad</label>
+      <label class="check"><input type="checkbox" id="tcOn"> Use a TriCaster with LW Broadcaster</label>
       <div id="tcSettings">
         <label class="f"><span>TriCaster IP address</span><input type="text" id="tcIp" placeholder="192.168.1.20" spellcheck="false"></label>
         <div class="half">
@@ -579,7 +579,7 @@ h2{font-size:16px;margin:0}
         <div class="row" style="margin:0 0 10px"><button class="btn" type="button" id="tcTest">Test connection</button><span class="hint" id="tcMsg" style="margin:0"></span></div>
         <label class="f"><span>GO LIVE</span><select id="tcMode"><option value="take">Cuts to the camera (Take)</option><option value="auto">Transitions to the camera (Auto)</option></select></label>
         <label class="check"><input type="checkbox" id="tcConfirm"> Press GO LIVE twice to go live (safety)</label>
-        <label class="check"><input type="checkbox" id="tcPick"> Put the camera I pick in PTZ Pad on TriCaster preview</label>
+        <label class="check"><input type="checkbox" id="tcPick"> Put the camera I pick in LW Broadcaster on TriCaster preview</label>
         <label class="f"><span>When the TriCaster changes cameras</span>
           <select id="tcFollow"><option value="preview">Switch to the camera on preview</option><option value="program">Switch to the camera on program</option><option value="off">Don\u2019t switch</option></select>
         </label>
@@ -680,7 +680,7 @@ h2{font-size:16px;margin:0}
     </form>
     <div class="iobox" id="camIo">
       <h3>Set up cameras from a JSON file</h3>
-      <p class="hint" style="margin:0 0 8px">Load a camera file saved from PTZ Pad, or one you wrote by hand. A camera with the same name as one you have is updated; the rest are added. You can also drop the file anywhere on this panel.</p>
+      <p class="hint" style="margin:0 0 8px">Load a camera file saved from LW Broadcaster, or one you wrote by hand. A camera with the same name as one you have is updated; the rest are added. You can also drop the file anywhere on this panel.</p>
       <label class="check"><input type="checkbox" id="ioReplace"> Replace all my cameras with the ones in the file</label>
       <div class="row" style="margin-top:8px">
         <button class="btn" type="button" id="ioLoad">Load JSON file…</button>
@@ -850,10 +850,10 @@ const mapSpeed = (v, top) => (!v || top <= 0 ? 0 : Math.sign(v) * (Math.min(MIN_
 const uid = () => Math.random().toString(36).slice(2, 9);
 const APP_VERSION = '1.19.0'; // keep in step with package.json "version"
 document.getElementById('appVersion').textContent = 'v' + APP_VERSION;
-document.title = `PTZ Pad ${APP_VERSION}`;
-// Present when running inside the PTZ Pad desktop app (built-in bridge).
+document.title = `LW Broadcaster ${APP_VERSION}`;
+// Present when running inside the LW Broadcaster desktop app (built-in bridge).
 const NATIVE = window.ptzNative || null;
-// Published as a private claude.ai page: commands go through the PTZ Pad helper,
+// Published as a private claude.ai page: commands go through the LW Broadcaster helper,
 // a local MCP server that the Claude desktop app runs on this computer.
 const HOSTED = !NATIVE && !!(window.claude && typeof window.claude.use === 'function');
 const VIA_HELPER = !!NATIVE || HOSTED;
@@ -885,9 +885,9 @@ const PROTOCOLS = {
   'custom':         { label: 'Custom HTTP URLs', port: 80, kind: 'http', base: 1,
     note: 'Any camera with an HTTP control API. Fill in the URL for each action you want; blank actions are skipped.' },
   'usb':            { label: 'USB, USB-C or built-in camera', port: null, kind: 'usb',
-    note: 'Webcams, this laptop\u2019s own camera, USB-C cameras, HDMI-to-USB capture devices, and a Mevo in wired webcam mode. Pan, tilt and zoom work when the camera supports them over USB (UVC PTZ, such as OBSBOT, PTZOptics USB and Logitech PTZ Pro); otherwise PTZ Pad shows its picture and can follow people in it. Desktop app only.' },
+    note: 'Webcams, this laptop\u2019s own camera, USB-C cameras, HDMI-to-USB capture devices, and a Mevo in wired webcam mode. Pan, tilt and zoom work when the camera supports them over USB (UVC PTZ, such as OBSBOT, PTZOptics USB and Logitech PTZ Pro); otherwise LW Broadcaster shows its picture and can follow people in it. Desktop app only.' },
   'mevo':           { label: 'Mevo (picture only)', port: null, kind: 'video',
-    note: 'PTZ Pad can\u2019t move a Mevo: its pan and zoom are digital, inside the Mevo app. Use it for its picture: Mevo Start and Mevo Core send NDI|HX (turn it on in the Mevo app), older Mevo send SRT. Or plug any Mevo in over USB in wired webcam mode (720p) and choose USB, USB-C or built-in camera instead.' },
+    note: 'LW Broadcaster can\u2019t move a Mevo: its pan and zoom are digital, inside the Mevo app. Use it for its picture: Mevo Start and Mevo Core send NDI|HX (turn it on in the Mevo app), older Mevo send SRT. Or plug any Mevo in over USB in wired webcam mode (720p) and choose USB, USB-C or built-in camera instead.' },
   'video':          { label: 'Other camera, picture only', port: null, kind: 'video',
     note: 'Shows a camera\u2019s picture from NDI, RTSP or SRT without sending it any commands.' },
 };
@@ -1192,18 +1192,18 @@ function hostError(e) {
   if (code === 'server_not_connected') { setHostState('no-helper'); return hostProblem(); }
   if (code === 'not_in_manifest') { setHostState('denied'); return hostProblem(); }
   if (code === 'not_granted' || code === 'capability_disabled' || code === 'capability_removed') { setHostState('no-mcp'); return hostProblem(); }
-  if (code === 'cancelled') return 'The command was declined in the Claude app. Choose Allow (or Always allow) for PTZ Pad.';
-  if (code === 'blocked_by_policy' || code === 'approval_required') return 'Your organization\u2019s settings block the PTZ Pad helper here.';
-  if (code === 'server_unavailable') return 'The PTZ Pad helper didn\u2019t answer in time.';
+  if (code === 'cancelled') return 'The command was declined in the Claude app. Choose Allow (or Always allow) for LW Broadcaster.';
+  if (code === 'blocked_by_policy' || code === 'approval_required') return 'Your organization\u2019s settings block the LW Broadcaster helper here.';
+  if (code === 'server_unavailable') return 'The LW Broadcaster helper didn\u2019t answer in time.';
   if (code === 'tool_error') return (e.message || 'the helper reported a problem');
   return (e && e.message) || 'the helper didn\u2019t answer';
 }
 function hostProblem() {
   return {
-    'no-helper': 'PTZ Pad helper not found. Open this page in the Claude desktop app, with the helper set up.',
-    denied: 'This page isn\u2019t allowed to use the PTZ Pad helper. Turn it on in the page\u2019s Permissions menu.',
+    'no-helper': 'LW Broadcaster helper not found. Open this page in the Claude desktop app, with the helper set up.',
+    denied: 'This page isn\u2019t allowed to use the LW Broadcaster helper. Turn it on in the page\u2019s Permissions menu.',
     'no-mcp': 'Camera control isn\u2019t available in this view. Open the page in the Claude desktop app.',
-  }[HOST.state] || 'The PTZ Pad helper isn\u2019t connected yet.';
+  }[HOST.state] || 'The LW Broadcaster helper isn\u2019t connected yet.';
 }
 const hostReady = HOSTED ? (async () => {
   const mcp = await window.claude.use('mcp').catch(() => null);
@@ -1360,7 +1360,7 @@ async function usbOpen(cam) {
       log(`${cam.name}: ${u.track.label || 'camera'} connected${what.length ? `, ${what.join(', ')} over USB` : ', picture only (it doesn’t offer pan, tilt or zoom over USB)'}`, 'ok');
       setCamStatus(cam, 'ok');
     } catch (e) {
-      u.err = e.name === 'NotAllowedError' ? 'Camera access was refused. Allow PTZ Pad to use the camera in your computer’s privacy settings.'
+      u.err = e.name === 'NotAllowedError' ? 'Camera access was refused. Allow LW Broadcaster to use the camera in your computer’s privacy settings.'
         : e.name === 'NotFoundError' || e.name === 'OverconstrainedError' ? 'That camera isn’t connected. Plug it in, or pick it again in this camera’s settings.'
         : e.name === 'NotReadableError' ? 'Another app is using that camera. Close it there (a Mevo in webcam mode can only feed one app).' : (e.message || String(e));
       log(`${cam.name}: ${u.err}`, 'err');
@@ -1569,7 +1569,7 @@ let padBlocked = false;
 function allPads() {
   try { return navigator.getGamepads ? navigator.getGamepads() : []; }
   catch (e) {
-    if (!padBlocked) { padBlocked = true; renderPadChip(null); log('Controller input is blocked on this page. Use the on-screen pad and keyboard, or the PTZ Pad desktop app.', 'err'); }
+    if (!padBlocked) { padBlocked = true; renderPadChip(null); log('Controller input is blocked on this page. Use the on-screen pad and keyboard, or the LW Broadcaster desktop app.', 'err'); }
     return null;
   }
 }
@@ -1621,7 +1621,7 @@ addEventListener('gamepadconnected', (e) => {
   if (gp.index === padIndex || gp.index === OP2.padIndex) return;
   if (padIndex == null) { padIndex = gp.index; seenPad = null; renderPadChip(gp); log(`Controller connected: ${gp.id}`, 'ok'); }
   else if (OP2.padIndex == null && twoOps()) takePad2(gp);
-  else log(`Another controller connected (${gp.id.replace(/\s*\(.*$/, '')}). PTZ Pad uses two at most, so it’s ignored.`);
+  else log(`Another controller connected (${gp.id.replace(/\s*\(.*$/, '')}). LW Broadcaster uses two at most, so it’s ignored.`);
   renderPadChip(getPad());
 });
 addEventListener('gamepaddisconnected', (e) => {
@@ -1647,7 +1647,7 @@ function swapPads() {
   setTimeout(() => { const c = op2Cam(); if (c) rumble(0.35, 80, c); }, 250);
 }
 /* Director + camera operator: make controller 2 the director. The physical controllers trade
-   places (the director is always controller 1 inside PTZ Pad) and so do their cameras, so each
+   places (the director is always controller 1 inside LW Broadcaster) and so do their cameras, so each
    person keeps the camera they were driving and only the roles change. */
 function makeDirector2() {
   if (appMode() !== 'dirop') return;
@@ -1952,7 +1952,7 @@ addEventListener('pagehide', () => { for (const c of state.cams) { if (trackers.
 
 /* ================= TriCaster =================
    Reads which inputs are on program and preview, shows tally, follows the
-   switcher, switches from PTZ Pad, and protects the camera that's live.
+   switcher, switches from LW Broadcaster, and protects the camera that's live.
    Uses the TriCaster's HTTP API: /v1/dictionary for state, /v1/shortcut to switch. */
 const TC = { pgm: new Set(), pvw: new Set(), names: new Map(), ok: false, err: '', lastPoll: 0, busy: false, lastPgmKey: '', lastPvwKey: '', warned: 0, liveNote: -Infinity, quietUntil: 0 };
 const tcOn = () => !!(state.settings.tc.on && state.settings.tc.ip.trim());
@@ -2009,7 +2009,7 @@ async function tcPoll(force) {
     const st = tcParse(sw.ok ? sw.body : '', ta.ok ? ta.body : '');
     if (!st.found) {
       TC.raw = (sw.body || ta.body || '').slice(0, 300);
-      throw new Error('it answered, but not with switcher information PTZ Pad understands');
+      throw new Error('it answered, but not with switcher information LW Broadcaster understands');
     }
     const was = TC.ok;
     TC.ok = true; TC.err = '';
@@ -2026,7 +2026,7 @@ async function tcPoll(force) {
   }
 }
 // A camera's TriCaster input number: set in its settings, 0 for none, or by default its
-// position in PTZ Pad (camera 1 = Input 1). Also reads the Oct 9 build's "input2" text.
+// position in LW Broadcaster (camera 1 = Input 1). Also reads the Oct 9 build's "input2" text.
 function tcIn(c) {
   if (!c) return 0;
   const v = c.tcInput;
@@ -2106,7 +2106,7 @@ async function tcShortcut(name, value) {
   if (value != null) q += `&value=${encodeURIComponent(value)}`;
   const r = await tcGet(q, 300);
   if (!r.ok) { log(`TriCaster: ${r.error || 'the command didn\u2019t go through'}`, 'err'); return false; }
-  TC.quietUntil = performance.now() + 2500; // a switch PTZ Pad made: don't follow it away from your camera
+  TC.quietUntil = performance.now() + 2500; // a switch LW Broadcaster made: don't follow it away from your camera
   setTimeout(() => tcPoll(true), 120);
   return true;
 }
@@ -2195,7 +2195,7 @@ const LOCK_WHY = {
   unseen: 'The pose model didn\u2019t find them near where they were (left the shot, hidden, or moved fast).',
   behind: 'Someone is in front of them.',
   claimed: 'Someone else in the shot was the closer match where they stood.',
-  build: 'Their build didn\u2019t match what PTZ Pad learned. If this keeps happening, lower Lock body match.',
+  build: 'Their build didn\u2019t match what LW Broadcaster learned. If this keeps happening, lower Lock body match.',
   unsure: 'They weren\u2019t clearly found this time.',
 };
 // How big the speaker should be for each shot: your own size (set with the Shot slider or
@@ -2356,7 +2356,7 @@ function trackStep(cam, tr, now, lim = 1) {
     else if (Math.abs(exP) < zone * settle && !walking) tr.mx = false;
     if (Math.abs(eyP) > zone * 1.3) tr.my = true; else if (Math.abs(eyP) < zone * 1.3 * settle) tr.my = false;
     const soft = (e) => Math.sign(e) * Math.max(0, Math.abs(e) - zone * settle * 0.5);
-    // Move gently until PTZ Pad has seen which way and how fast this camera's picture moves.
+    // Move gently until LW Broadcaster has seen which way and how fast this camera's picture moves.
     const top = K.maxPan;
     const capP = tr.cal.pan.done && mp.ok ? top : Math.min(top, 0.2), capT = Math.min(K.maxTilt, tr.cal.tilt.done && mt.ok ? 1 : 0.16);
     // I term: builds while a move is under way, cleared when it ends (no wind-up).
@@ -2533,12 +2533,12 @@ async function toggleTracking(view, camArg) {
   if (!cam) return log('Add a camera first.', 'err');
   const pictureOnly = PROTOCOLS[cam.protocol].kind === 'video';
   if (trackers.has(cam.id)) {
-    if (pictureOnly && view !== true) return log(`${cam.name} is picture only: PTZ Pad can’t move it, so it shows its picture instead of tracking.`);
+    if (pictureOnly && view !== true) return log(`${cam.name} is picture only: LW Broadcaster can’t move it, so it shows its picture instead of tracking.`);
     return stopTracking(cam, view !== true);
   }
   if (!canTrack()) {
-    log(NATIVE ? 'This copy of PTZ Pad is too old for auto-tracking. Replace it with the latest version.'
-      : 'Auto-tracking runs in the PTZ Pad desktop app. It isn\u2019t available on this page.', 'err');
+    log(NATIVE ? 'This copy of LW Broadcaster is too old for auto-tracking. Replace it with the latest version.'
+      : 'Auto-tracking runs in the LW Broadcaster desktop app. It isn\u2019t available on this page.', 'err');
     return;
   }
   const vid = trackVideoOf(cam);
@@ -2563,17 +2563,17 @@ async function toggleTracking(view, camArg) {
   rumble(0.4, 70, cam); setTimeout(() => rumble(0.4, 70, cam), 140);
   if (vid.local && !(NATIVE.version >= 5 && NATIVE.track.push)) {
     trackers.delete(cam.id); renderTracking(); renderCams();
-    return log('This copy of PTZ Pad is too old to track a USB camera. Install 1.7 or later.', 'err');
+    return log('This copy of LW Broadcaster is too old to track a USB camera. Install 1.7 or later.', 'err');
   }
   if (vid.local) { tr.local = true; const u = await usbOpen(cam); if (!u || !u.stream) { trackers.delete(cam.id); renderTracking(); renderCams(); return log(`${cam.name}: auto-tracking needs the camera’s picture. ${u && u.err ? u.err : ''}`, 'err'); }
     if (usbIsCam(cam) && !['pan', 'tilt'].some((k) => u.caps[k])) { // a fixed camera (like a laptop's) can't follow anyone
       tr.viewOnly = true; renderTracking(); renderCams();
-      log(`${cam.name} can\u2019t pan or tilt over USB, so PTZ Pad shows who it sees instead of tracking.`);
+      log(`${cam.name} can\u2019t pan or tilt over USB, so LW Broadcaster shows who it sees instead of tracking.`);
     }
   }
   if (vid.url && !(NATIVE.version >= 4)) {
     trackers.delete(cam.id); renderTracking(); renderCams();
-    return log('This copy of PTZ Pad can only track NDI video. Replace it with the latest version for RTSP and SRT.', 'err');
+    return log('This copy of LW Broadcaster can only track NDI video. Replace it with the latest version for RTSP and SRT.', 'err');
   }
   tr.fpsWant = trackFps(); tr.rate = 0; tr.rateAt = 0; tr.slowSince = 0; tr.slowWarned = false;
   const res = await NATIVE.track.start({ id: cam.id, ...vid, libPath: state.settings.ndiLib || '', fps: tr.fpsWant });
@@ -2601,7 +2601,7 @@ function stopTracking(cam, announce) {
   if (announce) { log(`${cam.name}: auto-tracking off`); rumble(0.6, 220, cam); }
   renderTracking(); renderCams();
 }
-/* Checks that tracking moves the camera the right way. While PTZ Pad asks the
+/* Checks that tracking moves the camera the right way. While LW Broadcaster asks the
    camera to pan right, the whole picture should slide left (and slide down
    while tilting up). Image mirror/flip settings, ceiling mounts or a stream
    from a different camera all break that, so it's measured, not assumed. */
@@ -2653,7 +2653,7 @@ function checkDirection(cam, tr, shift, now) {
       if (c.done) continue;
       if (++c.still >= 15) { // about 3 s of asking to move with a picture that never moves
         stopTracking(cam, false);
-        log(`${cam.name}: auto-tracking stopped. The picture didn\u2019t move while PTZ Pad was turning the camera, so the tracking video may be from a different camera (check its address), or the camera reached the end of its ${word}.`, 'err');
+        log(`${cam.name}: auto-tracking stopped. The picture didn\u2019t move while LW Broadcaster was turning the camera, so the tracking video may be from a different camera (check its address), or the camera reached the end of its ${word}.`, 'err');
         rumble(0.6, 220, cam);
         return;
       }
@@ -2677,7 +2677,7 @@ function checkDirection(cam, tr, shift, now) {
       persist();
       tr.model[k].ok = false; tr.obs = []; tr.hist = []; tr.searchFrom = now; // relearn speed; look again for a speaker who drifted out
       if (editingId === cam.id) renderTrackDir(cam);
-      log(`${cam.name}: the camera was turning away from the speaker, so PTZ Pad reversed its auto-tracking ${word}. It will remember this.`, 'ok');
+      log(`${cam.name}: the camera was turning away from the speaker, so LW Broadcaster reversed its auto-tracking ${word}. It will remember this.`, 'ok');
       tr.notice = `Fixed the ${word} direction for this camera.`; tr.noticeUntil = now + 5000;
     }
   }
@@ -2885,7 +2885,7 @@ function drawTrackView() {
     g.setLineDash([6 * dpr, 5 * dpr]); g.lineWidth = 1.5 * dpr;
     g.strokeRect(...rect(z.zx * z.settle, z.zy * z.settle));
     g.setLineDash([]);
-    // Where the speaker should sit, and where PTZ Pad thinks they are now (after the video delay).
+    // Where the speaker should sit, and where LW Broadcaster thinks they are now (after the video delay).
     g.beginPath(); g.moveTo(z.cx * W - 7 * dpr, z.cy * H); g.lineTo(z.cx * W + 7 * dpr, z.cy * H);
     g.moveTo(z.cx * W, z.cy * H - 7 * dpr); g.lineTo(z.cx * W, z.cy * H + 7 * dpr); g.stroke();
     if (z.px != null) {
@@ -2914,7 +2914,7 @@ function drawTrackView() {
     box(d.box, '#ff4a3d', d.locked ? 4 : 3);
     if (d.locked) tag(d.box, 'LOCKED', '#ff4a3d');
   }
-  // Locked and out of sight: where they were last seen, which is where PTZ Pad looks for them.
+  // Locked and out of sight: where they were last seen, which is where LW Broadcaster looks for them.
   if (d && d.locked && !d.found && d.waitBox) {
     g.save(); g.setLineDash([6 * dpr, 5 * dpr]); box(d.waitBox, 'rgba(255,74,61,.85)', 2); g.restore();
     tag(d.waitBox, d.crossing ? 'HOLDING' : 'WAITING', 'rgba(255,74,61,.85)');
@@ -2930,7 +2930,7 @@ function drawTrackView() {
   const st = $('trackStatus');
   st.className = 'hint' + (tr.error ? ' bad' : '');
   st.textContent = tr.error ? tr.error
-    : tr.viewOnly ? (d ? `Live picture. PTZ Pad doesn\u2019t move ${c.name}.` : 'Connecting to the video\u2026')
+    : tr.viewOnly ? (d ? `Live picture. LW Broadcaster doesn\u2019t move ${c.name}.` : 'Connecting to the video\u2026')
     : tr.staged ? (!d ? 'Tracking preview: connecting to the video\u2026'
       : `Tracking preview: ${c.name} won\u2019t move. The green box is the comfort zone (right stick moves it)${d.found ? ', the red box is who it will follow (click someone to change)' : ''}. Press A to start tracking.`)
     : tr.status === 'starting' ? 'Starting the tracker\u2026'
@@ -3268,7 +3268,7 @@ function renderTrackDir(c) {
   const learned = (k) => c && c.trackDir && c.trackDir[k];
   const parts = ['pan', 'tilt'].filter((k) => learned(k) === -1);
   el.textContent = !c || (!learned('pan') && !learned('tilt'))
-    ? 'Tracking direction: the camera\u2019s standard direction, whatever the Reverse settings say. PTZ Pad checks it while tracking and learns the right way if the picture moves the other way.'
+    ? 'Tracking direction: the camera\u2019s standard direction, whatever the Reverse settings say. LW Broadcaster checks it while tracking and learns the right way if the picture moves the other way.'
     : parts.length
       ? `Tracking direction: learned. This camera\u2019s ${parts.join(' and ')} is reversed for auto-tracking, because its picture moves that way (often an image mirror or flip setting).`
       : 'Tracking direction: learned, the standard way.';
@@ -3291,7 +3291,7 @@ function fillUsb(sel, cur, curLabel) {
   sel.value = cur || '';
 }
 async function findUsb(sel) {
-  if (!hasMedia()) { $('usbMsg').textContent = 'USB cameras work in the PTZ Pad desktop app.'; return; }
+  if (!hasMedia()) { $('usbMsg').textContent = 'USB cameras work in the LW Broadcaster desktop app.'; return; }
   $('usbMsg').textContent = 'Looking…';
   const cur = sel.value, curLabel = sel.selectedOptions[0]?.dataset.label;
   usbList = await listUsbCams(true);
@@ -3314,7 +3314,7 @@ $('fStreamTpl').onchange = () => {
 };
 $('streamTest').onclick = async () => {
   const btn = $('streamTest'), msg = $('streamMsg'), shot = $('streamShot');
-  if (!NATIVE || !NATIVE.stream) { msg.textContent = 'Testing streams works in the PTZ Pad desktop app.'; return; }
+  if (!NATIVE || !NATIVE.stream) { msg.textContent = 'Testing streams works in the LW Broadcaster desktop app.'; return; }
   btn.disabled = true; msg.className = 'hint'; msg.textContent = 'Connecting to the stream\u2026'; shot.hidden = true;
   try {
     const r = await NATIVE.stream.test({ url: $('fStream').value.trim(), transport: $('fStreamUdp').checked ? 'udp' : 'tcp' });
@@ -3344,7 +3344,7 @@ $('delCamBtn').onclick = () => {
 
 /* ================= camera files (JSON) =================
    Set up many cameras at once from a JSON file, and save them for another computer.
-   Accepted shapes: a file saved by PTZ Pad ({ "cams": [...] }, extra keys such as
+   Accepted shapes: a file saved by LW Broadcaster ({ "cams": [...] }, extra keys such as
    "settings" are ignored), { "cameras": [...] }, a bare array of cameras, or one camera.
    Cameras are matched by name: a camera with the same name is updated in place (it keeps
    its id, so controller 2 and the selection stay on it); others are added. */
@@ -3377,7 +3377,7 @@ function cleanCam(raw, i) {
   const label = name ? `“${name}”` : where;
   if (!name) problems.push(`${where} has no "name".`);
   const protocol = protoOf(raw.protocol ?? 'visca-sony');
-  if (!protocol) problems.push(`${label}: "protocol" ${JSON.stringify(raw.protocol)} isn’t one PTZ Pad knows. Use one of: ${Object.keys(PROTOCOLS).join(', ')}.`);
+  if (!protocol) problems.push(`${label}: "protocol" ${JSON.stringify(raw.protocol)} isn’t one LW Broadcaster knows. Use one of: ${Object.keys(PROTOCOLS).join(', ')}.`);
   const cam = {};
   for (const [k, v] of Object.entries(raw)) if (!k.startsWith('_') && k !== 'id') cam[k] = v; // keep fields this version doesn't know yet
   const str = (v) => (v == null ? '' : String(v).trim());
@@ -3479,7 +3479,7 @@ async function importCamFile(file) {
 async function exportCamFile() {
   if (!state.cams.length) { ioMsg('There are no cameras to save yet.', 'err'); return; }
   const cams = state.cams.map((c) => Object.fromEntries(Object.entries(c).filter(([k]) => !k.startsWith('_'))));
-  const body = { format: CAM_FILE_FORMAT, formatVersion: 1, app: 'PTZ Pad', appVersion: APP_VERSION, savedAt: new Date().toISOString(), cams };
+  const body = { format: CAM_FILE_FORMAT, formatVersion: 1, app: 'LW Broadcaster', appVersion: APP_VERSION, savedAt: new Date().toISOString(), cams };
   const blob = new Blob([JSON.stringify(body, null, 2) + '\n'], { type: 'application/json' });
   const filename = `ptz-pad-cameras-${new Date().toISOString().slice(0, 10)}.json`;
   if (HOSTED) {
@@ -3589,7 +3589,7 @@ async function toggleLock(camArg) {
   const cam = camArg || activeCam();
   if (!cam) return log('Add a camera first.', 'err');
   if (PROTOCOLS[cam.protocol].kind === 'video') return log(`${cam.name} is picture only, so there’s nothing to lock.`);
-  if (!canHold()) return log('Locking on a speaker needs PTZ Pad 1.8 or later. Install the latest version.', 'err');
+  if (!canHold()) return log('Locking on a speaker needs LW Broadcaster 1.8 or later. Install the latest version.', 'err');
   let tr = trackers.get(cam.id);
   if (tr && tr.viewOnly) return log(`${cam.name} can’t pan or tilt, so it can’t lock on a speaker.`);
   if (!tr) { await toggleTracking(undefined, cam); tr = trackers.get(cam.id); if (!tr) return; }
@@ -3873,7 +3873,7 @@ function renderTune() {
 }
 renderTune();
 $('sNdiLib').value = state.settings.ndiLib || '';
-$('sNdiLib').onchange = () => { state.settings.ndiLib = $('sNdiLib').value.trim(); persist(); log('NDI library location saved. Restart PTZ Pad if NDI was already in use.'); };
+$('sNdiLib').onchange = () => { state.settings.ndiLib = $('sNdiLib').value.trim(); persist(); log('NDI library location saved. Restart LW Broadcaster if NDI was already in use.'); };
 $('sBridge').value = state.settings.bridge;
 $('sBridge').onchange = () => { state.settings.bridge = $('sBridge').value.trim() || DEFAULT_SETTINGS.bridge; persist(); checkBridge(); };
 
@@ -3883,9 +3883,9 @@ function setHostState(st) {
   const chip = $('bridgeChip'), text = $('bridgeText');
   const ver = HOST.info && HOST.info.version ? ` ${HOST.info.version}` : '';
   const view = {
-    starting: ['chip', 'Connecting to the PTZ Pad helper…'],
-    checking: ['chip', 'Checking the PTZ Pad helper…'],
-    ready: ['chip ok', `PTZ Pad helper${ver} connected`],
+    starting: ['chip', 'Connecting to the LW Broadcaster helper…'],
+    checking: ['chip', 'Checking the LW Broadcaster helper…'],
+    ready: ['chip ok', `LW Broadcaster helper${ver} connected`],
     'no-helper': ['chip err', 'Helper not found. Open in the Claude desktop app.'],
     denied: ['chip err', 'Helper not allowed on this page'],
     'no-mcp': ['chip err', 'Camera control unavailable here'],
@@ -3900,7 +3900,7 @@ async function checkBridge() {
   if (HOSTED) {
     if (HOST.state === 'denied') {
       const perms = await window.claude.use('permissions').catch(() => null);
-      if (perms) { try { await perms.manage(); } catch (e) { log('Open the page\u2019s Permissions menu and allow the PTZ Pad helper.', 'err'); } }
+      if (perms) { try { await perms.manage(); } catch (e) { log('Open the page\u2019s Permissions menu and allow the LW Broadcaster helper.', 'err'); } }
     }
     await hostReady; await checkHelper();
     return;
@@ -3932,7 +3932,7 @@ async function saveHelper() {
   const el = helperZip();
   if (!el) return;
   const downloads = await window.claude.use('downloads').catch(() => null);
-  if (!downloads) { log('Downloads aren\u2019t available in this view. Ask Claude for the PTZ Pad zip instead.', 'err'); return; }
+  if (!downloads) { log('Downloads aren\u2019t available in this view. Ask Claude for the LW Broadcaster zip instead.', 'err'); return; }
   const bin = atob(el.textContent.trim());
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -4057,9 +4057,9 @@ function showUpdate(mode) {
   UPD.mode = mode;
   const bar = $('updateBar');
   if (mode === 'available') {
-    $('updTitle').textContent = `PTZ Pad ${feed.version} is available`;
+    $('updTitle').textContent = `LW Broadcaster ${feed.version} is available`;
     $('updSub').textContent = UPD.self
-      ? `You have ${APP_VERSION}. Update now downloads it right here and restarts PTZ Pad when it’s done. Do it when you’re off air; your cameras and settings stay.`
+      ? `You have ${APP_VERSION}. Update now downloads it right here and restarts LW Broadcaster when it’s done. Do it when you’re off air; your cameras and settings stay.`
       : UPDATE_BY_RELOAD
       ? `You have ${APP_VERSION}. Reload when you’re off air; your cameras and settings stay.`
       : HOSTED
@@ -4070,7 +4070,7 @@ function showUpdate(mode) {
     $('updNotes').innerHTML = notesBetween(feed, APP_VERSION, feed.version) || '<p>See the release page for details.</p>';
   } else {
     const from = updStore().seen;
-    $('updTitle').textContent = `Updated to PTZ Pad ${APP_VERSION}`;
+    $('updTitle').textContent = `Updated to LW Broadcaster ${APP_VERSION}`;
     $('updSub').textContent = 'Here’s what’s new.';
     $('updGo').hidden = true;
     $('updNotes').innerHTML = notesBetween(feed, from, APP_VERSION) || '';
@@ -4092,21 +4092,21 @@ async function selfUpdate() {
   const v = UPD.feed.version;
   $('updGo').hidden = true; $('updLater').hidden = true; $('updChip').hidden = true;
   $('updProg').hidden = false; $('updBar').value = 0; $('updPct').textContent = '0%'; $('updBar').removeAttribute('value');
-  $('updTitle').textContent = `Updating to PTZ Pad ${v}`;
-  $('updSub').textContent = 'Downloading. PTZ Pad restarts by itself when it\u2019s done.';
+  $('updTitle').textContent = `Updating to LW Broadcaster ${v}`;
+  $('updSub').textContent = 'Downloading. LW Broadcaster restarts by itself when it\u2019s done.';
   const r = await NATIVE.update.download();
   if (!r || !r.ok) {
     UPD.self = false; // this time, fall back to the download page
     $('updProg').hidden = true; $('updGo').hidden = false; $('updLater').hidden = false;
-    $('updTitle').textContent = `PTZ Pad ${v} is available`;
+    $('updTitle').textContent = `LW Broadcaster ${v} is available`;
     $('updSub').textContent = `The update didn\u2019t download${r && r.error ? ` (${r.error})` : ''}. You can download it from the release page instead.`;
     $('updGo').textContent = 'Download';
     log(`Update to ${v} didn\u2019t download: ${(r && r.error) || 'no answer'}`, 'err');
     return;
   }
   $('updBar').value = 100; $('updPct').textContent = '100%';
-  $('updTitle').textContent = `Installing PTZ Pad ${v}`;
-  $('updSub').textContent = 'Stopping the cameras and restarting PTZ Pad\u2026';
+  $('updTitle').textContent = `Installing LW Broadcaster ${v}`;
+  $('updSub').textContent = 'Stopping the cameras and restarting LW Broadcaster\u2026';
   for (const c of state.cams) { try { stopAll(c); } catch (e) {} } // nothing keeps moving while the app restarts
   persist();
   setTimeout(() => NATIVE.update.install(), 700);
@@ -4129,7 +4129,7 @@ $('updLater').onclick = () => {
 };
 $('updChipBtn').onclick = () => showUpdate('available');
 // The update feed, or null when it can't be reached (offline, or blocked). The claude.ai page
-// can't fetch other sites itself, so it asks the PTZ Pad helper on this computer to fetch it.
+// can't fetch other sites itself, so it asks the LW Broadcaster helper on this computer to fetch it.
 async function fetchFeed() {
   const url = `${UPDATE_FEED}?t=${Date.now()}`;
   try {
@@ -4198,27 +4198,27 @@ if (NATIVE) {
   $('bridgeField').hidden = true;
   $('steps').innerHTML = '<li>Pair the Xbox controller over USB or Bluetooth, then press any button with this window in front.</li>'
     + '<li>Add each camera with its IP address and protocol. VISCA, HTTP and logins all work from this app.</li>'
-    + '<li>For NDI cameras, install NDI Tools (free from ndi.video) on this computer. PTZ Pad finds the NDI Runtime it includes.</li>'
+    + '<li>For NDI cameras, install NDI Tools (free from ndi.video) on this computer. LW Broadcaster finds the NDI Runtime it includes.</li>'
     + '<li>Auto-tracking: set each camera\u2019s NDI video in its settings, then press A (or click Auto-track) to follow the speaker. Move the left stick to take over; let go and tracking resumes.</li>'
-    + '<li>If your computer asks whether PTZ Pad may find devices on your local network, choose Allow.</li>'
+    + '<li>If your computer asks whether LW Broadcaster may find devices on your local network, choose Allow.</li>'
     + '<li>Not sure which protocol? Look for VISCA over IP in the camera\u2019s network settings first. It is the most widely supported.</li>';
 }
 if (HOSTED) {
   $('bridgeField').hidden = true;
   setHostState(HOST.state);
   $('steps').innerHTML = '<li>Open this page in the Claude desktop app. Camera control doesn\u2019t work in a web browser tab.</li>'
-    + '<li>One time only: ' + (helperZip() ? 'click Get the helper at the top, unzip ptz-pad.zip, ' : 'unzip the PTZ Pad folder, ') + 'and double-click Set up Claude helper for your system. Then quit and reopen the Claude desktop app.</li>'
-    + '<li>When the Claude app asks whether this page may use PTZ Pad, allow it. If it asks to confirm commands, choose Always allow.</li>'
+    + '<li>One time only: ' + (helperZip() ? 'click Get the helper at the top, unzip ptz-pad.zip, ' : 'unzip the LW Broadcaster folder, ') + 'and double-click Set up Claude helper for your system. Then quit and reopen the Claude desktop app.</li>'
+    + '<li>When the Claude app asks whether this page may use LW Broadcaster, allow it. If it asks to confirm commands, choose Always allow.</li>'
     + '<li>Add each camera with its IP address and protocol. For NDI cameras, install NDI Tools (free from ndi.video) on the same computer.</li>'
     + '<li>Pair the Xbox controller, then press any button with this page in front.</li>';
   $('steps').closest('details').open = true;
 }
 if (SECURE_WEB) {
   const get = RELEASES_URL
-    ? `<a href="${RELEASES_URL}" target="_blank" rel="noopener">Download PTZ Pad</a>`
-    : 'Download PTZ Pad';
-  $('steps').innerHTML = '<li>Use Chrome or Edge. To install this page as an app, choose Install PTZ Pad from the address bar or the browser menu.</li>'
-    + `<li>This page sends camera commands through the PTZ Pad bridge on the same computer. ${get} for your system and keep it open, or run <code>node ptz-bridge.js</code> from the PTZ Pad folder. The bridge address stays http://localhost:8787.</li>`
+    ? `<a href="${RELEASES_URL}" target="_blank" rel="noopener">Download LW Broadcaster</a>`
+    : 'Download LW Broadcaster';
+  $('steps').innerHTML = '<li>Use Chrome or Edge. To install this page as an app, choose Install LW Broadcaster from the address bar or the browser menu.</li>'
+    + `<li>This page sends camera commands through the LW Broadcaster bridge on the same computer. ${get} for your system and keep it open, or run <code>node ptz-bridge.js</code> from the LW Broadcaster folder. The bridge address stays http://localhost:8787.</li>`
     + '<li>When the browser asks whether this site may reach devices on your local network or other apps on this device, choose Allow.</li>'
     + '<li>Auto-tracking and stream testing run in the desktop app only. Everything else works here.</li>'
     + '<li>For NDI cameras, install NDI Tools (free from ndi.video) on this computer.</li>'
@@ -4226,7 +4226,7 @@ if (SECURE_WEB) {
   if (!state.cams.length) $('steps').closest('details').open = true;
 }
 if (WEB_APP && window.isSecureContext && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('PTZ Pad: offline support unavailable', e));
+  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('LW Broadcaster: offline support unavailable', e));
 }
 if (!HOSTED && (SECURE_WEB || NATIVE || state.cams.some((c) => PROTOCOLS[c.protocol].kind !== 'http' || c.route === 'bridge') || location.port === '8787')) checkBridge();
 if (!navigator.getGamepads) log('This browser has no gamepad support. Use Chrome or Edge.', 'err');

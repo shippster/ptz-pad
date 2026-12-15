@@ -1,5 +1,5 @@
 /*
- * NDI PTZ support for PTZ Pad.
+ * NDI PTZ support for LW Broadcaster.
  *
  * Talks to the free NDI Runtime (installed with NDI Tools from ndi.video)
  * through koffi, a prebuilt FFI library, so nothing needs compiling.
@@ -60,7 +60,7 @@ class NdiError extends Error {}
 function load(custom) {
   if (fn) return;
   try { koffi = koffi || require('koffi'); } catch (e) {
-    throw new NdiError("NDI support isn't installed yet. Run the Start PTZ Pad launcher again to finish setup.");
+    throw new NdiError("NDI support isn't installed yet. Run the Start LW Broadcaster launcher again to finish setup.");
   }
   let lib = null, lastErr = null;
   for (const p of candidates(custom)) {
@@ -70,7 +70,7 @@ function load(custom) {
   if (!lib) {
     throw new NdiError(custom && lastErr
       ? `Couldn't open the NDI library at ${custom}: ${lastErr.message}`
-      : 'NDI Runtime not found. Install NDI Tools (free from ndi.video), then restart PTZ Pad.');
+      : 'NDI Runtime not found. Install NDI Tools (free from ndi.video), then restart LW Broadcaster.');
   }
 
   if (!structsDone) {
@@ -160,7 +160,7 @@ async function receiver(name) {
       color_format: 0,
       bandwidth: -10, // metadata only: no video or audio
       allow_video_fields: false,
-      p_ndi_recv_name: 'PTZ Pad',
+      p_ndi_recv_name: 'LW Broadcaster',
     });
     if (!inst) throw new NdiError("Couldn't create an NDI connection.");
     r = { inst, ptz: false, failedAt: 0 };
@@ -282,7 +282,7 @@ function videoStart({ source, libPath = '', maxWidth = 480, fps = 20 } = {}, onF
     color_format: 2,  // RGBX_RGBA
     bandwidth: 0,     // lowest: the small preview stream when the camera offers one
     allow_video_fields: false,
-    p_ndi_recv_name: 'PTZ Pad tracking',
+    p_ndi_recv_name: 'LW Broadcaster tracking',
   });
   if (!inst) throw new NdiError("Couldn't open the NDI video for tracking.");
   const h = { inst, want: true, frames: 0, lastFrameAt: 0, lastSentAt: 0, unsupported: null, error: '', timer: null };

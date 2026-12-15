@@ -235,7 +235,7 @@ function updateOthers(state, people, chosen, now) {
  *   model    their build, learned while they're clearly on their own
  *   others   everyone else in the shot, each followed the same way
  *   misses   detections in a row without them
- *   held     locked on this one person: PTZ Pad never follows anyone else and
+ *   held     locked on this one person: LW Broadcaster never follows anyone else and
  *            never gives up on them, until the operator unlocks or picks someone
  *   lock     {x, y}: a click or pop-up pick (the operator choosing a person)
  *   holdReq  lock on whoever is followed next
@@ -355,7 +355,7 @@ export function pick(state, people, now = performance.now()) {
 /* ---------- camera motion ----------
  * How far the whole picture slid since the last frame, measured from the
  * column and row brightness profiles. It reflects the background (the
- * camera turning), not the person, so PTZ Pad can check that its pan and
+ * camera turning), not the person, so LW Broadcaster can check that its pan and
  * tilt commands really move the picture the way it expects. */
 function profiles(data, w, h) {
   const cols = new Float32Array(w), rows = new Float32Array(h);

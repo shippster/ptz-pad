@@ -1,5 +1,5 @@
 // Camera volunteer course: lesson text for the training page's Lessons tab.
-// Matches PTZ Pad 1.19.0. Owned by the course thread; the page code only reads it.
+// Matches LW Broadcaster 1.19.0. Owned by the course thread; the page code only reads it.
 // Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
 window.PTZ_LESSONS = [
   {
@@ -32,7 +32,7 @@ Sometimes one person does both. Either way, the camera operator's job is to alwa
 - **Program** is the shot that is live right now. Everyone watching on YouTube sees it.
 - **Preview** is the shot lined up next. Only the booth sees it.
 
-In PTZ Pad, the camera buttons show this with color: **red means live on program, green means on preview.** When your camera is live, it also gets an ON AIR frame and your controller gives a short double rumble.
+In LW Broadcaster, the camera buttons show this with color: **red means live on program, green means on preview.** When your camera is live, it also gets an ON AIR frame and your controller gives a short double rumble.
 
 The golden rule: **anything you do to a camera on program, the whole audience sees.** Set up shots while you're not live.`
       },
@@ -82,7 +82,7 @@ When in doubt, go **waist-up and centered**. It's never wrong.`
       },
       {
         title: 'Our cameras',
-        body: `We run five PTZ cameras (pan, tilt, zoom), moved by remote from PTZ Pad. Two are controlled over VISCA and three over NDI; you don't need to know the difference to run them.
+        body: `We run five PTZ cameras (pan, tilt, zoom), moved by remote from LW Broadcaster. Two are controlled over VISCA and three over NDI; you don't need to know the difference to run them.
 
 Each camera has saved **presets**: shots a lead has set up, like "pulpit waist-up" or "full stage wide". Your lead will show you which camera covers what and what each preset is. The Camera and preset map card in the toolkit lists them.`
       }
@@ -178,7 +178,7 @@ A rough move on preview costs nothing. A rough move on program is seen by everyo
 
 If they move around a lot, go wider (knees-up or feet-up) so small moves don't need the camera to move at all.
 
-PTZ Pad can also follow a speaker automatically. You'll learn auto-tracking in Module 8.`
+LW Broadcaster can also follow a speaker automatically. You'll learn auto-tracking in Module 8.`
       },
       {
         title: 'The golden rule of live cameras',
@@ -192,34 +192,34 @@ Check the tally before you touch the stick: red means live. If your camera turns
   },
   {
     id: 'm5',
-    title: 'PTZ Pad and the TriCaster',
+    title: 'LW Broadcaster and the TriCaster',
     minutes: 25,
     parts: [
       {
         title: 'How our system fits together',
         body: `- **Five PTZ cameras** send their pictures to the **TriCaster TC1**, our video switcher.
 - The **TriCaster** puts one camera on program, which goes out to the YouTube stream.
-- **PTZ Pad** is the app on the booth computer that moves the cameras. It reads your Xbox controller, and it talks to the TriCaster so it can show tally and (for the director) put shots on preview and program.
+- **LW Broadcaster** is the app on the booth computer that moves the cameras. It reads your Xbox controller, and it talks to the TriCaster so it can show tally and (for the director) put shots on preview and program.
 
-As a camera operator, PTZ Pad and your controller are your main tools. The TriCaster's deeper settings belong to leads.`
+As a camera operator, LW Broadcaster and your controller are your main tools. The TriCaster's deeper settings belong to leads.`
       },
       {
-        title: 'Opening PTZ Pad',
-        body: `- Open PTZ Pad from its icon on the booth computer.
+        title: 'Opening LW Broadcaster',
+        body: `- Open LW Broadcaster from its icon on the booth computer.
 - If Windows or macOS asks about network access, a lead will have already allowed it; if you see the question, ask a lead.
 - Check every camera in the camera list answers. If one shows a problem, tell a lead before the service.
-- Press any button on your Xbox controller so PTZ Pad picks it up.`
+- Press any button on your Xbox controller so LW Broadcaster picks it up.`
       },
       {
         title: 'The four setups',
-        body: `At the top of PTZ Pad are four choices for how the controllers are used:
+        body: `At the top of LW Broadcaster are four choices for how the controllers are used:
 
 - **1. Director:** one controller does everything: move cameras, put shots on preview, cut and go live.
 - **2. One camera operator:** one controller moves cameras only. Nothing goes to preview or program.
 - **3. Two camera operators:** two controllers, each moving its own camera at the same time. Neither can switch shots.
 - **4. Director + camera operator:** controller 1 directs and moves its own camera; controller 2 only moves its own camera.
 
-Your lead will tell you which setup we're using for your role. PTZ Pad remembers the last choice.`
+Your lead will tell you which setup we're using for your role. LW Broadcaster remembers the last choice.`
       },
       {
         title: 'Reading the screen',
@@ -227,7 +227,7 @@ Your lead will tell you which setup we're using for your role. PTZ Pad remembers
 - **Presets panel:** the saved shots for the selected camera.
 - **Lens and position:** where the camera is pointed and how far it's zoomed.
 - **Auto-tracking panel:** used in Module 8.
-- **Command log:** what PTZ Pad has been sending. Useful when something isn't working.
+- **Command log:** what LW Broadcaster has been sending. Useful when something isn't working.
 
 Every section has a drop-down arrow on its heading if you need to open or close it.`
       },
@@ -242,7 +242,7 @@ Every section has a drop-down arrow on its heading if you need to open or close 
 - **Update now** in the update notice. Updates are done by a lead outside of services.`
       }
     ],
-    task: 'With a lead, open PTZ Pad, choose the setup we use, connect your controller and point out tally, presets and the command log.',
+    task: 'With a lead, open LW Broadcaster, choose the setup we use, connect your controller and point out tally, presets and the command log.',
     check: 'Module 5 quiz on the Quizzes tab.'
   },
   {
@@ -269,7 +269,7 @@ Even in precision mode, a light push still moves the camera at its slowest speed
         title: 'Choosing a camera',
         body: `- **D-pad left / right:** previous or next camera.
 
-Always check which camera is highlighted in PTZ Pad **before** you move the stick. Moving the wrong camera, especially the live one, is the most common beginner mistake.`
+Always check which camera is highlighted in LW Broadcaster **before** you move the stick. Moving the wrong camera, especially the live one, is the most common beginner mistake.`
       },
       {
         title: 'Presets, home and focus',
@@ -287,7 +287,7 @@ Note: **A** on its own starts auto-tracking, not preset 1. You'll use it in Modu
         title: 'The pop-up camera and keyboard backup',
         body: `- **Xbox button** (or **LB + RB together**): opens the pop-up camera, Camera 6, over the screen. On Windows the Xbox button sometimes opens Game Bar instead; use LB + RB.
 
-**No controller?** PTZ Pad works from the keyboard too: **W A S D** or arrows to move (Shift for full speed), **E / Q** to zoom, **1 to 8** for presets, **H** for home, **[ ]** to switch camera.`
+**No controller?** LW Broadcaster works from the keyboard too: **W A S D** or arrows to move (Shift for full speed), **E / Q** to zoom, **1 to 8** for presets, **H** for home, **[ ]** to switch camera.`
       },
       {
         title: 'Drills',
@@ -311,8 +311,8 @@ Note: **A** on its own starts auto-tracking, not preset 1. You'll use it in Modu
         body: `Arrive at your call time and work through the checklist with your lead:
 
 - Cameras and the TriCaster are powered on.
-- PTZ Pad is open and set to the setup for your role.
-- Press a button on each controller so PTZ Pad picks it up.
+- LW Broadcaster is open and set to the setup for your role.
+- Press a button on each controller so LW Broadcaster picks it up.
 - Move each of your cameras a little and recall a preset to check it answers.
 - Check tally: the live camera shows red and preview shows green.
 - Recall the starting preset for your camera.
@@ -337,7 +337,7 @@ The Pre-stream and shutdown checklist card has the full list.`
       },
       {
         title: 'When your camera is live',
-        body: `When your camera is on program, PTZ Pad slows your moves down or blocks them, depending on how a lead has set up the TriCaster. That's a safety net, not permission.
+        body: `When your camera is on program, LW Broadcaster slows your moves down or blocks them, depending on how a lead has set up the TriCaster. That's a safety net, not permission.
 
 - Don't move a live camera unless the director asks.
 - When you're not live, line up your next shot so the director has something ready.
@@ -356,12 +356,12 @@ Use mostly cuts, especially during music. Keep fades short. Know the service pla
       },
       {
         title: 'Stream delay and after the stream',
-        body: `YouTube runs 10 to 30 seconds behind real life. **Watch PTZ Pad and the TriCaster, not your phone**, or you'll react to things that already happened.
+        body: `YouTube runs 10 to 30 seconds behind real life. **Watch LW Broadcaster and the TriCaster, not your phone**, or you'll react to things that already happened.
 
 After the stream ends:
 
 - Send your cameras home (View + Menu).
-- Close PTZ Pad if your lead asks you to.
+- Close LW Broadcaster if your lead asks you to.
 - Put the controllers on their chargers.
 - Tell your lead about anything that went wrong, so it gets fixed before next week.`
       }
@@ -376,10 +376,10 @@ After the stream ends:
     parts: [
       {
         title: 'Auto-tracking in two steps',
-        body: `PTZ Pad can follow a speaker on its own.
+        body: `LW Broadcaster can follow a speaker on its own.
 
 - **Press A once:** tracking preview. You see a green box (the comfort zone, where the speaker is kept) and a red box on the person it will follow. The camera doesn't move yet.
-- **Press A again:** go live. PTZ Pad locks on the person in the red box and the camera follows them.
+- **Press A again:** go live. LW Broadcaster locks on the person in the red box and the camera follows them.
 - **Press A again:** back to the preview. **Right stick click:** auto-tracking off.
 
 To follow someone else, click them in the main monitor.`
@@ -395,11 +395,11 @@ What the labels mean:
 
 - **LOCKED:** following one person, and it won't switch to anyone else.
 - **WAITING:** the person left the shot; a dashed box shows where they were last seen.
-- **HOLDING:** someone is crossing in front, so PTZ Pad holds still for a moment.`
+- **HOLDING:** someone is crossing in front, so LW Broadcaster holds still for a moment.`
       },
       {
         title: 'When things go wrong',
-        body: `- **Controller stops responding:** check its battery or cable, then press a button so PTZ Pad picks it up again. Use the keyboard backup meanwhile.
+        body: `- **Controller stops responding:** check its battery or cable, then press a button so LW Broadcaster picks it up again. Use the keyboard backup meanwhile.
 - **A camera won't move:** tell the director, who cuts to another camera. A lead checks the camera.
 - **You moved the wrong camera:** stop, check which camera is selected, and recall its preset.
 - **Tracking follows the wrong person:** click the right person in the main monitor, or unlock with L.

@@ -1,5 +1,5 @@
 /*
- * PTZ Pad bridge core: VISCA over UDP/TCP and HTTP with Basic/Digest login.
+ * LW Broadcaster bridge core: VISCA over UDP/TCP and HTTP with Basic/Digest login.
  * Used by the desktop app (main.js) and by the optional standalone server (ptz-bridge.js).
  */
 const dgram = require('dgram');

@@ -1,6 +1,6 @@
 {
-  "name": "PTZ Pad",
-  "short_name": "PTZ Pad",
+  "name": "LW Broadcaster",
+  "short_name": "LW Broadcaster",
   "description": "Drive PTZ cameras with an Xbox controller. VISCA, NDI, PTZOptics, Panasonic, Axis and custom HTTP.",
   "id": "./",
   "start_url": "./",

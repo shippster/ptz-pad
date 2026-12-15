@@ -1,9 +1,9 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title PTZ Pad helper setup
+title LW Broadcaster helper setup
 echo.
-echo  Setting up the PTZ Pad helper for the Claude desktop app.
+echo  Setting up the LW Broadcaster helper for the Claude desktop app.
 echo  The first run needs an internet connection.
 echo.
 if not exist "runtime\node\npm.cmd" (
