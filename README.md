@@ -59,7 +59,22 @@ Auto-tracking and stream testing need the desktop app. The controller, presets, 
 
 ## Practice camera
 
-The web version includes a practice camera at https://shippster.github.io/ptz-pad/practice/ for training camera volunteers away from the booth. Pair an Xbox controller to a phone or computer, open the page, and press any button: a virtual PTZ camera over a drawn sanctuary responds with PTZ Pad's controller layout and stick feel. It has framing drills with bronze, silver and gold medals, a quiz for each module of the volunteer course, and XP and levels, saved in that browser (a progress code moves them to another device). The page is `web/practice/index.html`; when the controller layout changes, update it too.
+The web version includes a practice camera at https://shippster.github.io/ptz-pad/practice/ for training camera volunteers away from the booth. Pair an Xbox controller to a phone or computer, open the page, and press any button: a virtual PTZ camera over a drawn sanctuary responds with PTZ Pad's controller layout and stick feel. It has framing drills with bronze, silver and gold medals, a quiz for each module of the volunteer course, and XP and levels, saved in that browser (a progress code moves them to another device) or, once set up, in a volunteer account. The page is `web/practice/index.html`; when the controller layout changes, update it too.
+
+### Practice camera accounts
+
+Volunteers can save their progress to an account, so it follows them between devices and leads can see it. An account is a nickname and a training key the page makes up (four words and a number). Nothing else is asked for or stored: no email, phone or last name. Leads approve accounts, see each volunteer's level, quizzes and drill medals, and record the sign-off after three supervised services; nobody can make themselves a lead or sign themselves off. Keys can't be looked up or reset, so a volunteer who loses theirs makes a new account.
+
+Accounts use a free Firebase project and stay off until it's set up:
+
+1. In the [Firebase console](https://console.firebase.google.com/), signed in with a church Google account, create a project. Add a second owner under Project settings, Users and permissions.
+2. Add a web app (the </> button) and copy its config.
+3. Under Authentication, Sign-in method, turn on **Email/Password**. (Accounts use a made-up sign-in address, nickname@ptz-pad.invalid, that can't receive mail.) Under Authentication, Settings, Authorized domains, add `shippster.github.io`.
+4. Create a Firestore database, then replace its rules with `accounts/firestore.rules` and publish.
+5. Paste the config into `web/practice/firebase-config.js` and publish the web version.
+6. Open the practice camera, create your own account on the Progress tab, then in Firestore, `volunteers`, your document, set `role` to `lead`. Reload: a Leads tab appears, and from there you can make other leads.
+
+To test the rules: in `accounts/`, run `npm i --no-save firebase@13 @firebase/rules-unit-testing@6 firebase-tools@15`, then `npx firebase-tools emulators:exec --only firestore --project demo-ptz-pad "node test-rules.mjs"`.
 
 ## First launch notes
 

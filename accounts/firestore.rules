@@ -1,0 +1,69 @@
+rules_version = '2';
+// Access rules for practice-camera accounts (web/practice/). Publish them in the Firebase
+// console under Firestore Database > Rules, or with: npx firebase-tools deploy --only firestore:rules
+//
+// An account is a nickname and a secret training key. Nothing else about a person is stored:
+//   volunteers/{uid}        nickname, role (volunteer or lead), approved, created
+//   progress/{uid}          best result per quiz and medal per drill
+//   events/{uid}/log/{id}   one entry per quiz attempt or drill medal
+//   signoffs/{uid}          a lead's sign-off after three services
+// Each person reads and writes only their own records. Leads read everyone's, approve accounts,
+// make other leads and record sign-offs. Nobody can make themselves a lead or sign themselves off.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function isLead() {
+      return signedIn()
+        && exists(/databases/$(db)/documents/volunteers/$(request.auth.uid))
+        && get(/databases/$(db)/documents/volunteers/$(request.auth.uid)).data.role == 'lead';
+    }
+    function okNickname(n) { return n is string && n.size() >= 2 && n.size() <= 24; }
+    function okHandle(h) { return h is string && h.matches('^[a-z0-9]{3,20}$'); }
+
+    match /volunteers/{uid} {
+      allow read: if isSelf(uid) || isLead();
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['nickname', 'handle', 'role', 'approved', 'created'])
+        && okNickname(request.resource.data.nickname)
+        && okHandle(request.resource.data.handle)
+        && request.resource.data.role == 'volunteer'
+        && request.resource.data.approved == false
+        && request.resource.data.created == request.time;
+      allow update: if isLead()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'approved'])
+        && request.resource.data.role in ['volunteer', 'lead']
+        && request.resource.data.approved is bool;
+      allow delete: if isLead();
+    }
+
+    match /progress/{uid} {
+      allow read: if isSelf(uid) || isLead();
+      allow create, update: if (isSelf(uid) || isLead())
+        && exists(/databases/$(db)/documents/volunteers/$(uid))
+        && request.resource.data.keys().hasOnly(['quiz', 'drills', 'updated'])
+        && request.resource.data.quiz is map && request.resource.data.quiz.size() <= 20
+        && request.resource.data.drills is map && request.resource.data.drills.size() <= 20
+        && request.resource.data.updated == request.time;
+      allow delete: if isLead();
+    }
+
+    match /events/{uid}/log/{id} {
+      allow read: if isSelf(uid) || isLead();
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['source', 'kind', 'module', 'drill', 'score', 'attempt', 'xp', 'ts'])
+        && request.resource.data.source in ['course', 'drill']
+        && request.resource.data.ts == request.time;
+      allow delete: if isLead();
+    }
+
+    match /signoffs/{uid} {
+      allow read: if isSelf(uid) || isLead();
+      allow create, update: if isLead()
+        && request.resource.data.keys().hasOnly(['by', 'byUid', 'at'])
+        && request.resource.data.byUid == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow delete: if isLead();
+    }
+  }
+}

@@ -7,11 +7,14 @@
   app/ptz-controller.html (shape, trig, mapSpeed, handleButtons). When the controller
   layout changes there, update this page: its button handling, the Controls table and
   the module 6 quiz answers.
+  Accounts (nickname + training key) switch on when firebase-config.js holds a config;
+  see accounts/ for the database rules.
 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PTZ practice camera</title>
 <meta name="claude:search" content="A virtual PTZ camera that practises the same Xbox controller layout as the PTZ Pad dashboard. Pan, tilt and zoom over a drawn church sanctuary with a pastor, band and congregation, using a paired controller, touch controls or the keyboard. Includes framing drills with bronze, silver and gold mastery, module quizzes with picture questions, and XP, levels and badges for a volunteer camera course, plus steps for pairing an Xbox controller to an iPhone, Android phone or computer.">
+<script src="firebase-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -128,6 +131,18 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:#20242b;border:1px
 #xpPop{position:fixed;left:50%;top:84px;transform:translate(-50%,0);background:var(--gold);color:#1a1405;font:700 22px "Barlow Condensed",sans-serif;padding:8px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:9}
 #xpPop.show{opacity:1;transform:translate(-50%,8px)}
 @media(prefers-reduced-motion:reduce){#xpPop,.xpbar b{transition:none}}
+.acctcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:10px}
+.acctcols form{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.acctcols input{min-width:0;flex:none}
+.keybox{margin:10px 0;padding:12px 14px;border-radius:10px;border:2px solid var(--gold);background:#2b2615}
+.keybox p{margin:4px 0}
+.key{font:700 clamp(20px,4vw,28px) "Barlow Condensed",sans-serif;color:var(--gold);overflow-wrap:anywhere;user-select:all}
+.scroll{overflow-x:auto}
+#roster table{min-width:760px}
+#roster th{text-align:left;font-weight:600;color:var(--dim);padding:6px 8px 6px 0}
+#roster td{white-space:normal}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.acts button{min-height:36px;padding:0 10px;font-size:14px}
 footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
 @media(prefers-reduced-motion:reduce){#toast,.meter b{transition:none}}
 </style>
@@ -135,10 +150,10 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
 <body>
 <header class="top"><div class="wrap hdr">
   <div><h1>Camera training</h1><p>Drive a virtual PTZ camera with the same controller layout as PTZ Pad 1.19.0, pass the module quizzes, and level up.</p></div>
-  <div class="xpbox" aria-live="polite"><div class="lvl"><span id="lvlName">Trainee</span><span id="xpNum">0 XP</span></div><div class="xpbar"><b id="xpBar"></b></div><div class="note" id="xpNext">100 XP to Spotter</div></div>
+  <div class="xpbox" aria-live="polite"><div class="lvl"><span id="lvlName">Trainee</span><span id="xpNum">0 XP</span></div><div class="xpbar"><b id="xpBar"></b></div><div class="note" id="xpNext">100 XP to Spotter</div><div class="note" id="acctMini"></div></div>
 </div>
 <nav class="wrap tabs" role="tablist">
-  <button role="tab" data-tab="practice">Practice camera</button><button role="tab" data-tab="quizzes">Quizzes</button><button role="tab" data-tab="progress">Progress</button>
+  <button role="tab" data-tab="practice">Practice camera</button><button role="tab" data-tab="quizzes">Quizzes</button><button role="tab" data-tab="progress">Progress</button><button role="tab" data-tab="leads" hidden>Leads</button>
 </nav></header>
 
 <main class="wrap">
@@ -282,6 +297,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
  <div id="t-progress" class="tab" hidden>
   <section style="padding-top:18px">
     <h2>Your progress</h2>
+    <div class="card" id="acct" style="margin-bottom:18px"></div>
     <div class="ladder" id="ladder"></div>
     <h3 style="margin-top:22px">Drill mastery</h3>
     <p class="note">Bronze for passing a drill, silver and gold for doing it faster or smoother. Tap a drill on the Practice camera tab again to go for a better medal.</p>
@@ -294,6 +310,15 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
     <div id="pasteRow" class="bar" hidden><input id="codeIn" aria-label="Progress code" placeholder="Paste a progress code"><button id="bLoad">Load it</button></div>
     <p class="note" id="codeMsg"></p>
     <p class="note">XP is for fun and practice. A lead's sign-off after three services is what clears you to run cameras alone.</p>
+  </section>
+ </div>
+ <div id="t-leads" class="tab" hidden>
+  <section style="padding-top:18px">
+    <h2>Leads</h2>
+    <p>Approve new accounts, see where each volunteer is, and record the sign-off after their three supervised services. Only lead accounts see this tab.</p>
+    <div class="bar"><button id="bRoster">Refresh</button><span class="note" id="rosterMsg"></span></div>
+    <div class="scroll" id="roster" style="margin-top:12px"></div>
+    <p class="note">Lost key? Keys can't be looked up or reset. The volunteer makes a new account, and you remove the old one; their quizzes and drills are quick to redo.</p>
   </section>
  </div>
 </main>
@@ -840,6 +865,7 @@ function awardDrill(id, tier) {
   G.drills[id] = { tier: Math.max(tier, old), attempts: ((G.drills[id] && G.drills[id].attempts) || 0) + 1 };
   if (G.log.length > 300) G.log = G.log.slice(-300);
   gain(before, ['', 'Bronze', 'Silver', 'Gold'][tier]);
+  acctAfterGain(G.log[G.log.length - 1]);
 }
 const BADGES = [
   ['First shot', 'Pass any drill.', () => Object.keys(G.drills).length > 0],
@@ -980,6 +1006,7 @@ function finishQuiz() {
   G.log.push({ source: 'course', kind: 'quiz', module: QUIZZES.indexOf(z) + 1, score: pct, attempt: r.attempts, xp: quizXp(r) - quizXp(old), ts: Date.now() });
   if (G.log.length > 300) G.log = G.log.slice(-300);
   gain(before, passed ? 'Quiz passed' : '');
+  acctAfterGain(G.log[G.log.length - 1]);
   const gained = quizXp(r) - quizXp(old);
   $('qBox').innerHTML = `<h3>${esc(z.name)}: ${right} of ${n} (${pct}%)</h3>
     <p>${passed ? (pct === 100 ? 'Perfect score.' : 'Passed.') : 'You need 80% to pass. Read the module again and retry.'} ${gained > 0 ? `You earned <b class="gold">${gained} XP</b>.` : r.passed ? 'No new XP this time.' : ''}</p>
@@ -1019,25 +1046,231 @@ $('bLoad').onclick = () => {
     for (const id in d.quiz || {}) { const a = G.quiz[id] || {}, b = d.quiz[id]; G.quiz[id] = { attempts: Math.max(a.attempts || 0, b.attempts || 0), best: Math.max(a.best || 0, b.best || 0), passed: !!(a.passed || b.passed), firstTry: !!(a.firstTry || b.firstTry), perfect: !!(a.perfect || b.perfect) }; }
     for (const id in d.drills || {}) if (TIERS[id]) G.drills[id] = { tier: clamp(Math.max(tierOf(id), +d.drills[id].tier || 0), 0, 3), attempts: Math.max((G.drills[id] && G.drills[id].attempts) || 0, d.drills[id].attempts || 0) };
     gain(before, 'Progress loaded');
+    acctAfterGain(null);
     $('codeMsg').textContent = 'Loaded. Your best results from both devices are combined.';
     $('pasteRow').hidden = true;
   } catch (e) { $('codeMsg').textContent = 'That code didn\'t work. Copy the whole code, starting with PTZ1-.'; }
 };
 let resetArmed = false;
 $('bReset').onclick = () => {
+  if (ACC.user) { $('codeMsg').textContent = 'You\'re signed in, so your progress lives in your account. Sign out to use this browser without it.'; return; }
   if (!resetArmed) { resetArmed = true; $('bReset').textContent = 'Tap again to erase all progress'; setTimeout(() => { resetArmed = false; $('bReset').textContent = 'Start over'; }, 4000); return; }
   G = blank(); try { localStorage.removeItem('ptzPractice.done'); } catch (e) {} save(); renderAll(); resetArmed = false; $('bReset').textContent = 'Start over'; $('codeMsg').textContent = 'Progress erased.';
 };
 
 /* ---------- tabs ---------- */
-const TABS = ['practice', 'quizzes', 'progress'];
+const TABS = ['practice', 'quizzes', 'progress', 'leads'];
 function route() {
-  const h = location.hash.slice(1), t = TABS.includes(h) ? h : 'practice';
+  const h = location.hash.slice(1), lead = typeof ACC !== 'undefined' && ACC.me && ACC.me.role === 'lead';
+  const t = TABS.includes(h) && (h !== 'leads' || lead) ? h : 'practice';
+  if (t === 'leads' && !route.rosterShown) { route.rosterShown = true; loadRoster(); }
+  if (t !== 'leads') route.rosterShown = false;
   for (const n of TABS) { $('t-' + n).hidden = n !== t; const b = document.querySelector(`[data-tab="${n}"]`); b.setAttribute('aria-selected', n === t); }
   if (t !== 'quizzes') $('qBox').hidden = true;
 }
 document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { if (location.hash !== '#' + b.dataset.tab) location.hash = b.dataset.tab; route(); }));
 addEventListener('hashchange', route);
+
+/* ---------- accounts: a nickname and a secret training key, nothing else ----------
+   Turned on by web/practice/firebase-config.js (window.PTZ_FIREBASE_CONFIG). Without it the
+   page keeps progress in this browser only. The key is the account's password; the account's
+   sign-in name is the nickname as handle@ptz-pad.invalid, an address that can't receive mail,
+   so no real email is ever asked for or stored. Rules: accounts/firestore.rules. */
+const ACC = { ready: false, fb: null, user: null, me: null, signoff: null, newKey: '', queue: [], busy: false };
+const SDK = 'https://www.gstatic.com/firebasejs/13.5.1';
+const WORDS = 'acorn amber anchor apple arrow aspen badge banjo basil beach beacon berry birch bison blaze bloom bluff boat bonfire brook bubble cabin cactus camel candle canoe canyon cargo cedar chalk cherry cider cliff clover cobalt comet coral cotton cove crane creek crisp crown daisy delta denim dove dune eagle ember fable falcon fern fiddle field flint forest fox frost garden geyser ginger glacier glow granite grove harbor hazel heron hickory honey horizon island ivory jasper juniper kayak kettle kite lagoon lantern lemon lilac linen lotus maple marble meadow mesa mint moose moss nectar noble north oak oasis ocean olive orbit orchard otter owl paddle panda pebble pepper pilot pine planet plum pond poppy prairie quail quartz quill rain raven reef ridge river robin rocket saddle sage salmon sandal sequoia shore sky slate snow sparrow spruce star stone summit sunny swift tango thistle thunder tiger timber topaz trail tulip tundra valley velvet violet walnut wave willow wind winter wren yarrow zebra'.split(' ');
+const handleOf = (nick) => nick.toLowerCase().replace(/[^a-z0-9]/g, '');
+const loginOf = (h) => h + '@ptz-pad.invalid';
+function makeKey() {
+  const r = new Uint32Array(5); crypto.getRandomValues(r);
+  return [0, 1, 2, 3].map((i) => WORDS[r[i] % WORDS.length]).join('-') + '-' + (10 + (r[4] % 90));
+}
+function acctMsg(t, bad) { ACC.msg = [t, bad]; const m = $('acctMsg'); if (m) { m.textContent = t; m.style.color = bad ? '#ff9b94' : ''; } }
+function authErr(e) {
+  const c = (e && e.code) || '';
+  if (c.includes('email-already-in-use')) return 'That nickname is taken. Add a number or an initial.';
+  if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found') || c.includes('invalid-email')) return 'That nickname and key don\'t match. Check the key, dashes included.';
+  if (c.includes('too-many-requests')) return 'Too many tries. Wait a few minutes and try again.';
+  if (c.includes('network')) return 'No connection. Check the internet and try again.';
+  if (c.includes('permission-denied')) return 'The server refused that. Ask a lead.';
+  return 'Something went wrong. Try again, or ask a lead.';
+}
+async function acctInit() {
+  const cfg = window.PTZ_FIREBASE_CONFIG;
+  if (!cfg) { renderAcct(); return; }
+  try {
+    const base = window.PTZ_FIREBASE_SDK || SDK;
+    const [app, auth, fs] = await Promise.all([import(base + '/firebase-app.js'), import(base + '/firebase-auth.js'), import(base + '/firebase-firestore.js')]);
+    const a = app.initializeApp(cfg), au = auth.getAuth(a), db = fs.getFirestore(a);
+    if (window.PTZ_FIREBASE_EMULATOR) { auth.connectAuthEmulator(au, 'http://127.0.0.1:9099', { disableWarnings: true }); fs.connectFirestoreEmulator(db, '127.0.0.1', 8080); }
+    ACC.fb = { auth, fs, au, db }; ACC.ready = true;
+    auth.onAuthStateChanged(au, (u) => { onUser(u).catch((e) => acctMsg(authErr(e), true)); });
+  } catch (e) { ACC.ready = false; ACC.failed = true; }
+  renderAcct();
+}
+const D = (path) => ACC.fb.fs.doc(ACC.fb.db, path);
+async function onUser(u) {
+  const { fs } = ACC.fb;
+  ACC.user = u; ACC.me = null; ACC.signoff = null;
+  if (!u) { renderAcct(); return; }
+  let snap = await fs.getDoc(D('volunteers/' + u.uid));
+  if (!snap.exists()) { // first sign-in, or a lead cleared the record: (re)create it
+    const nick = u.displayName || u.email.split('@')[0];
+    await fs.setDoc(D('volunteers/' + u.uid), { nickname: nick, handle: handleOf(nick), role: 'volunteer', approved: false, created: fs.serverTimestamp() });
+    snap = await fs.getDoc(D('volunteers/' + u.uid));
+  }
+  ACC.me = snap.data();
+  const [ps, ss] = await Promise.all([fs.getDoc(D('progress/' + u.uid)), fs.getDoc(D('signoffs/' + u.uid))]);
+  ACC.signoff = ss.exists() ? ss.data() : null;
+  const remote = ps.exists() ? ps.data() : { quiz: {}, drills: {} };
+  // This browser's progress joins the account only if it was earned signed out here,
+  // never if it belongs to someone else who used this device.
+  const local = !G.owner || G.owner === u.uid ? G : blank();
+  const before = totalXp();
+  G = Object.assign(blank(), { log: local.log || [] });
+  mergeInto(G, remote); mergeInto(G, local);
+  G.owner = u.uid; G.signoff = !!ACC.signoff;
+  save(); renderAll();
+  if (JSON.stringify(cleanProgress(G)) !== JSON.stringify(cleanProgress(remote))) await pushProgress();
+  if (totalXp() > before && before > 0) popXp('Progress saved to your account');
+  renderAcct(); route();
+}
+function mergeInto(dst, src) {
+  for (const id in src.quiz || {}) { const a = dst.quiz[id] || {}, b = src.quiz[id] || {}; dst.quiz[id] = { attempts: Math.max(a.attempts || 0, b.attempts || 0), best: Math.max(a.best || 0, b.best || 0), passed: !!(a.passed || b.passed), firstTry: !!(a.firstTry || b.firstTry), perfect: !!(a.perfect || b.perfect) }; }
+  for (const id in src.drills || {}) { if (!TIERS[id]) continue; const a = dst.drills[id] || {}, b = src.drills[id] || {}; dst.drills[id] = { tier: clamp(Math.max(a.tier || 0, +b.tier || 0), 0, 3), attempts: Math.max(a.attempts || 0, b.attempts || 0) }; }
+}
+const cleanProgress = (g) => ({ quiz: g.quiz || {}, drills: g.drills || {} });
+async function pushProgress() {
+  if (!ACC.user || !ACC.me) return;
+  const { fs } = ACC.fb;
+  try {
+    await fs.setDoc(D('progress/' + ACC.user.uid), { ...cleanProgress(G), updated: fs.serverTimestamp() });
+    while (ACC.queue.length) {
+      const e = ACC.queue[0], ev = { source: e.source, kind: e.kind, score: e.score, attempt: e.attempt, xp: e.xp, ts: fs.serverTimestamp() };
+      if (e.module != null) ev.module = e.module; if (e.drill) ev.drill = e.drill;
+      await fs.addDoc(fs.collection(ACC.fb.db, 'events/' + ACC.user.uid + '/log'), ev);
+      ACC.queue.shift();
+    }
+    acctMsg('');
+  } catch (e) { acctMsg('Couldn\'t save to your account just now. It\'s kept here and will save next time.', true); }
+}
+function acctAfterGain(newEvent) { if (!ACC.user) return; if (newEvent) ACC.queue.push(newEvent); pushProgress(); }
+async function createAccount() {
+  const nick = $('nickNew').value.trim().replace(/\s+/g, ' '), h = handleOf(nick);
+  if (nick.length < 2 || nick.length > 24 || h.length < 3 || h.length > 20) { acctMsg('Use 3 to 20 letters or numbers, like Sam or SamR.', true); return; }
+  if (ACC.busy) return; ACC.busy = true; acctMsg('Creating your account…');
+  const { auth, au } = ACC.fb, key = makeKey();
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(au, loginOf(h), key);
+    await auth.updateProfile(cred.user, { displayName: nick });
+    ACC.newKey = key;
+    await onUser(cred.user);
+    acctMsg('');
+  } catch (e) { acctMsg(authErr(e), true); }
+  ACC.busy = false; renderAcct();
+}
+async function signIn() {
+  const h = handleOf($('nickIn').value), key = $('keyIn').value.trim().toLowerCase().replace(/\s+/g, '-');
+  if (!h || !key) { acctMsg('Enter your nickname and training key.', true); return; }
+  if (ACC.busy) return; ACC.busy = true; acctMsg('Signing in…');
+  try { await ACC.fb.auth.signInWithEmailAndPassword(ACC.fb.au, loginOf(h), key); acctMsg(''); }
+  catch (e) { acctMsg(authErr(e), true); }
+  ACC.busy = false;
+}
+async function signOut() {
+  await ACC.fb.auth.signOut(ACC.fb.au);
+  G = blank(); save(); ACC.newKey = ''; renderAll(); renderAcct(); route();
+  acctMsg('Signed out. Your progress is safe in your account.');
+}
+function renderAcct() {
+  const box = $('acct'); if (!box) return;
+  try { renderAcctBox(box); } finally { if (ACC.msg) acctMsg(ACC.msg[0], ACC.msg[1]); }
+}
+function renderAcctBox(box) {
+  const isLead = !!(ACC.me && ACC.me.role === 'lead');
+  document.querySelector('[data-tab="leads"]').hidden = !isLead;
+  $('acctMini').textContent = ACC.user && ACC.me ? 'Signed in as ' + ACC.me.nickname : ACC.ready ? 'Not signed in' : '';
+  if (!ACC.ready) {
+    box.innerHTML = `<h3>Your account</h3><p class="note">${ACC.failed ? 'Accounts couldn\'t load here.' : 'Accounts aren\'t switched on for this copy of the page.'} Your progress is saved in this browser; use the progress code below to move it.</p><p id="acctMsg" class="note"></p>`;
+    return;
+  }
+  if (ACC.user && ACC.me) {
+    box.innerHTML = `<h3>Signed in as <span id="acctNick"></span></h3>
+      <p class="note">${ACC.me.role === 'lead' ? 'Lead account.' : ACC.me.approved ? 'Approved by a lead.' : 'Waiting for a lead to approve your account. Your progress saves either way.'}${ACC.signoff ? ' Signed off to run cameras.' : ''}</p>
+      ${ACC.newKey ? `<div class="keybox"><p><b>Your training key</b></p><p class="key" id="keyShow"></p><p class="note">Write it down or save it somewhere safe. You need it to sign in on another phone or computer, and nobody can look it up for you, not even a lead.</p><div class="bar"><button id="bKeyCopy">Copy key</button><button id="bKeyDone" class="on">I've saved it</button></div></div>` : ''}
+      <div class="bar"><button id="bOut">Sign out</button></div><p id="acctMsg" class="note"></p>`;
+    $('acctNick').textContent = ACC.me.nickname;
+    if (ACC.newKey) {
+      $('keyShow').textContent = ACC.newKey;
+      $('bKeyCopy').onclick = async () => { try { await navigator.clipboard.writeText(ACC.newKey); acctMsg('Key copied.'); } catch (e) { acctMsg('Copy didn\'t work here. Write the key down instead.', true); } };
+      $('bKeyDone').onclick = () => { ACC.newKey = ''; renderAcct(); };
+    }
+    $('bOut').onclick = () => signOut();
+    return;
+  }
+  box.innerHTML = `<h3>Save your progress to an account</h3>
+    <p class="note">An account is just a nickname and a training key we make for you. No email, phone, last name or other details. Leads see your nickname and your training results, nothing else.</p>
+    <div class="acctcols">
+      <form id="fNew"><b>New here</b><label for="nickNew" class="note">Nickname (your first name or something leads will recognize; not your full name)</label><input id="nickNew" maxlength="24" autocomplete="off" autocapitalize="words"><button class="on">Create account</button></form>
+      <form id="fIn"><b>Have an account</b><label for="nickIn" class="note">Nickname</label><input id="nickIn" maxlength="24" autocomplete="username"><label for="keyIn" class="note">Training key</label><input id="keyIn" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="word-word-word-word-00"><button>Sign in</button></form>
+    </div><p id="acctMsg" class="note"></p>`;
+  $('fNew').onsubmit = (e) => { e.preventDefault(); createAccount(); };
+  $('fIn').onsubmit = (e) => { e.preventDefault(); signIn(); };
+}
+
+/* ---------- leads tab ---------- */
+let ROSTER = [];
+async function loadRoster() {
+  if (!ACC.me || ACC.me.role !== 'lead') return;
+  const { fs, db } = ACC.fb;
+  $('rosterMsg').textContent = 'Loading…';
+  try {
+    const [v, p, s] = await Promise.all(['volunteers', 'progress', 'signoffs'].map((c) => fs.getDocs(fs.collection(db, c))));
+    const prog = new Map(p.docs.map((d) => [d.id, d.data()])), so = new Map(s.docs.map((d) => [d.id, d.data()]));
+    ROSTER = v.docs.map((d) => ({ uid: d.id, ...d.data(), progress: prog.get(d.id) || { quiz: {}, drills: {} }, signoff: so.get(d.id) || null }))
+      .sort((a, b) => (a.approved === b.approved ? a.nickname.localeCompare(b.nickname) : a.approved ? 1 : -1));
+    renderRoster(); $('rosterMsg').textContent = ROSTER.length + ' accounts';
+  } catch (e) { $('rosterMsg').textContent = 'Couldn\'t load the roster: ' + authErr(e); }
+}
+function xpFor(r) {
+  let xp = 0; for (const id in r.progress.quiz) xp += quizXp(r.progress.quiz[id]);
+  for (const id in r.progress.drills) xp += DRILL_XP[r.progress.drills[id].tier] || 0;
+  return xp + (r.signoff ? 300 : 0);
+}
+function renderRoster() {
+  const rows = ROSTER.map((r, i) => {
+    const xp = xpFor(r), passed = Object.values(r.progress.quiz).filter((q) => q.passed).length;
+    const med = [1, 2, 3].map((t) => Object.values(r.progress.drills).filter((d) => d.tier === t).length);
+    const self = ACC.user && r.uid === ACC.user.uid;
+    return `<tr><td>${esc(r.nickname)}${r.role === 'lead' ? ' <small class="gold">lead</small>' : ''}</td>
+      <td>${r.role === 'lead' ? 'Lead' : r.approved ? 'Approved' : '<b>Waiting</b>'}</td>
+      <td>${esc(LEVELS[levelOf(xp)][0])}<br><small class="note">${xp} XP</small></td>
+      <td>${passed} of 8</td><td>${med[2]} gold, ${med[1]} silver, ${med[0]} bronze</td>
+      <td>${r.signoff ? 'Signed off by ' + esc(r.signoff.by) : 'Not yet'}</td>
+      <td class="acts">${r.approved || r.role === 'lead' ? '' : `<button data-a="approve" data-i="${i}">Approve</button>`}
+        <button data-a="signoff" data-i="${i}">${r.signoff ? 'Undo sign-off' : 'Record sign-off'}</button>
+        ${self ? '' : `<button data-a="role" data-i="${i}">${r.role === 'lead' ? 'Make volunteer' : 'Make lead'}</button><button data-a="remove" data-i="${i}">Remove</button>`}</td></tr>`;
+  }).join('');
+  $('roster').innerHTML = `<table class="stack"><thead><tr><th>Nickname</th><th>Account</th><th>Level</th><th>Quizzes passed</th><th>Drill medals</th><th>Sign-off</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table>`;
+  $('roster').querySelectorAll('button[data-a]').forEach((b) => (b.onclick = () => rosterAction(b, ROSTER[+b.dataset.i], b.dataset.a)));
+}
+async function rosterAction(btn, r, a) {
+  const { fs } = ACC.fb;
+  if ((a === 'remove' || (a === 'signoff' && r.signoff)) && !btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Tap again to confirm'; setTimeout(() => renderRoster(), 4000); return; }
+  try {
+    if (a === 'approve') await fs.updateDoc(D('volunteers/' + r.uid), { approved: true });
+    if (a === 'role') await fs.updateDoc(D('volunteers/' + r.uid), { role: r.role === 'lead' ? 'volunteer' : 'lead', approved: true });
+    if (a === 'signoff') {
+      if (r.signoff) await fs.deleteDoc(D('signoffs/' + r.uid));
+      else await fs.setDoc(D('signoffs/' + r.uid), { by: ACC.me.nickname, byUid: ACC.user.uid, at: fs.serverTimestamp() });
+    }
+    if (a === 'remove') { await fs.deleteDoc(D('signoffs/' + r.uid)); await fs.deleteDoc(D('progress/' + r.uid)); await fs.deleteDoc(D('volunteers/' + r.uid)); }
+    await loadRoster();
+    if (ACC.user && r.uid === ACC.user.uid) await onUser(ACC.user);
+  } catch (e) { $('rosterMsg').textContent = authErr(e); }
+}
+
+$('bRoster').onclick = () => loadRoster();
 
 /* ---------- HUD and loop ---------- */
 function hud(m, c) {
@@ -1076,10 +1309,10 @@ addEventListener('gamepadconnected', () => { if (!matchMedia('(pointer: coarse)'
 
 for (const c of CAMS) c.view = { pan: c.pan, tilt: c.tilt, lz: c.lz };
 startDrill(DRILLS[0]);
-renderAll(); route();
+renderAll(); route(); acctInit();
 chip(null);
 requestAnimationFrame(frame);
-window.__ptzPractice = { G, QUIZZES, totalXp, startQuiz, CAMS, people, measure, cam, S, P, startDrill: (id) => startDrill(DRILLS.find((d) => d.id === id)) };
+window.__ptzPractice = { get G() { return G; }, ACC, QUIZZES, totalXp, startQuiz, CAMS, people, measure, cam, S, P, startDrill: (id) => startDrill(DRILLS.find((d) => d.id === id)) };
 }
 </script>
 </body>
