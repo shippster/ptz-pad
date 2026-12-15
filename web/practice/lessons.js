@@ -1,0 +1,419 @@
+// Camera volunteer course: lesson text for the training page's Lessons tab.
+// Matches PTZ Pad 1.19.0. Owned by the course thread; the page code only reads it.
+// Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
+window.PTZ_LESSONS = [
+  {
+    id: 'm1',
+    title: 'Your role on a live stream',
+    minutes: 15,
+    parts: [
+      {
+        title: 'Who is watching',
+        body: `Every Sunday, people watch our service on YouTube who can't be in the room. Some are members who are sick, traveling or caring for someone at home. Some are checking out Living Word before they ever walk through the doors.
+
+For them, the stream **is** the service. What you put on screen decides whether they feel like they're sitting in the room or watching a security camera.
+
+- Good camera work is invisible: people notice the message, not the camera.
+- Bad camera work is distracting: jerky moves, cut-off heads and wrong shots pull people out of worship.`
+      },
+      {
+        title: 'Camera operator and director',
+        body: `Two jobs work together on every stream.
+
+- **Camera operator:** builds a good shot on their camera and keeps it steady.
+- **Director:** decides which camera goes live and when to switch.
+
+Sometimes one person does both. Either way, the camera operator's job is to always have a usable shot ready, and the director's job is to choose the right one at the right moment.`
+      },
+      {
+        title: 'Program and preview',
+        body: `Two words you'll hear all the time:
+
+- **Program** is the shot that is live right now. Everyone watching on YouTube sees it.
+- **Preview** is the shot lined up next. Only the booth sees it.
+
+In PTZ Pad, the camera buttons show this with color: **red means live on program, green means on preview.** When your camera is live, it also gets an ON AIR frame and your controller gives a short double rumble.
+
+The golden rule: **anything you do to a camera on program, the whole audience sees.** Set up shots while you're not live.`
+      },
+      {
+        title: 'Shots with a purpose',
+        body: `Every shot should answer one question: where should the viewer be looking right now?
+
+- During a song, that might be the worship leader, the band or the room singing together.
+- During the sermon, it's almost always the preacher.
+- During a baptism or prayer, it's the moment itself.
+
+If you can't say why a shot matters, it probably isn't the right shot.`
+      }
+    ],
+    task: 'Watch 10 minutes of a past service on our YouTube channel. Write down three shots that helped you focus and one that pulled you out.',
+    check: 'Module 1 quiz on the Quizzes tab.'
+  },
+  {
+    id: 'm2',
+    title: 'Shot sizes',
+    minutes: 25,
+    parts: [
+      {
+        title: 'Why shot size matters',
+        body: `A shot's size is how much of a person fills the frame. Wider shots show context and movement. Tighter shots show emotion and detail. A good stream mixes them on purpose.
+
+We name shot sizes by where the bottom of the frame cuts the person. Learn these six names: the director will use them.`
+      },
+      {
+        title: 'The six shots',
+        body: `- **Wide (establishing):** the whole stage or room. Shows where we are. It's also the **safe shot**: when anything goes wrong, the director can always go wide.
+- **Feet-up:** the whole person, head to toe. Best for someone moving across the stage.
+- **Knees-up:** a little tighter. Still easy to follow a speaker who paces.
+- **Waist-up:** our standard shot for worship leaders and the preacher. Close enough to see faces, wide enough to see gestures.
+- **Elbows-up:** tight and personal. For quiet, emotional or important moments.
+- **Side profile:** the person from an angle, framed off to one side. Adds variety, especially during worship.`
+      },
+      {
+        title: 'Which shot when',
+        body: `- Opening and closing a segment: **wide**.
+- Preacher standing still: **waist-up**.
+- Preacher walking a lot: **knees-up** or **feet-up**, so you aren't chasing them.
+- A key sermon point or a quiet song: a slow move toward **elbows-up**.
+- Full band song: mix **wide**, **waist-up** on the leader and **side profiles** of players.
+
+When in doubt, go **waist-up and centered**. It's never wrong.`
+      },
+      {
+        title: 'Our cameras',
+        body: `We run five PTZ cameras (pan, tilt, zoom), moved by remote from PTZ Pad. Two are controlled over VISCA and three over NDI; you don't need to know the difference to run them.
+
+Each camera has saved **presets**: shots a lead has set up, like "pulpit waist-up" or "full stage wide". Your lead will show you which camera covers what and what each preset is. The Camera and preset map card in the toolkit lists them.`
+      }
+    ],
+    task: 'At a rehearsal, build each of the six shot sizes on one camera and take a screenshot of each.',
+    check: 'Module 2 quiz on the Quizzes tab.'
+  },
+  {
+    id: 'm3',
+    title: 'Framing: headroom, looking room, rule of thirds',
+    minutes: 25,
+    parts: [
+      {
+        title: 'Headroom',
+        body: `Headroom is the space between the top of someone's head and the top of the frame.
+
+- **Too much:** the person looks like they're sinking out of the shot.
+- **Too little (or none):** the top of their head is cut off and the shot feels cramped.
+
+**Quick test:** imagine the person resting their hand flat on top of their head. Leave about that much space.
+
+As you zoom in, headroom shrinks. On a tight elbows-up shot, a little forehead touching the top third is fine; just never let the top of the frame land on their eyes.`
+      },
+      {
+        title: 'Looking room',
+        body: `Looking room (also called lead room) is extra space on the side a person is facing.
+
+If the preacher turns to look stage left, shift the frame so there's more space on stage left. If you don't, they look boxed in, like they're about to walk into the edge of the screen.
+
+The same goes for movement: if someone is walking, leave more room ahead of them than behind.`
+      },
+      {
+        title: 'The rule of thirds',
+        body: `Picture two lines across the frame and two lines down, splitting it into nine boxes.
+
+- Put people's **eyes on the top line**.
+- For side profiles and off-center shots, put the person **on one of the vertical lines**, with their looking room on the open side.
+
+Centered shots are fine and normal for a preacher facing the room. The rule of thirds is for adding variety and making angled shots look intentional.`
+      },
+      {
+        title: 'Common framing mistakes',
+        body: `- Head cut off at the top.
+- Huge empty space above the head.
+- Person facing the edge of the frame with no room.
+- A microphone stand or music stand right in front of the face.
+- Cutting a person off at a joint (ankles, knees, wrists) instead of between joints.
+- A crooked horizon on a wide shot.
+
+When you notice one on preview, fix it. When you notice one on program, tell the director before you fix it.`
+      }
+    ],
+    task: 'Reframe five badly framed shots at rehearsal and note what you fixed in each.',
+    check: 'Module 3 quiz on the Quizzes tab.'
+  },
+  {
+    id: 'm4',
+    title: 'Moving and zooming',
+    minutes: 25,
+    parts: [
+      {
+        title: 'Pan, tilt and zoom',
+        body: `- **Pan:** turn the camera left or right.
+- **Tilt:** tip the camera up or down.
+- **Zoom:** move in closer or out wider without moving the camera.
+
+Each move should have a reason: following someone, revealing something, or bringing attention to a moment.`
+      },
+      {
+        title: 'When to zoom',
+        body: `Good reasons to zoom:
+
+- A **slow push-in** during a quiet song or an important sermon point.
+- A **slow pull-out** at the end of a song to show the room.
+- Reframing after the person you're on changes position (do this while not live).
+
+Bad reasons to zoom: staying busy, "making it interesting", or fixing a shot while it's on program.
+
+A good live zoom is so slow that viewers barely notice it happening.`
+      },
+      {
+        title: 'Smooth moves',
+        body: `- **Start slow, end slow.** Ease into a move and ease out of it.
+- **Keep a steady speed** in the middle. No speeding up and slowing down.
+- **One move at a time** while live: pan or zoom, not both at once.
+- **Light hands.** On the controller, a gentle push is almost always enough.
+
+A rough move on preview costs nothing. A rough move on program is seen by everyone.`
+      },
+      {
+        title: 'Following someone who moves',
+        body: `When the preacher walks, **lead them, don't chase them.** Keep a bit of looking room ahead of them so they walk into the space, not out of it.
+
+If they move around a lot, go wider (knees-up or feet-up) so small moves don't need the camera to move at all.
+
+PTZ Pad can also follow a speaker automatically. You'll learn auto-tracking in Module 8.`
+      },
+      {
+        title: 'The golden rule of live cameras',
+        body: `**Don't move a camera that's on program unless the director asks for a slow move.**
+
+Check the tally before you touch the stick: red means live. If your camera turns red while you're mid-move, finish slowly and smoothly rather than stopping with a jerk.`
+      }
+    ],
+    task: 'At rehearsal, record five 10-second moves: a pan, a tilt, a slow zoom in, a zoom out and a follow.',
+    check: 'Module 4 quiz on the Quizzes tab.'
+  },
+  {
+    id: 'm5',
+    title: 'PTZ Pad and the TriCaster',
+    minutes: 25,
+    parts: [
+      {
+        title: 'How our system fits together',
+        body: `- **Five PTZ cameras** send their pictures to the **TriCaster TC1**, our video switcher.
+- The **TriCaster** puts one camera on program, which goes out to the YouTube stream.
+- **PTZ Pad** is the app on the booth computer that moves the cameras. It reads your Xbox controller, and it talks to the TriCaster so it can show tally and (for the director) put shots on preview and program.
+
+As a camera operator, PTZ Pad and your controller are your main tools. The TriCaster's deeper settings belong to leads.`
+      },
+      {
+        title: 'Opening PTZ Pad',
+        body: `- Open PTZ Pad from its icon on the booth computer.
+- If Windows or macOS asks about network access, a lead will have already allowed it; if you see the question, ask a lead.
+- Check every camera in the camera list answers. If one shows a problem, tell a lead before the service.
+- Press any button on your Xbox controller so PTZ Pad picks it up.`
+      },
+      {
+        title: 'The four setups',
+        body: `At the top of PTZ Pad are four choices for how the controllers are used:
+
+- **1. Director:** one controller does everything: move cameras, put shots on preview, cut and go live.
+- **2. One camera operator:** one controller moves cameras only. Nothing goes to preview or program.
+- **3. Two camera operators:** two controllers, each moving its own camera at the same time. Neither can switch shots.
+- **4. Director + camera operator:** controller 1 directs and moves its own camera; controller 2 only moves its own camera.
+
+Your lead will tell you which setup we're using for your role. PTZ Pad remembers the last choice.`
+      },
+      {
+        title: 'Reading the screen',
+        body: `- **Camera buttons and tally:** red is live on program, green is on preview. The camera you're controlling has an ON AIR frame when it's live.
+- **Presets panel:** the saved shots for the selected camera.
+- **Lens and position:** where the camera is pointed and how far it's zoomed.
+- **Auto-tracking panel:** used in Module 8.
+- **Command log:** what PTZ Pad has been sending. Useful when something isn't working.
+
+Every section has a drop-down arrow on its heading if you need to open or close it.`
+      },
+      {
+        title: 'Hands off',
+        body: `These belong to leads. Don't change them, even if you know how:
+
+- Camera settings (addresses, protocols, video for auto-tracking).
+- **Feel and connection** and **Tracking PID control**.
+- **TriCaster setup**.
+- Saving presets (View + a preset button). Recalling presets is fine; saving overwrites the lead's shot.
+- **Update now** in the update notice. Updates are done by a lead outside of services.`
+      }
+    ],
+    task: 'With a lead, open PTZ Pad, choose the setup we use, connect your controller and point out tally, presets and the command log.',
+    check: 'Module 5 quiz on the Quizzes tab.'
+  },
+  {
+    id: 'm6',
+    title: 'Driving with the Xbox controller',
+    minutes: 30,
+    parts: [
+      {
+        title: 'Moving and zooming',
+        body: `- **Left stick:** pan and tilt. A harder push moves faster.
+- **RT (right trigger):** zoom in. **LT (left trigger):** zoom out. How hard you squeeze sets the speed.
+- **Right stick up and down:** also zooms, when the camera isn't auto-tracking.
+
+Light pressure is your friend. Almost every live move should use a fraction of the stick's range.`
+      },
+      {
+        title: 'Speed and precision',
+        body: `- **D-pad up / down:** raise or lower the max speed. Lower it for live work.
+- **Hold RB:** precision mode, for slow, fine moves. Use it for every move on a live camera.
+
+Even in precision mode, a light push still moves the camera at its slowest speed, so you can always make small corrections.`
+      },
+      {
+        title: 'Choosing a camera',
+        body: `- **D-pad left / right:** previous or next camera.
+
+Always check which camera is highlighted in PTZ Pad **before** you move the stick. Moving the wrong camera, especially the live one, is the most common beginner mistake.`
+      },
+      {
+        title: 'Presets, home and focus',
+        body: `- **B, X, Y:** recall presets 2, 3 and 4.
+- **Hold RB + A:** recall preset 1.
+- **Hold LB + A, B, X or Y:** recall presets 5 to 8.
+- **Hold View + Menu:** send the camera to its home position.
+- **Left stick click:** switch between auto and manual focus.
+
+Saving a preset is **View + a preset button**. That's for leads only.
+
+Note: **A** on its own starts auto-tracking, not preset 1. You'll use it in Module 8.`
+      },
+      {
+        title: 'The pop-up camera and keyboard backup',
+        body: `- **Xbox button** (or **LB + RB together**): opens the pop-up camera, Camera 6, over the screen. On Windows the Xbox button sometimes opens Game Bar instead; use LB + RB.
+
+**No controller?** PTZ Pad works from the keyboard too: **W A S D** or arrows to move (Shift for full speed), **E / Q** to zoom, **1 to 8** for presets, **H** for home, **[ ]** to switch camera.`
+      },
+      {
+        title: 'Drills',
+        body: `Practice these at rehearsal (and on the Practice camera tab):
+
+- **Hold a waist-up** on someone walking across the stage, keeping looking room ahead of them.
+- **A 10-second push-in** from waist-up to elbows-up with gentle RT pressure.
+- **A slow pan** across the band in precision mode (hold RB), with no stops or jerks.`
+      }
+    ],
+    task: 'Complete the three drills at rehearsal while a lead watches.',
+    check: 'Module 6 quiz on the Quizzes tab.'
+  },
+  {
+    id: 'm7',
+    title: 'Running cameras on a live YouTube stream',
+    minutes: 25,
+    parts: [
+      {
+        title: 'Before the stream',
+        body: `Arrive at your call time and work through the checklist with your lead:
+
+- Cameras and the TriCaster are powered on.
+- PTZ Pad is open and set to the setup for your role.
+- Press a button on each controller so PTZ Pad picks it up.
+- Move each of your cameras a little and recall a preset to check it answers.
+- Check tally: the live camera shows red and preview shows green.
+- Recall the starting preset for your camera.
+
+The Pre-stream and shutdown checklist card has the full list.`
+      },
+      {
+        title: 'Camera operator mode',
+        body: `In the camera operator setups (2, 3 and 4 for controller 2), you move your camera and nothing else:
+
+- Preview, cut and Go live are off. If you press them, the controller buzzes.
+- Your selected camera doesn't jump when the director switches shots.
+- Tally still works, so you always know when you're live.`
+      },
+      {
+        title: 'Two controllers at once',
+        body: `In setups 3 and 4, two people drive two cameras at the same time.
+
+- **D-pad left / right** picks your camera and skips the one the other controller has.
+- If the controllers are the wrong way round, a lead clicks **Swap 1 and 2** in the Controller 2 bar.
+- In setup 4, the director can preview your camera with **LB + D-pad left**, then cut to it.`
+      },
+      {
+        title: 'When your camera is live',
+        body: `When your camera is on program, PTZ Pad slows your moves down or blocks them, depending on how a lead has set up the TriCaster. That's a safety net, not permission.
+
+- Don't move a live camera unless the director asks.
+- When you're not live, line up your next shot so the director has something ready.
+- Tell the director when your shot is ready.`
+      },
+      {
+        title: 'Director basics',
+        body: `If you're directing (setup 1, or controller 1 in setup 4):
+
+- **Hold LB + D-pad up:** put the camera on preview.
+- **Hold LB + D-pad down:** cut to it.
+- **Hold LB + D-pad right:** auto transition (a short fade).
+- **Menu:** go live with the selected camera.
+
+Use mostly cuts, especially during music. Keep fades short. Know the service plan and think one shot ahead. When in doubt, go to the wide safe shot.`
+      },
+      {
+        title: 'Stream delay and after the stream',
+        body: `YouTube runs 10 to 30 seconds behind real life. **Watch PTZ Pad and the TriCaster, not your phone**, or you'll react to things that already happened.
+
+After the stream ends:
+
+- Send your cameras home (View + Menu).
+- Close PTZ Pad if your lead asks you to.
+- Put the controllers on their chargers.
+- Tell your lead about anything that went wrong, so it gets fixed before next week.`
+      }
+    ],
+    task: 'Walk through the full pre-stream checklist with a lead before a real service.',
+    check: 'Module 7 quiz on the Quizzes tab.'
+  },
+  {
+    id: 'm8',
+    title: 'Auto-tracking and when things go wrong',
+    minutes: 15,
+    parts: [
+      {
+        title: 'Auto-tracking in two steps',
+        body: `PTZ Pad can follow a speaker on its own.
+
+- **Press A once:** tracking preview. You see a green box (the comfort zone, where the speaker is kept) and a red box on the person it will follow. The camera doesn't move yet.
+- **Press A again:** go live. PTZ Pad locks on the person in the red box and the camera follows them.
+- **Press A again:** back to the preview. **Right stick click:** auto-tracking off.
+
+To follow someone else, click them in the main monitor.`
+      },
+      {
+        title: 'Working with auto-tracking',
+        body: `- Move the **left stick or triggers** any time to take over. Let go and tracking picks up again.
+- While tracking, the **right stick** moves the comfort zone (where in the frame the speaker is kept).
+- The **Wide, Medium and Close** buttons in the Auto-tracking panel set the shot size.
+- **L** on the keyboard locks or unlocks the speaker.
+
+What the labels mean:
+
+- **LOCKED:** following one person, and it won't switch to anyone else.
+- **WAITING:** the person left the shot; a dashed box shows where they were last seen.
+- **HOLDING:** someone is crossing in front, so PTZ Pad holds still for a moment.`
+      },
+      {
+        title: 'When things go wrong',
+        body: `- **Controller stops responding:** check its battery or cable, then press a button so PTZ Pad picks it up again. Use the keyboard backup meanwhile.
+- **A camera won't move:** tell the director, who cuts to another camera. A lead checks the camera.
+- **You moved the wrong camera:** stop, check which camera is selected, and recall its preset.
+- **Tracking follows the wrong person:** click the right person in the main monitor, or unlock with L.
+- **Shot drifted or looks soft while live:** tell the director before you fix it.
+- **Not sure what to do:** ask the director for the wide safe shot, then sort it out.`
+      },
+      {
+        title: 'Stay calm',
+        body: `Every broadcast team has things go wrong. Viewers forgive a slow cut to a wide shot. They notice panic: whip pans, sudden zooms and shots flipping back and forth.
+
+Say what happened, go to the safe shot, fix it off program, and tell your lead afterward.`
+      }
+    ],
+    task: 'At rehearsal, start a tracking preview, go live on the speaker, take over with the stick, then turn tracking off.',
+    check: 'Module 8 quiz on the Quizzes tab.'
+  }
+];

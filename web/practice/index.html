@@ -7,6 +7,8 @@
   app/ptz-controller.html (shape, trig, mapSpeed, handleButtons). When the controller
   layout changes there, update this page: its button handling, the Controls table and
   the module 6 quiz answers.
+  Course text lives in lessons.js (window.PTZ_LESSONS) and toolkit.js (window.PTZ_TOOLKIT):
+  plain text with blank-line paragraphs, "- " bullets and **bold**. Edit those, not this page.
   Accounts (nickname + training key) switch on when firebase-config.js holds a config;
   see accounts/ for the database rules.
 -->
@@ -15,6 +17,8 @@
 <title>PTZ practice camera</title>
 <meta name="claude:search" content="A virtual PTZ camera that practises the same Xbox controller layout as the PTZ Pad dashboard. Pan, tilt and zoom over a drawn church sanctuary with a pastor, band and congregation, using a paired controller, touch controls or the keyboard. Includes framing drills with bronze, silver and gold mastery, module quizzes with picture questions, and XP, levels and badges for a volunteer camera course, plus steps for pairing an Xbox controller to an iPhone, Android phone or computer.">
 <script src="firebase-config.js"></script>
+<script src="lessons.js"></script>
+<script src="toolkit.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -105,6 +109,29 @@ kbd{font:600 13px ui-monospace,monospace;background:#2a2f38;border:1px solid #45
 .qitem .st{margin-top:auto;font-weight:600}
 .pass{color:#7ee39a}.gold{color:var(--gold)}
 .qbox{margin:16px 0 30px;max-width:760px}
+.lpart{margin:22px 0 8px;font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.qitem.locked{opacity:.55}
+.qitem.locked b::before{content:"🔒 ";font-size:15px}
+.lesson{max-width:760px;margin:16px 0 40px}
+.lesson h3{font-size:26px;margin:2px 0 4px}
+.lesson h4{font:700 20px "Barlow Condensed",sans-serif;margin:22px 0 6px}
+.lesson p,.lesson li{font-size:17px;line-height:1.55;margin:0 0 10px}
+.lesson ul{padding-left:22px;margin:0 0 10px}
+.lesson .task{border-left:3px solid var(--gold);padding:10px 14px;background:#22252c;border-radius:0 10px 10px 0;margin:20px 0}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:16px 0 40px}
+.tk .card h3{font-size:22px;margin:0 0 8px}
+.tk .card p,.tk .card li{font-size:16px;line-height:1.5;margin:0 0 8px}
+.tk .card ul{padding-left:20px;margin:0 0 8px}
+.tk .card.hit{outline:2px solid var(--gold)}
+.ask{display:flex;gap:8px;max-width:760px}
+.ask input{flex:1;min-width:0;font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#101216;color:var(--ink)}
+.answers{max-width:760px;margin:12px 0}
+.answer{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.answer p,.answer li{font-size:16px;line-height:1.5;margin:0 0 6px}
+.answer ul{padding-left:20px;margin:0 0 6px}
+.answer .src{font-size:14px;color:var(--dim)}
+.answer .src button{font-size:14px;padding:4px 10px;margin-left:6px}
+.lesson .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .qbox h3{font-size:24px}
 .qq{font-size:19px;font-weight:600;margin:10px 0}
 .qimg{width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin:8px 0}
@@ -150,15 +177,23 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
 </head>
 <body>
 <header class="top"><div class="wrap hdr">
-  <div><h1>Camera training</h1><p>Drive a virtual PTZ camera with the same controller layout as PTZ Pad 1.19.0, pass the module quizzes, and level up.</p></div>
+  <div><h1>Camera training</h1><p>The camera volunteer course: lessons, a practice camera with the same controller layout as PTZ Pad 1.19.0, quizzes, XP and a toolkit for the booth.</p></div>
   <div class="xpbox" aria-live="polite"><div class="lvl"><span id="lvlName">Trainee</span><span id="xpNum">0 XP</span></div><div class="xpbar"><b id="xpBar"></b></div><div class="note" id="xpNext">100 XP to Spotter</div><div class="note" id="acctMini"></div></div>
 </div>
 <nav class="wrap tabs" role="tablist">
-  <button role="tab" data-tab="practice">Practice camera</button><button role="tab" data-tab="quizzes">Quizzes</button><button role="tab" data-tab="progress">Progress</button><button role="tab" data-tab="leads" hidden>Leads</button>
+  <button role="tab" data-tab="lessons">Lessons</button><button role="tab" data-tab="practice">Practice camera</button><button role="tab" data-tab="quizzes">Quizzes</button><button role="tab" data-tab="toolkit">Toolkit</button><button role="tab" data-tab="progress">Progress</button><button role="tab" data-tab="leads" hidden>Leads</button>
 </nav></header>
 
 <main class="wrap">
- <div id="t-practice" class="tab">
+ <div id="t-lessons" class="tab">
+  <section style="padding-top:18px" id="lHome">
+    <h2>Lessons</h2>
+    <p>The course, one module at a time, about 3 hours in all. Read a module, try its drills on the Practice camera tab, then pass its quiz to open the next one. Finished modules stay open, so come back to them any time.</p>
+    <div id="lList"></div>
+  </section>
+  <article id="lBox" class="lesson" hidden></article>
+ </div>
+ <div id="t-practice" class="tab" hidden>
   <div class="chiprow"><div id="chip"><i></i><span id="chipText">No controller yet. Press any button on it.</span></div></div>
   <div class="stage">
     <div>
@@ -294,6 +329,15 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
     <div class="qlist" id="qList"></div>
   </section>
   <div id="qBox" class="card qbox" hidden></div>
+ </div>
+ <div id="t-toolkit" class="tab" hidden>
+  <section style="padding-top:18px">
+    <h2>Toolkit</h2>
+    <p>Quick cards for the booth. Ask a question in plain words, like “how do I save a preset?”. Answers come only from these cards and the lessons, with a link to where each one came from.</p>
+    <form class="ask" id="askForm" role="search"><input id="askIn" type="search" placeholder="Ask the toolkit" aria-label="Ask the toolkit" autocomplete="off"><button class="on" type="submit">Ask</button></form>
+    <div class="answers" id="askOut" aria-live="polite"></div>
+  </section>
+  <div class="tk" id="tkList"></div>
  </div>
  <div id="t-progress" class="tab" hidden>
   <section style="padding-top:18px">
@@ -1017,6 +1061,132 @@ function finishQuiz() {
   $('qDone').onclick = () => { $('qBox').hidden = true; $('qList').scrollIntoView({ block: 'start' }); };
 }
 
+/* ---------- lessons tab: text comes from lessons.js (window.PTZ_LESSONS) ---------- */
+const LESSONS = (Array.isArray(window.PTZ_LESSONS) ? window.PTZ_LESSONS : []).map((l, i) => ({ ...l, part: l.part || (i < 4 ? 'Part 1: Camera craft' : 'Part 2: PTZ Pad and the Xbox controllers') }));
+// Drills on the Practice camera tab that go with each module. A lesson can list its own as drills: [...].
+const LESSON_DRILLS = { m2: ['headroom'], m3: ['headroom', 'thirds'], m4: ['follow', 'push'], m6: ['free', 'cross', 'preset'] };
+let lessonOpen = null;
+function mdText(t) { // the lessons' small format: escape first, then paragraphs, "- " bullets and **bold**
+  const bold = (x) => x.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  return String(t || '').split(/\n\s*\n/).map((block) => {
+    let html = '', para = [], list = [];
+    const flush = () => { if (para.length) html += `<p>${bold(para.join('<br>'))}</p>`; if (list.length) html += `<ul>${list.map((l) => `<li>${bold(l)}</li>`).join('')}</ul>`; para = []; list = []; };
+    for (const raw of block.split('\n')) {
+      const line = esc(raw.trim());
+      if (!line) continue;
+      if (line.startsWith('- ')) { if (para.length) flush(); list.push(line.slice(2)); } else { if (list.length) flush(); para.push(line); }
+    }
+    flush();
+    return html;
+  }).join('');
+}
+function lessonQuiz(l) { return QUIZZES.find((q) => q.id === l.id); }
+function lessonUnlocked(i) {
+  if (i <= 0) return true;
+  if (typeof ACC !== 'undefined' && ACC.me && ACC.me.role === 'lead') return true;
+  const prev = LESSONS[i - 1], r = prev && G.quiz[prev.id];
+  return !prev || !lessonQuiz(prev) || !!(r && r.passed);
+}
+function renderLessons() {
+  if (!LESSONS.length) { $('lList').innerHTML = '<p class="note">The lessons didn\'t load. Check your connection and reload the page.</p>'; return; }
+  let html = '', part = '';
+  LESSONS.forEach((l, i) => {
+    if (l.part !== part) { if (part) html += '</div>'; part = l.part; html += `<div class="lpart">${esc(part || '')}</div><div class="qlist">`; }
+    const open = lessonUnlocked(i), r = G.quiz[l.id];
+    const st = !open ? `<span class="st">Pass the module ${i} quiz to open</span>` : r && r.passed ? `<span class="st pass">Done · quiz passed</span>` : `<span class="st">Open${l.minutes ? ' · about ' + (+l.minutes) + ' min' : ''}</span>`;
+    html += `<button class="qitem ${open ? '' : 'locked'}" data-l="${i}" ${open ? '' : 'aria-disabled="true"'}><small>Module ${i + 1}</small><b>${esc(l.title)}</b>${st}</button>`;
+  });
+  $('lList').innerHTML = html + '</div>';
+  $('lList').querySelectorAll('button').forEach((b) => (b.onclick = () => { const i = +b.dataset.l; if (lessonUnlocked(i)) openLesson(i); }));
+  if (lessonOpen !== null && !$('lBox').hidden) openLesson(lessonOpen, true);
+}
+function openLesson(i, keepScroll) {
+  const l = LESSONS[i]; if (!l) return;
+  lessonOpen = i;
+  const q = lessonQuiz(l), r = G.quiz[l.id], next = LESSONS[i + 1];
+  const drills = (Array.isArray(l.drills) ? l.drills : LESSON_DRILLS[l.id] || []).map((id) => DRILLS.find((d) => d.id === id)).filter(Boolean);
+  $('lBox').innerHTML = `<button id="lBack">← All lessons</button>
+    <div class="note" style="margin-top:14px">${esc(l.part || '')} · Module ${i + 1}${l.minutes ? ' · about ' + (+l.minutes) + ' minutes' : ''}</div>
+    <h3>${esc(l.title)}</h3>
+    ${(l.parts || []).map((p) => `<h4>${esc(p.title)}</h4>${mdText(p.body)}`).join('')}
+    ${l.task ? `<div class="task"><b>Try it.</b> ${mdText(l.task)}</div>` : ''}
+    ${drills.length ? `<h4>Practise it</h4><div class="bar">${drills.map((d) => `<button data-drill="${d.id}">${esc(d.name)}</button>`).join('')}</div>` : ''}
+    <h4>Check</h4>${q ? `<p>${r && r.passed ? `You passed this quiz with ${r.best}%.` : (next ? 'Pass its quiz with 80% to open the next module.' : 'Pass its quiz with 80% to finish the course.')}</p>` : mdText(l.check || '')}
+    <div class="bar">${q ? `<button id="lQuiz" class="on">${r && r.passed ? 'Retake' : 'Take'} the module ${i + 1} quiz</button>` : ''}${next && lessonUnlocked(i + 1) ? `<button id="lNext">Next: ${esc(next.title)}</button>` : ''}</div>`;
+  $('lHome').hidden = true; $('lBox').hidden = false;
+  $('lBack').onclick = closeLesson;
+  if ($('lQuiz')) $('lQuiz').onclick = () => { location.hash = 'quizzes'; route(); startQuiz(l.id); };
+  if ($('lNext')) $('lNext').onclick = () => openLesson(i + 1);
+  $('lBox').querySelectorAll('[data-drill]').forEach((b) => (b.onclick = () => { location.hash = 'practice'; route(); startDrill(DRILLS.find((d) => d.id === b.dataset.drill)); scrollTo(0, 0); }));
+  if (!keepScroll) { scrollTo(0, 0); $('lBack').focus({ preventScroll: true }); }
+}
+function closeLesson() { lessonOpen = null; $('lBox').hidden = true; $('lHome').hidden = false; renderLessons(); }
+
+/* ---------- toolkit tab: cards from toolkit.js (window.PTZ_TOOLKIT) and "Ask the toolkit" ----------
+   The search runs in the browser and only quotes the cards and lessons: it never makes up an answer. */
+const TOOLKIT = Array.isArray(window.PTZ_TOOLKIT) ? window.PTZ_TOOLKIT : [];
+function renderToolkit() {
+  $('tkList').innerHTML = TOOLKIT.length ? TOOLKIT.map((c) => `<div class="card" id="tk-${esc(c.id)}"><h3>${esc(c.title)}</h3>${mdText(c.body)}</div>`).join('') : '<p class="note">The toolkit cards didn\'t load. Check your connection and reload the page.</p>';
+}
+const STOP = new Set('a an and are as at be but by can do does for from get go how i if in into is it its me my of on or our should so that the their them then there they this to up use we what when where which who why will with you your im dont cant whats theres ive'.split(' '));
+const SYN = { zoom: ['rt', 'lt', 'trigger', 'tighter', 'wider', 'push'], tight: ['zoom', 'closer', 'elbow'], close: ['zoom', 'tight'], closer: ['zoom', 'tight'], wide: ['wider', 'safe'], save: ['view', 'preset', 'store'], store: ['save'], preset: ['presets', 'recall'], recall: ['preset'], live: ['program', 'air', 'red', 'tally'], air: ['live', 'program'], red: ['program', 'live', 'tally'], green: ['preview', 'tally'], next: ['preview'], pan: ['stick', 'left', 'right'], tilt: ['stick', 'up', 'down'], move: ['stick', 'pan', 'tilt'], slow: ['precision', 'rb', 'smooth', 'speed'], fast: ['speed', 'max'], smooth: ['slow', 'precision', 'steady'], shaky: ['smooth', 'jerky'], jerky: ['smooth', 'precision'], fine: ['precision'], controller: ['xbox', 'gamepad', 'pad'], xbox: ['controller'], gamepad: ['controller'], broken: ['wrong', 'problem', 'stops', 'responding'], frozen: ['stops', 'responding', 'move'], stuck: ['move', 'stops', 'responding'], work: ['responding', 'problem'], working: ['responding', 'problem'], wrong: ['problem', 'unlock'], follow: ['tracking', 'track', 'walk'], track: ['tracking', 'follow'], tracking: ['track', 'follow', 'lock'], head: ['headroom'], headroom: ['head', 'space'], space: ['room', 'headroom'], thirds: ['third', 'rule'], home: ['view', 'menu'], camera: ['cam', 'cameras'], switch: ['next', 'camera', 'cut', 'dpad'], change: ['switch', 'next'], tricaster: ['tc1'], tc1: ['tricaster'], youtube: ['stream'], stream: ['youtube', 'live'], start: ['checklist', 'power', 'open'], end: ['shutdown', 'after'], focus: ['stick', 'click', 'auto'], speed: ['max', 'dpad', 'precision'], mean: ['glossary'], meaning: ['glossary'], popup: ['pop', 'camera', 'lb', 'rb'], keyboard: ['wasd', 'keys'] };
+const stem = (w) => w.replace(/(ing|ed|es|s)$/, '').replace(/(.)\1$/, '$1') || w;
+const words = (t) => String(t).toLowerCase().replace(/\*\*/g, '').replace(/d-pad/g, 'dpad').replace(/pop-up/g, 'popup').match(/[a-z0-9]+/g) || [];
+let SEARCH = null;
+function searchIndex() {
+  if (SEARCH) return SEARCH;
+  const chunks = [];
+  const add = (where, open, title, body) => {
+    // each paragraph or bullet is one quotable piece
+    String(body || '').split(/\n/).map((x) => x.trim()).filter(Boolean).forEach((line) => {
+      const ws = words(line + ' ' + title).map(stem), tset = new Set(words(title).map(stem));
+      chunks.push({ where, open, title, text: line, ws: new Set(ws), tset });
+    });
+  };
+  TOOLKIT.forEach((c) => add({ kind: 'card', label: c.title }, { card: c.id }, c.title, c.body));
+  LESSONS.forEach((l, i) => (l.parts || []).forEach((p) => add({ kind: 'lesson', label: `Module ${i + 1}: ${p.title}` }, { lesson: i }, p.title, p.body)));
+  const df = {};
+  chunks.forEach((c) => c.ws.forEach((w) => (df[w] = (df[w] || 0) + 1)));
+  SEARCH = { chunks, df, n: chunks.length };
+  return SEARCH;
+}
+function ask(q) {
+  const { chunks, df, n } = searchIndex();
+  const base = words(q).filter((w) => !STOP.has(w));
+  if (!base.length) return [];
+  const terms = new Map();
+  for (const w of base) { terms.set(stem(w), 1); for (const s of SYN[w] || SYN[stem(w)] || []) if (!terms.has(stem(s))) terms.set(stem(s), 0.4); }
+  const scored = chunks.map((c) => {
+    let sc = 0, hits = 0;
+    for (const [t, wt] of terms) if (c.ws.has(t)) { const idf = Math.log(1 + n / (df[t] || 1)); sc += wt * idf * (c.tset.has(t) ? 1.6 : 1); if (wt === 1) hits++; }
+    if (c.text.length < 25) sc *= 0.6;
+    return { c, sc: sc * (1 + hits / base.length) * (c.where.kind === 'card' ? 1.15 : 1) };
+  }).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc);
+  if (!scored.length || scored[0].sc < 1.2) return [];
+  const top = scored[0].sc, out = [], seen = new Set();
+  for (const x of scored) {
+    const key = x.c.where.label;
+    if (x.sc < top * 0.45 || out.length >= 3) break;
+    if (seen.has(key)) continue;
+    seen.add(key); out.push(x.c);
+  }
+  return out;
+}
+function showAnswers(q) {
+  const res = ask(q);
+  if (!q.trim()) { $('askOut').innerHTML = ''; return; }
+  $('askOut').innerHTML = !res.length
+    ? `<div class="answer"><p>I couldn't find that in the toolkit or the lessons. Try other words, look through the cards below, or ask your lead.</p></div>`
+    : res.map((c, k) => `<div class="answer">${mdText(c.text)}<div class="src">From ${c.where.kind === 'card' ? 'the card' : 'the lesson'} <b>${esc(c.where.label)}</b><button data-k="${k}">Open</button></div></div>`).join('');
+  $('askOut').querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => {
+    const o = res[+b.dataset.k].open;
+    if (o.card) { const el = $('tk-' + o.card); document.querySelectorAll('.tk .hit').forEach((x) => x.classList.remove('hit')); if (el) { el.classList.add('hit'); el.scrollIntoView({ block: 'center' }); } }
+    else { location.hash = 'lessons'; route(); if (lessonUnlocked(o.lesson)) openLesson(o.lesson); }
+  }));
+}
+$('askForm').onsubmit = (e) => { e.preventDefault(); showAnswers($('askIn').value); };
+renderToolkit();
+
 /* ---------- progress tab and header ---------- */
 const DRILL_NAMES = { cross: 'Find the cross', headroom: 'Medium shot, good headroom', thirds: 'Rule of thirds, lead room', follow: 'Follow the walk', push: 'Slow push-in', preset: 'Save and recall a preset' };
 function renderAll() {
@@ -1029,6 +1199,7 @@ function renderAll() {
   $('mastery').innerHTML = Object.keys(TIERS).map((id) => { const t = tierOf(id); return `<div class="mrow"><span>${DRILL_NAMES[id]}<br><small class="note">${t ? ['', 'Bronze', 'Silver', 'Gold'][t] + ' · ' + DRILL_XP[t] + ' XP' : 'Not yet'}</small></span><span class="medals" aria-label="${['No medal', 'Bronze', 'Silver', 'Gold'][t]}">${[1, 2, 3].map((m) => `<i class="medal m${m} ${t >= m ? 'on' : ''}"></i>`).join('')}</span></div>`; }).join('');
   $('badges').innerHTML = BADGES.map(([n, d, f]) => `<div class="badge ${f() ? 'got' : ''}"><b>${n}</b>${d}</div>`).join('');
   renderQuizList();
+  renderLessons();
   if (typeof renderDrills === 'function' && drill) renderDrills();
 }
 function code() { return 'PTZ1-' + btoa(unescape(encodeURIComponent(JSON.stringify({ quiz: G.quiz, drills: G.drills })))); }
@@ -1060,16 +1231,16 @@ $('bReset').onclick = () => {
 };
 
 /* ---------- tabs ---------- */
-const TABS = ['practice', 'quizzes', 'progress', 'leads'];
+const TABS = ['lessons', 'practice', 'quizzes', 'toolkit', 'progress', 'leads'];
 function route() {
   const h = location.hash.slice(1), lead = typeof ACC !== 'undefined' && ACC.me && ACC.me.role === 'lead';
-  const t = TABS.includes(h) && (h !== 'leads' || lead) ? h : 'practice';
+  const t = TABS.includes(h) && (h !== 'leads' || lead) ? h : 'lessons';
   if (t === 'leads' && !route.rosterShown) { route.rosterShown = true; loadRoster(); }
   if (t !== 'leads') route.rosterShown = false;
   for (const n of TABS) { $('t-' + n).hidden = n !== t; const b = document.querySelector(`[data-tab="${n}"]`); b.setAttribute('aria-selected', n === t); }
   if (t !== 'quizzes') $('qBox').hidden = true;
 }
-document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { if (location.hash !== '#' + b.dataset.tab) location.hash = b.dataset.tab; route(); }));
+document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { if (b.dataset.tab === 'lessons' && lessonOpen !== null) closeLesson(); if (location.hash !== '#' + b.dataset.tab) location.hash = b.dataset.tab; route(); }));
 addEventListener('hashchange', route);
 
 /* ---------- accounts: a nickname and a secret training key, nothing else ----------
