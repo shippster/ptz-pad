@@ -1,0 +1,163 @@
+// Camera volunteer toolkit: quick-reference cards for the booth.
+// Matches PTZ Pad 1.19.0. Owned by the course thread; the page code only reads it.
+// Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
+window.PTZ_TOOLKIT = [
+  {
+    id: 'shot-sizes',
+    title: 'Shot size cheat sheet',
+    body: `- **Wide:** whole stage or room. Openings, closings and the safe shot.
+- **Feet-up:** whole person. Someone moving across the stage.
+- **Knees-up:** a speaker who paces.
+- **Waist-up:** the standard for the preacher and worship leaders.
+- **Elbows-up:** quiet, emotional or important moments.
+- **Side profile:** an angled shot on the rule of thirds, for variety.
+
+**When in doubt: waist-up and centered.**`
+  },
+  {
+    id: 'framing',
+    title: 'Framing checklist',
+    body: `- **Headroom:** about a hand's height above the head. Never cut the top of the head.
+- **Eyes** on the top third line.
+- **Looking room:** more space on the side the person faces or walks toward.
+- **Rule of thirds** for side profiles: person on a vertical line, space on the open side.
+- Don't cut people off at a joint (ankles, knees, wrists).
+- Nothing blocking the face: mic stands, music stands.
+- Wide shots: keep the horizon level.`
+  },
+  {
+    id: 'smooth-moves',
+    title: 'Smooth-move rules',
+    body: `- **Never move a camera that's on program** (red) unless the director asks.
+- **Hold RB** (precision mode) for any live move.
+- **Light pressure** on the stick and triggers.
+- **Start slow, end slow**, steady speed in between.
+- **One move at a time** while live: pan or zoom, not both.
+- **Lead, don't chase** someone who's walking; go wider if they move a lot.
+- Zoom with a reason: a slow push-in for a key moment, a slow pull-out to end a song.`
+  },
+  {
+    id: 'camera-map',
+    title: 'Camera and preset map',
+    body: `We have **5 PTZ cameras**: 2 controlled over VISCA and 3 over NDI, all feeding the TriCaster TC1.
+
+**Pending:** the camera numbers, where each one sits and what presets 1 to 8 show on each will be added from Micah's booth walkthrough. Until then, ask your lead.
+
+Preset buttons: **RB + A** = 1, **B** = 2, **X** = 3, **Y** = 4, **LB + A / B / X / Y** = 5 to 8.`
+  },
+  {
+    id: 'ptz-pad-screen',
+    title: 'PTZ Pad screen guide',
+    body: `- **Top:** the four setups (1. Director, 2. One camera operator, 3. Two camera operators, 4. Director + camera operator), the version number and Check for updates.
+- **Camera list:** red = live on program, green = on preview. Your camera gets an ON AIR frame when live.
+- **Main monitor:** the selected camera's picture; also shows auto-tracking boxes.
+- **Presets panel:** saved shots for the selected camera.
+- **Lens and position:** where the camera points and its zoom.
+- **Auto-tracking panel:** Lock, Wide / Medium / Close, Fine tune.
+- **TriCaster panel:** preview, cut, auto and GO LIVE (director only).
+- **Command log:** what PTZ Pad is sending; check it when something isn't working.
+
+**Leads only:** camera settings, Feel and connection, Tracking PID control, TriCaster setup, saving presets, Update now.
+
+A labeled screenshot will be added from the booth walkthrough.`
+  },
+  {
+    id: 'tc1',
+    title: 'TriCaster TC1 at a glance',
+    body: `- The TriCaster TC1 is our video switcher. It takes all 5 cameras and sends one, the **program** shot, to YouTube.
+- **Program** = live. **Preview** = lined up next.
+- Camera operators don't need to touch the TriCaster: PTZ Pad shows its tally.
+- The director can switch from PTZ Pad (LB + D-pad) or the TriCaster itself.
+- **Leads only:** everything else on the TriCaster, including starting and ending the stream.
+
+A labeled screenshot will be added from the booth walkthrough.`
+  },
+  {
+    id: 'controller-map',
+    title: 'Xbox controller map',
+    body: `**Move**
+- **Left stick:** pan and tilt (harder = faster)
+- **RT / LT:** zoom in / out (pressure = speed)
+- **Right stick up / down:** zoom (when not auto-tracking)
+- **Hold RB:** precision mode
+- **D-pad up / down:** raise / lower max speed
+
+**Cameras and presets**
+- **D-pad left / right:** previous / next camera
+- **B, X, Y:** presets 2, 3, 4
+- **RB + A:** preset 1
+- **LB + A, B, X, Y:** presets 5 to 8
+- **View + Menu:** home
+- **Left stick click:** auto / manual focus
+- **View + preset:** save preset (leads only)
+
+**Auto-tracking**
+- **A:** tracking preview, then A again to go live
+- **Right stick click:** tracking off
+- **Right stick (while tracking):** move the comfort zone
+
+**Director only**
+- **LB + D-pad up:** preview
+- **LB + D-pad down:** cut
+- **LB + D-pad right:** auto transition
+- **Menu:** go live
+- **LB + D-pad left (setup 4):** preview controller 2's camera
+
+**Pop-up camera:** Xbox button, or LB + RB.
+
+**No controller:** W A S D move, E / Q zoom, 1 to 8 presets, H home, [ ] switch camera.`
+  },
+  {
+    id: 'checklist',
+    title: 'Pre-stream and shutdown checklist',
+    body: `**Before the stream**
+- Cameras and TriCaster on.
+- Open PTZ Pad and pick the setup for your role.
+- Press a button on each controller.
+- Move each of your cameras a little and recall a preset.
+- Check tally: live is red, preview is green.
+- Recall your starting preset.
+- Lower max speed (D-pad down) for live work.
+
+**After the stream**
+- Send your cameras home (View + Menu).
+- Close PTZ Pad if your lead asks.
+- Controllers on their chargers.
+- Tell your lead about any problems.
+
+Steps specific to our booth will be added from the walkthrough.`
+  },
+  {
+    id: 'troubleshooting',
+    title: 'When things go wrong',
+    body: `- **Controller not responding:** check battery or cable, press a button to reconnect. Use the keyboard meanwhile.
+- **Camera won't move:** tell the director to cut away; a lead checks the camera.
+- **Moved the wrong camera:** stop, check the selected camera, recall its preset.
+- **Tracking on the wrong person:** click the right person in the monitor, or press L to unlock.
+- **Shot drifted or soft while live:** tell the director first, then fix it.
+- **Xbox button opens Game Bar:** use LB + RB for the pop-up camera.
+- **Not sure:** ask the director for the wide safe shot.
+
+Stay calm. Viewers forgive a cut to wide; they notice panic.`
+  },
+  {
+    id: 'glossary',
+    title: 'Glossary',
+    body: `- **PTZ:** pan, tilt, zoom. A camera moved by remote.
+- **Pan / tilt / zoom:** turn left-right / tip up-down / move in or out.
+- **Program:** the live shot viewers see.
+- **Preview:** the shot lined up next.
+- **Tally:** the red (live) and green (preview) indicators.
+- **Preset:** a saved camera position and zoom.
+- **Safe shot:** a wide shot the director can always go to.
+- **Headroom:** space above the head.
+- **Looking room:** space on the side a person faces.
+- **Rule of thirds:** placing people on lines that divide the frame into thirds.
+- **Cut / auto transition:** an instant switch / a short fade.
+- **Auto-tracking:** PTZ Pad following a speaker on its own.
+- **Comfort zone:** where auto-tracking keeps the speaker in the frame.
+- **NDI / VISCA:** two ways PTZ Pad talks to cameras.
+- **TriCaster TC1:** our video switcher.
+- **PTZ Pad:** our app for driving cameras with Xbox controllers.`
+  }
+];
