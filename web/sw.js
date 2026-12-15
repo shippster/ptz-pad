@@ -1,5 +1,5 @@
 /*
- * PTZ Pad service worker.
+ * LW Broadcaster service worker.
  * Makes the web version installable and lets it open with no internet.
  * App files: network first (so updates show up on the next launch), falling back
  * to the saved copy after 3 seconds or when offline. Fonts: saved copy first.

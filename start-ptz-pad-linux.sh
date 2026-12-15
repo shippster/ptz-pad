@@ -1,5 +1,5 @@
 #!/bin/bash
-# Double-click to start PTZ Pad. The first run downloads what it needs into this folder.
+# Double-click to start LW Broadcaster. The first run downloads what it needs into this folder.
 cd "$(dirname "$0")" || exit 1
 ROOT="$(pwd)"
 
@@ -25,7 +25,7 @@ fail() {
 if { [ -d node_modules/electron/dist/Electron.app ] || [ -x node_modules/electron/dist/electron ]; } && [ -f node_modules/.ptz-pad-1.4.0 ]; then launch; fi
 
 echo
-echo " Setting up PTZ Pad. This happens once and needs an internet connection."
+echo " Setting up LW Broadcaster. This happens once and needs an internet connection."
 echo
 
 if [ ! -x runtime/node/bin/npm ]; then
@@ -41,6 +41,6 @@ if [ ! -x runtime/node/bin/npm ]; then
 fi
 export PATH="$ROOT/runtime/node/bin:$PATH"
 
-echo " Installing PTZ Pad components..."
+echo " Installing LW Broadcaster components..."
 npm install --include=optional --no-audit --no-fund --loglevel=error || fail "npm install failed"
 launch

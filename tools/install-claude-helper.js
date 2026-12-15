@@ -1,4 +1,4 @@
-// Adds the PTZ Pad helper to the Claude desktop app's MCP settings.
+// Adds the LW Broadcaster helper to the Claude desktop app's MCP settings.
 // Run by the "Set up Claude helper" launchers; safe to run again.
 const fs = require('fs');
 const path = require('path');
@@ -6,7 +6,7 @@ const os = require('os');
 
 const root = path.resolve(__dirname, '..');
 const helper = path.join(root, 'helper', 'ptz-pad-mcp.js');
-const node = process.execPath; // the Node.js running this script (PTZ Pad's own copy)
+const node = process.execPath; // the Node.js running this script (LW Broadcaster's own copy)
 const NAME = 'ptz-pad';
 
 function configFiles() {
@@ -46,11 +46,11 @@ for (const file of configFiles()) {
   cfg.mcpServers = cfg.mcpServers || {};
   cfg.mcpServers[NAME] = { command: node, args: [helper] };
   fs.writeFileSync(file, JSON.stringify(cfg, null, 2) + '\n');
-  console.log(` Added the PTZ Pad helper to ${file}`);
+  console.log(` Added the LW Broadcaster helper to ${file}`);
   wrote++;
 }
 if (wrote) {
-  console.log('\n Done. Quit the Claude desktop app completely and open it again, then open your PTZ Pad page in it.');
+  console.log('\n Done. Quit the Claude desktop app completely and open it again, then open your LW Broadcaster page in it.');
 } else if (!process.exitCode) {
   console.error(' Could not find where the Claude desktop app keeps its settings. Is it installed?');
   process.exitCode = 1;

@@ -1,13 +1,13 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title PTZ Pad
+title LW Broadcaster
 
 rem Already set up? Launch straight away.
 if exist "node_modules\electron\dist\electron.exe" if exist "node_modules\.ptz-pad-1.4.0" goto run
 
 echo.
-echo  Setting up PTZ Pad. This happens once and needs an internet connection.
+echo  Setting up LW Broadcaster. This happens once and needs an internet connection.
 echo.
 
 rem Use the copy of Node.js inside this folder, downloading it if needed.
@@ -17,13 +17,13 @@ if not exist "runtime\node\npm.cmd" (
 )
 set "PATH=%~dp0runtime\node;%PATH%"
 
-echo  Installing PTZ Pad components...
+echo  Installing LW Broadcaster components...
 call npm install --include=optional --no-audit --no-fund --loglevel=error
 if errorlevel 1 goto fail
 if not exist "node_modules\electron\dist\electron.exe" goto fail
 
 :run
-rem End any invisible PTZ Pad left running from this folder (it would block this launch).
+rem End any invisible LW Broadcaster left running from this folder (it would block this launch).
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=(Resolve-Path 'node_modules\electron\dist').Path; Get-Process electron -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($d) -and $_.MainWindowHandle -eq 0 -and -not (Get-Process electron -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($d) -and $_.MainWindowHandle -ne 0 }) } | Stop-Process -Force -ErrorAction SilentlyContinue"
 rem Fetch the auto-tracking model if an earlier download didn't finish (skipped when offline).
 if not exist "models\pose_landmarker_lite.task" if exist "runtime\node\node.exe" "runtime\node\node.exe" "tools\get-models.js"

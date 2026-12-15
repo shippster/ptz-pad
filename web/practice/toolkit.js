@@ -1,5 +1,5 @@
 // Camera volunteer toolkit: quick-reference cards for the booth.
-// Matches PTZ Pad 1.19.0. Owned by the course thread; the page code only reads it.
+// Matches LW Broadcaster 1.19.0. Owned by the course thread; the page code only reads it.
 // Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
 window.PTZ_TOOLKIT = [
   {
@@ -47,7 +47,7 @@ Preset buttons: **RB + A** = 1, **B** = 2, **X** = 3, **Y** = 4, **LB + A / B / 
   },
   {
     id: 'ptz-pad-screen',
-    title: 'PTZ Pad screen guide',
+    title: 'LW Broadcaster screen guide',
     body: `- **Top:** the four setups (1. Director, 2. One camera operator, 3. Two camera operators, 4. Director + camera operator), the version number and Check for updates.
 - **Camera list:** red = live on program, green = on preview. Your camera gets an ON AIR frame when live.
 - **Main monitor:** the selected camera's picture; also shows auto-tracking boxes.
@@ -55,7 +55,7 @@ Preset buttons: **RB + A** = 1, **B** = 2, **X** = 3, **Y** = 4, **LB + A / B / 
 - **Lens and position:** where the camera points and its zoom.
 - **Auto-tracking panel:** Lock, Wide / Medium / Close, Fine tune.
 - **TriCaster panel:** preview, cut, auto and GO LIVE (director only).
-- **Command log:** what PTZ Pad is sending; check it when something isn't working.
+- **Command log:** what LW Broadcaster is sending; check it when something isn't working.
 
 **Leads only:** camera settings, Feel and connection, Tracking PID control, TriCaster setup, saving presets, Update now.
 
@@ -66,8 +66,8 @@ A labeled screenshot will be added from the booth walkthrough.`
     title: 'TriCaster TC1 at a glance',
     body: `- The TriCaster TC1 is our video switcher. It takes all 5 cameras and sends one, the **program** shot, to YouTube.
 - **Program** = live. **Preview** = lined up next.
-- Camera operators don't need to touch the TriCaster: PTZ Pad shows its tally.
-- The director can switch from PTZ Pad (LB + D-pad) or the TriCaster itself.
+- Camera operators don't need to touch the TriCaster: LW Broadcaster shows its tally.
+- The director can switch from LW Broadcaster (LB + D-pad) or the TriCaster itself.
 - **Leads only:** everything else on the TriCaster, including starting and ending the stream.
 
 A labeled screenshot will be added from the booth walkthrough.`
@@ -112,7 +112,7 @@ A labeled screenshot will be added from the booth walkthrough.`
     title: 'Pre-stream and shutdown checklist',
     body: `**Before the stream**
 - Cameras and TriCaster on.
-- Open PTZ Pad and pick the setup for your role.
+- Open LW Broadcaster and pick the setup for your role.
 - Press a button on each controller.
 - Move each of your cameras a little and recall a preset.
 - Check tally: live is red, preview is green.
@@ -121,7 +121,7 @@ A labeled screenshot will be added from the booth walkthrough.`
 
 **After the stream**
 - Send your cameras home (View + Menu).
-- Close PTZ Pad if your lead asks.
+- Close LW Broadcaster if your lead asks.
 - Controllers on their chargers.
 - Tell your lead about any problems.
 
@@ -154,10 +154,10 @@ Stay calm. Viewers forgive a cut to wide; they notice panic.`
 - **Looking room:** space on the side a person faces.
 - **Rule of thirds:** placing people on lines that divide the frame into thirds.
 - **Cut / auto transition:** an instant switch / a short fade.
-- **Auto-tracking:** PTZ Pad following a speaker on its own.
+- **Auto-tracking:** LW Broadcaster following a speaker on its own.
 - **Comfort zone:** where auto-tracking keeps the speaker in the frame.
-- **NDI / VISCA:** two ways PTZ Pad talks to cameras.
+- **NDI / VISCA:** two ways LW Broadcaster talks to cameras.
 - **TriCaster TC1:** our video switcher.
-- **PTZ Pad:** our app for driving cameras with Xbox controllers.`
+- **LW Broadcaster:** our app for driving cameras with Xbox controllers.`
   }
 ];

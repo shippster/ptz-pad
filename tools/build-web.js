@@ -21,7 +21,7 @@ const sw = path.join(out, 'sw.js');
 fs.writeFileSync(sw, fs.readFileSync(sw, 'utf8').replace(/const CACHE = '[^']*'/, `const CACHE = 'ptz-pad-${version}'`));
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 
-// The update feed every copy of PTZ Pad checks: the latest version plus recent notes,
+// The update feed every copy of LW Broadcaster checks: the latest version plus recent notes,
 // so someone several versions behind sees everything they missed.
 const { allNotes } = require('./release-notes');
 const pkg = require(path.join(root, 'package.json'));
@@ -32,4 +32,4 @@ fs.writeFileSync(path.join(out, 'version.json'), JSON.stringify({
   releases: allNotes().slice(0, 10),
 }, null, 2));
 
-console.log(`Built PTZ Pad ${version} web version in _site/`);
+console.log(`Built LW Broadcaster ${version} web version in _site/`);

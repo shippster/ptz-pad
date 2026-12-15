@@ -1,7 +1,7 @@
 /*
- * PTZ Pad bridge server, shared by ptz-bridge.js and the desktop app.
+ * LW Broadcaster bridge server, shared by ptz-bridge.js and the desktop app.
  * Serves the controller page and its web-app files, and carries camera commands
- * (VISCA, HTTP, NDI) for PTZ Pad running in a browser, including the installable
+ * (VISCA, HTTP, NDI) for LW Broadcaster running in a browser, including the installable
  * web version on GitHub Pages.
  *
  * Only these web pages may send commands:
@@ -90,19 +90,19 @@ async function handle(req, res) {
 }
 
 /** Start the bridge. Resolves with the server, or with null if the port is taken
- *  (another copy of PTZ Pad or the bridge is already running, which is fine). */
+ *  (another copy of LW Broadcaster or the bridge is already running, which is fine). */
 //  host: leave unset to accept other devices on the network (the standalone bridge);
 //  '127.0.0.1' keeps it to this computer (the desktop app).
 function start({ port = Number(process.env.PORT) || 8787, host, quiet = false } = {}) {
   return new Promise((resolve) => {
     const server = http.createServer(handler);
     server.once('error', (e) => {
-      if (!quiet) console.warn(e.code === 'EADDRINUSE' ? `Port ${port} is already in use, so this bridge isn't starting. Another PTZ Pad bridge is probably running.` : `Bridge failed to start: ${e.message}`);
+      if (!quiet) console.warn(e.code === 'EADDRINUSE' ? `Port ${port} is already in use, so this bridge isn't starting. Another LW Broadcaster bridge is probably running.` : `Bridge failed to start: ${e.message}`);
       resolve(null);
     });
     server.listen(port, host, () => {
       if (!quiet) {
-        console.log(`PTZ Pad bridge running. Open http://localhost:${port} in Chrome or Edge.`);
+        console.log(`LW Broadcaster bridge running. Open http://localhost:${port} in Chrome or Edge.`);
         if (ORIGINS.size) console.log(`Also accepting commands from: ${[...ORIGINS].join(', ')}`);
       }
       resolve(server);

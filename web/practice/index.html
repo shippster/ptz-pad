@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <!--
-  PTZ Pad practice camera and camera training (published with the web version at /practice/).
+  LW Broadcaster practice camera and camera training (published with the web version at /practice/).
   A virtual PTZ camera that uses the same Xbox controller layout and stick feel as
   app/ptz-controller.html (shape, trig, mapSpeed, handleButtons). When the controller
   layout changes there, update this page: its button handling, the Controls table and
@@ -15,7 +15,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PTZ practice camera</title>
-<meta name="claude:search" content="A virtual PTZ camera that practises the same Xbox controller layout as the PTZ Pad dashboard. Pan, tilt and zoom over a drawn church sanctuary with a pastor, band and congregation, using a paired controller, touch controls or the keyboard. Includes framing drills with bronze, silver and gold mastery, module quizzes with picture questions, and XP, levels and badges for a volunteer camera course, plus steps for pairing an Xbox controller to an iPhone, Android phone or computer.">
+<meta name="claude:search" content="A virtual PTZ camera that practises the same Xbox controller layout as the LW Broadcaster dashboard. Pan, tilt and zoom over a drawn church sanctuary with a pastor, band and congregation, using a paired controller, touch controls or the keyboard. Includes framing drills with bronze, silver and gold mastery, module quizzes with picture questions, and XP, levels and badges for a volunteer camera course, plus steps for pairing an Xbox controller to an iPhone, Android phone or computer.">
 <script src="firebase-config.js"></script>
 <script src="lessons.js"></script>
 <script src="toolkit.js"></script>
@@ -37,6 +37,8 @@ button.on{background:var(--ink);color:var(--bg)}
 select{font:16px Barlow,sans-serif;color:var(--ink);background:#2a2f38;border:1px solid #3a404b;border-radius:10px;min-height:44px;padding:0 10px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 header.top{padding:18px 0 0}
+.back{font-size:14px;padding:6px 12px;margin:0 0 8px}
+#backMsg{margin:0 0 8px;max-width:560px}
 header.top .hdr{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
 header p{margin:4px 0 0;color:var(--dim)}
 #chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:15px}
@@ -178,7 +180,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
 </head>
 <body>
 <header class="top"><div class="wrap hdr">
-  <div><h1>Camera training</h1><p>The camera volunteer course: lessons, a practice camera with the same controller layout as PTZ Pad 1.19.0, quizzes, XP and a toolkit for the booth.</p></div>
+  <div><button id="backPad" class="back" type="button">← Back to LW Broadcaster</button><p id="backMsg" class="note" role="status" hidden></p><h1>Camera training</h1><p>The camera volunteer course: lessons, a practice camera with the same controller layout as LW Broadcaster 1.19.0, quizzes, XP and a toolkit for the booth.</p></div>
   <div class="xpbox" aria-live="polite"><div class="lvl"><span id="lvlName">Trainee</span><span id="xpNum">0 XP</span></div><div class="xpbar"><b id="xpBar"></b></div><div class="note" id="xpNext">100 XP to Spotter</div><div class="note" id="acctMini"></div></div>
 </div>
 <nav class="wrap tabs" role="tablist">
@@ -195,7 +197,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
   <article id="lBox" class="lesson" hidden></article>
  </div>
  <div id="t-practice" class="tab" hidden>
-  <p class="safe"><b>Practice only.</b> This page never connects to the church's cameras, the TriCaster or YouTube, so nothing you do here reaches the live stream. One catch: PTZ Pad listens to the same Xbox controller, so don't practise on the booth computer while PTZ Pad is open.</p>
+  <p class="safe"><b>Practice only.</b> This page never connects to the church's cameras, the TriCaster or YouTube, so nothing you do here reaches the live stream. One catch: LW Broadcaster listens to the same Xbox controller, so don't practise on the booth computer while LW Broadcaster is open.</p>
   <div class="chiprow"><div id="chip"><i></i><span id="chipText">No controller yet. Press any button on it.</span></div></div>
   <div class="stage">
     <div>
@@ -292,17 +294,17 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
       <h3>Good to know</h3>
       <ul>
         <li><b>Press a button first.</b> Browsers hide a controller from a page until you press a button on it while the page is open.</li>
-        <li><b>The Xbox button belongs to the phone.</b> On iPhone and Android the system keeps it, so use <b>LB and RB together</b> for the pop-up camera, as you can in PTZ Pad on Windows.</li>
+        <li><b>The Xbox button belongs to the phone.</b> On iPhone and Android the system keeps it, so use <b>LB and RB together</b> for the pop-up camera, as you can in LW Broadcaster on Windows.</li>
         <li><b>Use your own controller at home.</b> An Xbox controller remembers one Bluetooth device, so a church controller paired to your phone has to be paired with the church computer again before Sunday.</li>
         <li><b>Nothing happens?</b> If the chip at the top says the controller is blocked, this viewer isn't passing the controller to the page. Use touch controls or the keyboard here.</li>
-        <li>No rumble here. PTZ Pad buzzes the controller; phones and this page don't.</li>
+        <li>No rumble here. LW Broadcaster buzzes the controller; phones and this page don't.</li>
       </ul>
     </div>
   </section>
 
   <section id="map">
     <h2>Controls</h2>
-    <p>The same layout as PTZ Pad. What the practice camera doesn't do is marked.</p>
+    <p>The same layout as LW Broadcaster. What the practice camera doesn't do is marked.</p>
     <table>
       <tr><td>Left stick</td><td>Pan and tilt. A harder push moves faster.</td></tr>
       <tr><td>RT / LT</td><td>Zoom in / out. Pressure sets speed.</td></tr>
@@ -315,11 +317,11 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
       <tr><td>Hold LB + A, B, X, Y</td><td>Recall presets 5 to 8.</td></tr>
       <tr><td>Hold View + preset</td><td>Save the current shot to that preset.</td></tr>
       <tr><td>Hold View + Menu</td><td>Home position.</td></tr>
-      <tr><td>Menu</td><td>Go live. Here it only lights ON AIR; in PTZ Pad it puts the camera on the TriCaster program.</td></tr>
+      <tr><td>Menu</td><td>Go live. Here it only lights ON AIR; in LW Broadcaster it puts the camera on the TriCaster program.</td></tr>
       <tr><td>Left stick click</td><td>Auto / manual focus (shown only).</td></tr>
-      <tr><td>A, right stick click</td><td>Auto-tracking in PTZ Pad. Not in the practice camera.</td></tr>
-      <tr><td>LB + RB, Xbox button</td><td>Pop-up camera in PTZ Pad. Not in the practice camera.</td></tr>
-      <tr><td>Hold LB + D-pad</td><td>TriCaster preview, cut and auto in PTZ Pad. Not in the practice camera.</td></tr>
+      <tr><td>A, right stick click</td><td>Auto-tracking in LW Broadcaster. Not in the practice camera.</td></tr>
+      <tr><td>LB + RB, Xbox button</td><td>Pop-up camera in LW Broadcaster. Not in the practice camera.</td></tr>
+      <tr><td>Hold LB + D-pad</td><td>TriCaster preview, cut and auto in LW Broadcaster. Not in the practice camera.</td></tr>
     </table>
     <p class="keys note" style="margin-top:12px">No controller? Keyboard: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to move (<kbd>Shift</kbd> for full speed), <kbd>E</kbd>/<kbd>Q</kbd> zoom, <kbd>1</kbd>–<kbd>8</kbd> presets (<kbd>Alt</kbd> to save), <kbd>H</kbd> home, <kbd>[</kbd> <kbd>]</kbd> camera, <kbd>Enter</kbd> go live. On a phone, use Touch controls.</p>
   </section>
@@ -371,7 +373,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
 </main>
 <div id="xpPop" aria-hidden="true"></div>
 <footer class="wrap">
-  <p>The camera's speeds, zoom range and the sanctuary are made up for practice; the stick feel (dead zone 12%, response curve 1.7, slowest speed 1/24, precision 30%) matches PTZ Pad's defaults. On Sunday the real cameras may move a little faster or slower than this.</p>
+  <p>The camera's speeds, zoom range and the sanctuary are made up for practice; the stick feel (dead zone 12%, response curve 1.7, slowest speed 1/24, precision 30%) matches LW Broadcaster's defaults. On Sunday the real cameras may move a little faster or slower than this.</p>
 </footer>
 
 <script>
@@ -379,7 +381,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-/* ---------- PTZ Pad 1.19.0 stick feel (copied from app/ptz-controller.html) ---------- */
+/* ---------- LW Broadcaster 1.19.0 stick feel (copied from app/ptz-controller.html) ---------- */
 const S = { deadzone: 0.12, triggerDz: 0.08, expo: 1.7, precision: 0.3, maxSpeed: 0.7 };
 const MIN_MOVE = 1 / 24;
 const shape = (v) => { const a = Math.abs(v); return a < S.deadzone ? 0 : Math.sign(v) * Math.pow((Math.min(a, 1) - S.deadzone) / (1 - S.deadzone), S.expo); };
@@ -645,11 +647,11 @@ function handleButtons(gp) {
   if (edge(4)) bumpAt.lb = tnow;
   if (edge(5)) bumpAt.rb = tnow;
   const bumpers = (edge(4) || edge(5)) && b[4] && b[5] && Math.abs(bumpAt.lb - bumpAt.rb) < 150;
-  if (edge(16) || bumpers) { toast('In PTZ Pad this opens the pop-up camera (Camera 6).'); prev = b; return; }
+  if (edge(16) || bumpers) { toast('In LW Broadcaster this opens the pop-up camera (Camera 6).'); prev = b; return; }
   const save = b[8], bank = b[4] ? 4 : 0;
-  if (edge(0)) { if (b[4]) preset(5, save); else if (b[5]) preset(1, save); else if (!save) toast('In PTZ Pad, A starts the auto-tracking preview. Not in practice mode.'); }
+  if (edge(0)) { if (b[4]) preset(5, save); else if (b[5]) preset(1, save); else if (!save) toast('In LW Broadcaster, A starts the auto-tracking preview. Not in practice mode.'); }
   [1, 2, 3].forEach((i) => { if (edge(i)) preset(i + 1 + bank, save); });
-  if (b[4] && (edge(12) || edge(13) || edge(15))) toast('In PTZ Pad, LB + D-pad previews, cuts or transitions on the TriCaster.');
+  if (b[4] && (edge(12) || edge(13) || edge(15))) toast('In LW Broadcaster, LB + D-pad previews, cuts or transitions on the TriCaster.');
   else {
     if (edge(14)) stepCam(-1);
     if (edge(15)) stepCam(1);
@@ -658,7 +660,7 @@ function handleButtons(gp) {
   }
   if (edge(9)) { if (b[8]) home(); else goLive(); }
   if (edge(10)) { af = !af; $('hFocus').textContent = af ? 'Auto focus' : 'Manual focus'; toast(af ? 'Auto focus' : 'Manual focus. (Focus isn\'t simulated.)'); }
-  if (edge(11)) toast('In PTZ Pad the right stick click turns auto-tracking on or off.');
+  if (edge(11)) toast('In LW Broadcaster the right stick click turns auto-tracking on or off.');
   prev = b;
 }
 function readInput() {
@@ -924,12 +926,12 @@ const BADGES = [
   ['Shot caller', 'Reach 2,000 XP: every quiz and every drill mastered.', () => totalXp() >= 2000],
 ];
 
-/* ---------- quizzes (from the course's module lessons; Part 2 answers from PTZ Pad 1.19.0) ---------- */
+/* ---------- quizzes (from the course's module lessons; Part 2 answers from LW Broadcaster 1.19.0) ---------- */
 // still: a rendered frame of the pastor. ratio = frame height / pastor height, room = headroom share, fx = head across the frame
 const QUIZZES = [
   { id: 'm1', name: 'Your role on a live stream', qs: [
     { q: 'What do viewers on YouTube see right now?', o: ['Preview', 'Program', 'Whatever camera you are driving', 'The Command log'], a: 1, why: 'Program is the live output. Anything on program is seen by everyone watching.' },
-    { q: 'Who decides when your shot goes live?', o: ['You, as soon as it looks good', 'The director', 'PTZ Pad, automatically', 'The worship leader'], a: 1, why: 'You build the shot. The director decides when it goes to program.' },
+    { q: 'Who decides when your shot goes live?', o: ['You, as soon as it looks good', 'The director', 'LW Broadcaster, automatically', 'The worship leader'], a: 1, why: 'You build the shot. The director decides when it goes to program.' },
     { q: 'Who watches our stream?', o: ['Only staff checking the feed', 'Members at home, the sick, travelers and first-time visitors', 'Only people who missed church by accident', 'Nobody until the recording is posted'], a: 1, why: 'For many people the stream is how they join the service, so every shot matters.' },
     { q: 'What makes a shot intentional?', o: ['It points the viewer\'s attention where it should go', 'It keeps moving so it stays interesting', 'It is always wide', 'It follows whoever is loudest'], a: 0, why: 'An intentional shot shows viewers what matters right now.' },
     { q: 'Your camera is on program. What do you do with it?', o: ['Hold it steady unless the director asks for a slow move', 'Reframe it quickly so it looks better', 'Zoom in to make it interesting', 'Send it home'], a: 0, why: 'The golden rule: don\'t move a live camera unless the director asks for a slow move.' },
@@ -957,10 +959,10 @@ const QUIZZES = [
     { q: 'What does it mean to lead a moving person?', o: ['Leave space in the direction they are moving', 'Keep them on the edge they came from', 'Zoom in as they move', 'Wait until they stop, then move'], a: 0, why: 'Space ahead of them keeps them from walking out of the frame.' },
     { q: 'What\'s the golden rule?', o: ['Don\'t move a live camera unless the director asks for a slow move', 'Always keep the camera moving', 'Use full speed on program', 'Recall presets while live'], a: 0, why: 'Everything on program is seen, including your adjustments.' },
   ] },
-  { id: 'm5', name: 'PTZ Pad and the TriCaster', qs: [
-    { q: 'A camera button in PTZ Pad is red. What does that mean?', o: ['It\'s on preview', 'It\'s live on program', 'It has lost its connection', 'It\'s auto-tracking'], a: 1, why: 'Red tally means live on program; green means preview.' },
+  { id: 'm5', name: 'LW Broadcaster and the TriCaster', qs: [
+    { q: 'A camera button in LW Broadcaster is red. What does that mean?', o: ['It\'s on preview', 'It\'s live on program', 'It has lost its connection', 'It\'s auto-tracking'], a: 1, why: 'Red tally means live on program; green means preview.' },
     { q: 'A camera button is green. What does that mean?', o: ['It\'s on preview', 'It\'s live on program', 'It\'s your controller\'s camera', 'It\'s ready to update'], a: 0, why: 'Green means preview: the next shot lined up.' },
-    { q: 'Your controller gives a short double rumble. Why?', o: ['The battery is low', 'Your camera just went live', 'A preset was saved', 'Auto-tracking lost the speaker'], a: 1, why: 'PTZ Pad double-rumbles when your camera goes on program.' },
+    { q: 'Your controller gives a short double rumble. Why?', o: ['The battery is low', 'Your camera just went live', 'A preset was saved', 'Auto-tracking lost the speaker'], a: 1, why: 'LW Broadcaster double-rumbles when your camera goes on program.' },
     { q: 'Which setup lets two people each drive their own camera, with no switching?', o: ['1. Director', '2. One camera operator', '3. Two camera operators', '4. Director + camera operator'], a: 2, why: 'Two camera operators: each controller drives its own camera; preview, cut and Go live are off.' },
     { q: 'Which of these belongs to leads, not volunteers?', o: ['The Presets panel', 'Feel and connection', 'The camera list', 'The Command log'], a: 1, why: 'Camera settings, Feel and connection, TriCaster setup and Tracking PID control belong to leads.' },
     { q: 'How are our five cameras connected?', o: ['All five over NDI', '2 VISCA and 3 NDI', '3 VISCA and 2 NDI', 'All five over USB'], a: 1, why: 'Two VISCA cameras and three NDI cameras feed the TriCaster TC1.' },
@@ -979,18 +981,18 @@ const QUIZZES = [
   { id: 'm7', name: 'Running cameras live', qs: [
     { q: 'You\'re in camera operator mode and press Menu. What happens?', o: ['Your camera goes live', 'The controller buzzes and nothing goes live', 'The camera goes home', 'The TriCaster cuts to wide'], a: 1, why: 'In camera operator mode, preview, cut and Go live are off, and the controller buzzes.' },
     { q: 'Two controllers are in use. What do D-pad left and right do?', o: ['Step cameras, skipping the other person\'s camera', 'Swap controllers', 'Change max speed', 'Nothing'], a: 0, why: 'Each controller skips the camera the other one has.' },
-    { q: 'Controller 1 and 2 are the wrong way round. What fixes it?', o: ['Swap 1 and 2 in the Controller 2 bar', 'Restart PTZ Pad', 'Unplug both controllers', 'View + Menu'], a: 0, why: 'Swap 1 and 2 switches them. Buzz it shows which controller is which.' },
-    { q: 'Why not watch the stream on your phone while you run a camera?', o: ['YouTube runs 10 to 30 seconds behind', 'It uses the church Wi-Fi', 'The phone shows preview only', 'It turns off tally'], a: 0, why: 'Watch PTZ Pad and the TriCaster, which are live.' },
-    { q: 'What\'s part of the pre-stream check?', o: ['Press a button on each controller so PTZ Pad picks it up', 'Update PTZ Pad', 'Save new presets', 'Change Feel and connection'], a: 0, why: 'Also choose the right setup and check every camera answers and tally shows.' },
-    { q: 'What do you do after the stream?', o: ['Home the cameras, close PTZ Pad, put controllers on chargers, note problems', 'Leave everything for next week', 'Unplug the cameras', 'Delete the presets'], a: 0, why: 'That leaves the booth ready for the next person.' },
+    { q: 'Controller 1 and 2 are the wrong way round. What fixes it?', o: ['Swap 1 and 2 in the Controller 2 bar', 'Restart LW Broadcaster', 'Unplug both controllers', 'View + Menu'], a: 0, why: 'Swap 1 and 2 switches them. Buzz it shows which controller is which.' },
+    { q: 'Why not watch the stream on your phone while you run a camera?', o: ['YouTube runs 10 to 30 seconds behind', 'It uses the church Wi-Fi', 'The phone shows preview only', 'It turns off tally'], a: 0, why: 'Watch LW Broadcaster and the TriCaster, which are live.' },
+    { q: 'What\'s part of the pre-stream check?', o: ['Press a button on each controller so LW Broadcaster picks it up', 'Update LW Broadcaster', 'Save new presets', 'Change Feel and connection'], a: 0, why: 'Also choose the right setup and check every camera answers and tally shows.' },
+    { q: 'What do you do after the stream?', o: ['Home the cameras, close LW Broadcaster, put controllers on chargers, note problems', 'Leave everything for next week', 'Unplug the cameras', 'Delete the presets'], a: 0, why: 'That leaves the booth ready for the next person.' },
   ] },
   { id: 'm8', name: 'Auto-tracking and problems', qs: [
     { q: 'What does the first press of A do?', o: ['Starts a tracking preview; the camera stays still', 'Recalls preset 1', 'Starts following straight away', 'Goes live'], a: 0, why: 'You see the green comfort zone and a red box on the person it will follow.' },
     { q: 'What does the second press of A do?', o: ['Goes live and locks on the person in the red box', 'Stops tracking', 'Saves a preset', 'Opens the pop-up camera'], a: 0, why: 'Press A again to go back to the preview.' },
     { q: 'Tracking is on and you need to fix the shot. What do you do?', o: ['Move the left stick or triggers; let go and tracking resumes', 'Turn tracking off first', 'Press A twice', 'Recall a preset'], a: 0, why: 'Your sticks always win, and tracking picks up again when you let go.' },
     { q: 'How do you turn auto-tracking off?', o: ['Right stick click', 'Left stick click', 'B', 'View + Menu'], a: 0, why: 'Right stick click turns tracking off.' },
-    { q: 'Tracking is following the wrong person. What do you do?', o: ['Click the right person in the main monitor, or press L to unlock', 'Restart PTZ Pad', 'Zoom out all the way', 'Unplug the camera'], a: 0, why: 'A click picks a new person; L unlocks.' },
-    { q: 'The controller stops responding. First fix?', o: ['Reconnect it and press a button, or use the keyboard backup', 'Restart the TriCaster', 'Change TriCaster setup', 'Wait for the service to end'], a: 0, why: 'Press a button so PTZ Pad picks it up; W A S D works meanwhile.' },
+    { q: 'Tracking is following the wrong person. What do you do?', o: ['Click the right person in the main monitor, or press L to unlock', 'Restart LW Broadcaster', 'Zoom out all the way', 'Unplug the camera'], a: 0, why: 'A click picks a new person; L unlocks.' },
+    { q: 'The controller stops responding. First fix?', o: ['Reconnect it and press a button, or use the keyboard backup', 'Restart the TriCaster', 'Change TriCaster setup', 'Wait for the service to end'], a: 0, why: 'Press a button so LW Broadcaster picks it up; W A S D works meanwhile.' },
     { q: 'A camera won\'t move during the service. What do you do?', o: ['Tell the director, who cuts away; a lead checks its connection', 'Keep pressing the stick harder', 'Open camera settings and change its address', 'Press Update now'], a: 0, why: 'Get it off program first, then a lead checks NDI or VISCA.' },
   ] },
 ];
@@ -1064,7 +1066,7 @@ function finishQuiz() {
 }
 
 /* ---------- lessons tab: text comes from lessons.js (window.PTZ_LESSONS) ---------- */
-const LESSONS = (Array.isArray(window.PTZ_LESSONS) ? window.PTZ_LESSONS : []).map((l, i) => ({ ...l, part: l.part || (i < 4 ? 'Part 1: Camera craft' : 'Part 2: PTZ Pad and the Xbox controllers') }));
+const LESSONS = (Array.isArray(window.PTZ_LESSONS) ? window.PTZ_LESSONS : []).map((l, i) => ({ ...l, part: l.part || (i < 4 ? 'Part 1: Camera craft' : 'Part 2: LW Broadcaster and the Xbox controllers') }));
 // Drills on the Practice camera tab that go with each module. A lesson can list its own as drills: [...].
 const LESSON_DRILLS = { m2: ['headroom'], m3: ['headroom', 'thirds'], m4: ['follow', 'push'], m6: ['free', 'cross', 'preset'] };
 let lessonOpen = null;
@@ -1230,6 +1232,20 @@ $('bReset').onclick = () => {
   if (ACC.user) { $('codeMsg').textContent = 'You\'re signed in, so your progress lives in your account. Sign out to use this browser without it.'; return; }
   if (!resetArmed) { resetArmed = true; $('bReset').textContent = 'Tap again to erase all progress'; setTimeout(() => { resetArmed = false; $('bReset').textContent = 'Start over'; }, 4000); return; }
   G = blank(); try { localStorage.removeItem('ptzPractice.done'); } catch (e) {} save(); renderAll(); resetArmed = false; $('bReset').textContent = 'Start over'; $('codeMsg').textContent = 'Progress erased.';
+};
+
+/* ---------- back to LW Broadcaster ----------
+   Never opens a second LW Broadcaster: one already running (desktop app or web version) would then read the same
+   controller twice. Came from the web version in this tab: go back to it. Otherwise LW Broadcaster is still open in its
+   own window, so close this tab if the browser allows it, or say how to switch. */
+$('backPad').onclick = () => {
+  const ref = document.referrer, app = location.origin + location.pathname.replace(/practice\/?[^/]*$/, '');
+  if (ref && ref.startsWith(app) && !ref.includes('/practice') && history.length > 1) { history.back(); return; }
+  try { window.close(); } catch (e) {}
+  setTimeout(() => {
+    $('backMsg').hidden = false;
+    $('backMsg').textContent = 'LW Broadcaster is still open in its own window. Close this tab, or switch to it with Alt+Tab (Cmd+Tab on a Mac). Your progress here is saved.';
+  }, 250);
 };
 
 /* ---------- tabs ---------- */

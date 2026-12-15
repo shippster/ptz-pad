@@ -5,9 +5,13 @@ const bridge = require('./bridge-core');
 const ndi = require('./ndi-core');
 const video = require('./video-core');
 
+// Keep settings, presets and camera logins where they were before the rename from PTZ Pad
+// (Electron names this folder after productName). Must run before anything uses it.
+app.setPath('userData', path.join(app.getPath('appData'), 'PTZ Pad'));
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
-  console.log('PTZ Pad is already running, so this copy is switching to it.');
+  console.log('LW Broadcaster is already running, so this copy is switching to it.');
   app.quit();
 }
 
@@ -27,7 +31,7 @@ function createWindow() {
     height: 960,
     minWidth: 900,
     minHeight: 620,
-    title: 'PTZ Pad',
+    title: 'LW Broadcaster',
     backgroundColor: '#1c2127',
     autoHideMenuBar: true,
     webPreferences: {
@@ -42,13 +46,13 @@ function createWindow() {
   // Open any external link in the system browser, never inside the app.
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file://')) { e.preventDefault(); shell.openExternal(url); } });
-  // Closing the main window quits PTZ Pad, even while the hidden tracker window is open.
+  // Closing the main window quits LW Broadcaster, even while the hidden tracker window is open.
   win.on('closed', () => { win = null; app.quit(); });
 }
 
 /* ---------- updates inside the app ----------
    The update notice's Update button downloads the new version here, with progress shown in
-   the notice, then installs it silently and reopens PTZ Pad. Nothing happens until it's
+   the notice, then installs it silently and reopens LW Broadcaster. Nothing happens until it's
    clicked, so a show is never interrupted. Works for the Windows installer and the Linux
    AppImage. The Windows portable copy and the Mac app (not code-signed yet, which macOS
    requires for updates) keep the Download button. */
@@ -69,7 +73,7 @@ const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String
 let updateBusy = false;
 ipcMain.handle('update:can', () => ({ ok: canSelfUpdate(), platform: process.platform }));
 ipcMain.handle('update:download', async () => {
-  if (!canSelfUpdate()) return { ok: false, error: 'This copy of PTZ Pad can\u2019t update itself.' };
+  if (!canSelfUpdate()) return { ok: false, error: 'This copy of LW Broadcaster can\u2019t update itself.' };
   if (updateBusy) return { ok: false, error: 'An update is already downloading.' };
   updateBusy = true;
   try {
@@ -84,7 +88,7 @@ ipcMain.handle('update:download', async () => {
 });
 ipcMain.handle('update:install', () => {
   if (!canSelfUpdate()) return { ok: false };
-  // Silent install, then PTZ Pad opens again on its own.
+  // Silent install, then LW Broadcaster opens again on its own.
   setImmediate(() => { shutdown(); autoUpdater.quitAndInstall(true, true); });
   return { ok: true };
 });
@@ -104,7 +108,7 @@ const workerExits = [];
 const pendingStarts = new Map(); // id -> resolve
 function getWorker() {
   if (worker) return worker;
-  worker = utilityProcess.fork(path.join(__dirname, 'video-worker.js'), [], { serviceName: 'PTZ Pad tracking video', stdio: 'inherit' });
+  worker = utilityProcess.fork(path.join(__dirname, 'video-worker.js'), [], { serviceName: 'LW Broadcaster tracking video', stdio: 'inherit' });
   worker.on('message', onWorkerMessage);
   worker.on('exit', onWorkerExit);
   return worker;
@@ -188,7 +192,7 @@ function stopTrack(id) {
 ipcMain.handle('track:start', async (_e, { id, source, url, transport, libPath, local, fps } = {}) => {
   try {
     if (!fs.existsSync(MODEL)) {
-      return { ok: false, error: 'The auto-tracking model is missing. Run the Start PTZ Pad launcher again with internet on, then restart PTZ Pad.' };
+      return { ok: false, error: 'The auto-tracking model is missing. Run the Start LW Broadcaster launcher again with internet on, then restart LW Broadcaster.' };
     }
     await startTracker();
     stopTrack(id);
@@ -244,7 +248,7 @@ setInterval(() => {
     }
     if (t.h.unsupported && !t.warned) {
       t.warned = true;
-      toPage({ id, found: false, error: 'This camera sends a video format PTZ Pad can\u2019t read for tracking.' });
+      toPage({ id, found: false, error: 'This camera sends a video format LW Broadcaster can\u2019t read for tracking.' });
     }
     if (t.kind === 'ndi' && t.h.error && t.h.error !== t.lastErr) { toPage({ id, found: false, error: t.h.error }); t.lastErr = t.h.error; }
     if (!t.h.want && now - t.h.lastSentAt > 2000) wantFrame(id, t);
@@ -276,7 +280,7 @@ app.whenReady().then(() => {
   createWindow();
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
   // The installable web version (GitHub Pages) sends its commands to http://localhost:8787.
-  // Running the bridge here means installing PTZ Pad is all that page needs. This computer only.
+  // Running the bridge here means installing LW Broadcaster is all that page needs. This computer only.
   require('./bridge-server').start({ host: '127.0.0.1' }).then((s) => { webBridge = s; });
 });
 let webBridge = null;

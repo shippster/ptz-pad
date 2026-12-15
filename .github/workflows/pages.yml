@@ -1,6 +1,6 @@
 name: Publish web version
 # Builds the installable web version and its update feed (version.json) and publishes
-# them to GitHub Pages. "Release PTZ Pad" runs this after each release, so the web
+# them to GitHub Pages. "Release LW Broadcaster" runs this after each release, so the web
 # version and the update notice always match the installers. You can also run it by hand.
 # One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
 on:
