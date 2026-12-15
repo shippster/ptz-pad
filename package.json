@@ -25,6 +25,14 @@
   "build": {
     "appId": "app.ptzpad.controller",
     "productName": "LW Broadcaster",
+    "protocols": [
+      {
+        "name": "LW Broadcaster",
+        "schemes": [
+          "lwbroadcaster"
+        ]
+      }
+    ],
     "files": [
       "main.js",
       "preload.js",
