@@ -7,8 +7,10 @@ rules_version = '2';
 //   progress/{uid}          best result per quiz and medal per drill
 //   events/{uid}/log/{id}   one entry per quiz attempt or drill medal
 //   signoffs/{uid}          a lead's sign-off after three services
+//   keys/{uid}              the training key, so a lead can help someone who lost theirs
 // Each person reads and writes only their own records. Leads read everyone's, approve accounts,
-// make other leads and record sign-offs. Nobody can make themselves a lead or sign themselves off.
+// make other leads, record sign-offs and look up a lost training key. Nobody can make themselves
+// a lead or sign themselves off.
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
@@ -54,6 +56,16 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['source', 'kind', 'module', 'drill', 'score', 'attempt', 'xp', 'ts'])
         && request.resource.data.source in ['course', 'drill']
         && request.resource.data.ts == request.time;
+      allow delete: if isLead();
+    }
+
+    match /keys/{uid} {
+      allow read: if isSelf(uid) || isLead();
+      allow create, update: if isSelf(uid)
+        && exists(/databases/$(db)/documents/volunteers/$(uid))
+        && request.resource.data.keys().hasOnly(['key'])
+        && request.resource.data.key is string
+        && request.resource.data.key.size() >= 8 && request.resource.data.key.size() <= 64;
       allow delete: if isLead();
     }
 

@@ -51,6 +51,13 @@ await t('a lead records a sign-off', () => assertSucceeds(setDoc(doc(as('lead1')
 await t('a sign-off names the real lead', () => assertFails(setDoc(doc(as('lead1'), 'signoffs/b'), { by: 'Micah', byUid: 'someoneelse', at: serverTimestamp() })));
 await t('a volunteer reads their own sign-off', () => assertSucceeds(getDoc(doc(as('a'), 'signoffs/a'))));
 await t('a lead makes another lead', () => assertSucceeds(updateDoc(doc(as('lead1'), 'volunteers/b'), { role: 'lead' })));
+await t('a volunteer saves their own key', () => assertSucceeds(setDoc(doc(as('b'), 'keys/b'), { key: 'noble-pebble-oasis-yarrow-96' })));
+await t('a volunteer reads their own key', () => assertSucceeds(getDoc(doc(as('b'), 'keys/b'))));
+await t('a volunteer cannot read someone else\'s key', () => assertFails(getDoc(doc(as('a'), 'keys/b'))));
+await t('a volunteer cannot write someone else\'s key', () => assertFails(setDoc(doc(as('a'), 'keys/b'), { key: 'aaaa-bbbb-cccc-dddd-11' })));
+await t('a key holds nothing else', () => assertFails(setDoc(doc(as('b'), 'keys/b'), { key: 'noble-pebble-oasis-yarrow-96', email: 'x@example.com' })));
+await t('a lead reads a key', () => assertSucceeds(getDoc(doc(as('lead1'), 'keys/b'))));
+await t('signed-out visitors cannot read keys', () => assertFails(getDoc(doc(anon, 'keys/b'))));
 await t('a lead removes an account', () => assertSucceeds(deleteDoc(doc(as('lead1'), 'volunteers/a'))));
 
 await env.cleanup();

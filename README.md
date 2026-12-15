@@ -63,7 +63,7 @@ The web version includes a practice camera at https://shippster.github.io/ptz-pa
 
 ### Practice camera accounts
 
-Volunteers can save their progress to an account, so it follows them between devices and leads can see it. An account is a nickname and a training key the page makes up (four words and a number). Nothing else is asked for or stored: no email, phone or last name. Leads approve accounts, see each volunteer's level, quizzes and drill medals, and record the sign-off after three supervised services; nobody can make themselves a lead or sign themselves off. Keys can't be looked up or reset, so a volunteer who loses theirs makes a new account.
+Volunteers can save their progress to an account, so it follows them between devices and leads can see it. An account is a nickname and a training key the page makes up (four words and a number). Nothing else is asked for or stored: no email, phone or last name. Leads approve accounts, see each volunteer's level, quizzes and drill medals, look up a lost training key, and record the sign-off after three supervised services; nobody can make themselves a lead or sign themselves off. Each key is saved where only its volunteer and leads can read it, so anyone with a lead account can sign in as any volunteer: give the lead role only to people you trust with that.
 
 Accounts use a free Firebase project and stay off until it's set up:
 

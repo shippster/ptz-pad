@@ -143,6 +143,7 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:#20242b;border:1px
 #roster td{white-space:normal}
 .acts{display:flex;flex-wrap:wrap;gap:6px}
 .acts button{min-height:36px;padding:0 10px;font-size:14px}
+.acts button.keyshow{background:#2b2615;border-color:var(--gold);color:var(--gold);user-select:all}
 footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
 @media(prefers-reduced-motion:reduce){#toast,.meter b{transition:none}}
 </style>
@@ -318,7 +319,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
     <p>Approve new accounts, see where each volunteer is, and record the sign-off after their three supervised services. Only lead accounts see this tab.</p>
     <div class="bar"><button id="bRoster">Refresh</button><span class="note" id="rosterMsg"></span></div>
     <div class="scroll" id="roster" style="margin-top:12px"></div>
-    <p class="note">Lost key? Keys can't be looked up or reset. The volunteer makes a new account, and you remove the old one; their quizzes and drills are quick to redo.</p>
+    <p class="note">Lost key? Tap Show key on their row and read it to them. Keys from accounts made before this feature appear after the volunteer next signs in.</p>
   </section>
  </div>
 </main>
@@ -1075,7 +1076,8 @@ addEventListener('hashchange', route);
    Turned on by web/practice/firebase-config.js (window.PTZ_FIREBASE_CONFIG). Without it the
    page keeps progress in this browser only. The key is the account's password; the account's
    sign-in name is the nickname as handle@ptz-pad.invalid, an address that can't receive mail,
-   so no real email is ever asked for or stored. Rules: accounts/firestore.rules. */
+   so no real email is ever asked for or stored. The key is also saved where only the volunteer
+   and leads can read it, so a lead can look up a lost one. Rules: accounts/firestore.rules. */
 const ACC = { ready: false, fb: null, user: null, me: null, signoff: null, newKey: '', queue: [], busy: false };
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1';
 const WORDS = 'acorn amber anchor apple arrow aspen badge banjo basil beach beacon berry birch bison blaze bloom bluff boat bonfire brook bubble cabin cactus camel candle canoe canyon cargo cedar chalk cherry cider cliff clover cobalt comet coral cotton cove crane creek crisp crown daisy delta denim dove dune eagle ember fable falcon fern fiddle field flint forest fox frost garden geyser ginger glacier glow granite grove harbor hazel heron hickory honey horizon island ivory jasper juniper kayak kettle kite lagoon lantern lemon lilac linen lotus maple marble meadow mesa mint moose moss nectar noble north oak oasis ocean olive orbit orchard otter owl paddle panda pebble pepper pilot pine planet plum pond poppy prairie quail quartz quill rain raven reef ridge river robin rocket saddle sage salmon sandal sequoia shore sky slate snow sparrow spruce star stone summit sunny swift tango thistle thunder tiger timber topaz trail tulip tundra valley velvet violet walnut wave willow wind winter wren yarrow zebra'.split(' ');
@@ -1133,6 +1135,7 @@ async function onUser(u) {
   save(); renderAll();
   if (JSON.stringify(cleanProgress(G)) !== JSON.stringify(cleanProgress(remote))) await pushProgress();
   if (totalXp() > before && before > 0) popXp('Progress saved to your account');
+  if (ACC.pendingKey) { try { await fs.setDoc(D('keys/' + u.uid), { key: ACC.pendingKey }); } catch (e) {} ACC.pendingKey = ''; }
   renderAcct(); route();
 }
 function mergeInto(dst, src) {
@@ -1160,6 +1163,7 @@ async function createAccount() {
   if (nick.length < 2 || nick.length > 24 || h.length < 3 || h.length > 20) { acctMsg('Use 3 to 20 letters or numbers, like Sam or SamR.', true); return; }
   if (ACC.busy) return; ACC.busy = true; acctMsg('Creating your account…');
   const { auth, au } = ACC.fb, key = makeKey();
+  ACC.pendingKey = key;
   try {
     const cred = await auth.createUserWithEmailAndPassword(au, loginOf(h), key);
     await auth.updateProfile(cred.user, { displayName: nick });
@@ -1173,8 +1177,9 @@ async function signIn() {
   const h = handleOf($('nickIn').value), key = $('keyIn').value.trim().toLowerCase().replace(/\s+/g, '-');
   if (!h || !key) { acctMsg('Enter your nickname and training key.', true); return; }
   if (ACC.busy) return; ACC.busy = true; acctMsg('Signing in…');
+  ACC.pendingKey = key;
   try { await ACC.fb.auth.signInWithEmailAndPassword(ACC.fb.au, loginOf(h), key); acctMsg(''); }
-  catch (e) { acctMsg(authErr(e), true); }
+  catch (e) { ACC.pendingKey = ''; acctMsg(authErr(e), true); }
   ACC.busy = false;
 }
 async function signOut() {
@@ -1197,8 +1202,8 @@ function renderAcctBox(box) {
   if (ACC.user && ACC.me) {
     box.innerHTML = `<h3>Signed in as <span id="acctNick"></span></h3>
       <p class="note">${ACC.me.role === 'lead' ? 'Lead account.' : ACC.me.approved ? 'Approved by a lead.' : 'Waiting for a lead to approve your account. Your progress saves either way.'}${ACC.signoff ? ' Signed off to run cameras.' : ''}</p>
-      ${ACC.newKey ? `<div class="keybox"><p><b>Your training key</b></p><p class="key" id="keyShow"></p><p class="note">Write it down or save it somewhere safe. You need it to sign in on another phone or computer, and nobody can look it up for you, not even a lead.</p><div class="bar"><button id="bKeyCopy">Copy key</button><button id="bKeyDone" class="on">I've saved it</button></div></div>` : ''}
-      <div class="bar"><button id="bOut">Sign out</button></div><p id="acctMsg" class="note"></p>`;
+      ${ACC.newKey ? `<div class="keybox"><p><b>Your training key</b></p><p class="key" id="keyShow"></p><p class="note">Write it down or save it somewhere safe. You need it to sign in on another phone or computer. If you lose it, a lead can look it up for you.</p><div class="bar"><button id="bKeyCopy">Copy key</button><button id="bKeyDone" class="on">I've saved it</button></div></div>` : ''}
+      <div class="bar"><button id="bMyKey">Show my training key</button><button id="bOut">Sign out</button></div><p class="key" id="myKey" hidden></p><p id="acctMsg" class="note"></p>`;
     $('acctNick').textContent = ACC.me.nickname;
     if (ACC.newKey) {
       $('keyShow').textContent = ACC.newKey;
@@ -1206,10 +1211,17 @@ function renderAcctBox(box) {
       $('bKeyDone').onclick = () => { ACC.newKey = ''; renderAcct(); };
     }
     $('bOut').onclick = () => signOut();
+    $('bMyKey').onclick = async () => {
+      const k = $('myKey');
+      if (!k.hidden) { k.hidden = true; $('bMyKey').textContent = 'Show my training key'; return; }
+      try { const d = await ACC.fb.fs.getDoc(D('keys/' + ACC.user.uid)); k.textContent = d.exists() ? d.data().key : 'Not saved. Ask a lead, or sign out and back in with your key to save it.'; }
+      catch (e) { k.textContent = authErr(e); }
+      k.hidden = false; $('bMyKey').textContent = 'Hide key';
+    };
     return;
   }
   box.innerHTML = `<h3>Save your progress to an account</h3>
-    <p class="note">An account is just a nickname and a training key we make for you. No email, phone, last name or other details. Leads see your nickname and your training results, nothing else.</p>
+    <p class="note">An account is just a nickname and a training key we make for you. No email, phone, last name or other details. Leads see your nickname, your training results and your key (so they can help if you lose it), nothing else.</p>
     <div class="acctcols">
       <form id="fNew"><b>New here</b><label for="nickNew" class="note">Nickname (your first name or something leads will recognize; not your full name)</label><input id="nickNew" maxlength="24" autocomplete="off" autocapitalize="words"><button class="on">Create account</button></form>
       <form id="fIn"><b>Have an account</b><label for="nickIn" class="note">Nickname</label><input id="nickIn" maxlength="24" autocomplete="username"><label for="keyIn" class="note">Training key</label><input id="keyIn" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="word-word-word-word-00"><button>Sign in</button></form>
@@ -1248,6 +1260,7 @@ function renderRoster() {
       <td>${passed} of 8</td><td>${med[2]} gold, ${med[1]} silver, ${med[0]} bronze</td>
       <td>${r.signoff ? 'Signed off by ' + esc(r.signoff.by) : 'Not yet'}</td>
       <td class="acts">${r.approved || r.role === 'lead' ? '' : `<button data-a="approve" data-i="${i}">Approve</button>`}
+        <button data-a="key" data-i="${i}">Show key</button>
         <button data-a="signoff" data-i="${i}">${r.signoff ? 'Undo sign-off' : 'Record sign-off'}</button>
         ${self ? '' : `<button data-a="role" data-i="${i}">${r.role === 'lead' ? 'Make volunteer' : 'Make lead'}</button><button data-a="remove" data-i="${i}">Remove</button>`}</td></tr>`;
   }).join('');
@@ -1257,6 +1270,11 @@ function renderRoster() {
 async function rosterAction(btn, r, a) {
   const { fs } = ACC.fb;
   if ((a === 'remove' || (a === 'signoff' && r.signoff)) && !btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Tap again to confirm'; setTimeout(() => renderRoster(), 4000); return; }
+  if (a === 'key') {
+    try { const d = await fs.getDoc(D('keys/' + r.uid)); btn.textContent = d.exists() ? d.data().key : 'No key saved yet'; btn.classList.add('keyshow'); btn.onclick = null; }
+    catch (e) { $('rosterMsg').textContent = authErr(e); }
+    return;
+  }
   try {
     if (a === 'approve') await fs.updateDoc(D('volunteers/' + r.uid), { approved: true });
     if (a === 'role') await fs.updateDoc(D('volunteers/' + r.uid), { role: r.role === 'lead' ? 'volunteer' : 'lead', approved: true });
@@ -1264,7 +1282,7 @@ async function rosterAction(btn, r, a) {
       if (r.signoff) await fs.deleteDoc(D('signoffs/' + r.uid));
       else await fs.setDoc(D('signoffs/' + r.uid), { by: ACC.me.nickname, byUid: ACC.user.uid, at: fs.serverTimestamp() });
     }
-    if (a === 'remove') { await fs.deleteDoc(D('signoffs/' + r.uid)); await fs.deleteDoc(D('progress/' + r.uid)); await fs.deleteDoc(D('volunteers/' + r.uid)); }
+    if (a === 'remove') { await fs.deleteDoc(D('keys/' + r.uid)); await fs.deleteDoc(D('signoffs/' + r.uid)); await fs.deleteDoc(D('progress/' + r.uid)); await fs.deleteDoc(D('volunteers/' + r.uid)); }
     await loadRoster();
     if (ACC.user && r.uid === ACC.user.uid) await onUser(ACC.user);
   } catch (e) { $('rosterMsg').textContent = authErr(e); }
