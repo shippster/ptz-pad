@@ -37,6 +37,8 @@ button.on{background:var(--ink);color:var(--bg)}
 select{font:16px Barlow,sans-serif;color:var(--ink);background:#2a2f38;border:1px solid #3a404b;border-radius:10px;min-height:44px;padding:0 10px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 header.top{padding:18px 0 0}
+.back{font-size:14px;padding:6px 12px;margin:0 0 8px}
+#backMsg{margin:0 0 8px;max-width:560px}
 header.top .hdr{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
 header p{margin:4px 0 0;color:var(--dim)}
 #chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:15px}
@@ -178,7 +180,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
 </head>
 <body>
 <header class="top"><div class="wrap hdr">
-  <div><h1>Camera training</h1><p>The camera volunteer course: lessons, a practice camera with the same controller layout as PTZ Pad 1.19.0, quizzes, XP and a toolkit for the booth.</p></div>
+  <div><button id="backPad" class="back" type="button">← Back to PTZ Pad</button><p id="backMsg" class="note" role="status" hidden></p><h1>Camera training</h1><p>The camera volunteer course: lessons, a practice camera with the same controller layout as PTZ Pad 1.19.0, quizzes, XP and a toolkit for the booth.</p></div>
   <div class="xpbox" aria-live="polite"><div class="lvl"><span id="lvlName">Trainee</span><span id="xpNum">0 XP</span></div><div class="xpbar"><b id="xpBar"></b></div><div class="note" id="xpNext">100 XP to Spotter</div><div class="note" id="acctMini"></div></div>
 </div>
 <nav class="wrap tabs" role="tablist">
@@ -1230,6 +1232,20 @@ $('bReset').onclick = () => {
   if (ACC.user) { $('codeMsg').textContent = 'You\'re signed in, so your progress lives in your account. Sign out to use this browser without it.'; return; }
   if (!resetArmed) { resetArmed = true; $('bReset').textContent = 'Tap again to erase all progress'; setTimeout(() => { resetArmed = false; $('bReset').textContent = 'Start over'; }, 4000); return; }
   G = blank(); try { localStorage.removeItem('ptzPractice.done'); } catch (e) {} save(); renderAll(); resetArmed = false; $('bReset').textContent = 'Start over'; $('codeMsg').textContent = 'Progress erased.';
+};
+
+/* ---------- back to PTZ Pad ----------
+   Never opens a second PTZ Pad: one already running (desktop app or web version) would then read the same
+   controller twice. Came from the web version in this tab: go back to it. Otherwise PTZ Pad is still open in its
+   own window, so close this tab if the browser allows it, or say how to switch. */
+$('backPad').onclick = () => {
+  const ref = document.referrer, app = location.origin + location.pathname.replace(/practice\/?[^/]*$/, '');
+  if (ref && ref.startsWith(app) && !ref.includes('/practice') && history.length > 1) { history.back(); return; }
+  try { window.close(); } catch (e) {}
+  setTimeout(() => {
+    $('backMsg').hidden = false;
+    $('backMsg').textContent = 'PTZ Pad is still open in its own window. Close this tab, or switch to it with Alt+Tab (Cmd+Tab on a Mac). Your progress here is saved.';
+  }, 250);
 };
 
 /* ---------- tabs ---------- */
