@@ -943,7 +943,13 @@ function markSeen(id) { if (SEEN[id]) return; SEEN[id] = 1; try { localStorage.s
 function quizOpen(id) {
   if (typeof ACC !== 'undefined' && ACC.me && ACC.me.role === 'lead') return true;
   const hasLesson = Array.isArray(window.PTZ_LESSONS) && window.PTZ_LESSONS.some((l) => l.id === id);
-  return !hasLesson || !!SEEN[id] || !!G.quiz[id];
+  return (!hasLesson || !!SEEN[id] || !!G.quiz[id]) && finalDrillGap(id) < 0;
+}
+// The last module's quiz finishes the course, so every required drill needs a medal first.
+function finalDrillGap(id) {
+  if (typeof ACC !== 'undefined' && ACC.me && ACC.me.role === 'lead') return -1;
+  if (!LESSONS.length || id !== LESSONS[LESSONS.length - 1].id || (G.quiz[id] && G.quiz[id].passed)) return -1;
+  return LESSONS.findIndex((l, j) => missingDrills(j).length > 0);
 }
 const LEVELS = [['Trainee', 0], ['Spotter', 100], ['Framer', 300], ['Steady hand', 600], ['Camera operator', 1000], ['Smooth operator', 1500], ['Shot caller', 2000], ['Broadcast pro', 2300]];
 const DRILL_XP = [0, 50, 100, 200]; // bronze 50, silver +50, gold +100
@@ -1093,13 +1099,13 @@ function renderQuizList() {
   $('qList').innerHTML = QUIZZES.map((z, i) => {
     const r = G.quiz[z.id];
     const st = !r ? `<span class="st">Not taken · up to 100 XP</span>` : r.passed ? `<span class="st ${r.perfect ? 'gold' : 'pass'}">Passed · best ${r.best}% · ${quizXp(r)} XP</span>` : `<span class="st">Best ${r.best}% · try again</span>`;
-    if (!quizOpen(z.id)) return `<button class="qitem locked" data-q="${z.id}"><small>Module ${i + 1}</small><b>${esc(z.name)}</b><small>${z.qs.length} questions</small><span class="st">Read the module ${i + 1} lesson first</span></button>`;
+    if (!quizOpen(z.id)) return `<button class="qitem locked" data-q="${z.id}"><small>Module ${i + 1}</small><b>${esc(z.name)}</b><small>${z.qs.length} questions</small><span class="st">${finalDrillGap(z.id) >= 0 ? `Earn a medal on ${esc(drillName(missingDrills(finalDrillGap(z.id))[0]))} (module ${finalDrillGap(z.id) + 1}) first` : `Read the module ${i + 1} lesson first`}</span></button>`;
     return `<button class="qitem" data-q="${z.id}"><small>Module ${i + 1}</small><b>${esc(z.name)}</b><small>${z.qs.length} questions</small>${st}</button>`;
   }).join('');
   $('qList').querySelectorAll('button').forEach((b) => (b.onclick = () => {
     const id = b.dataset.q;
     if (quizOpen(id)) { startQuiz(id); return; }
-    const i = LESSONS.findIndex((l) => l.id === id); // locked: take them to the lesson, if it's open yet
+    const gap = finalDrillGap(id), i = gap >= 0 ? gap : LESSONS.findIndex((l) => l.id === id); // locked: take them to the lesson (or the one whose drill is missing)
     location.hash = 'lessons'; route();
     if (i >= 0 && lessonUnlocked(i)) openLesson(i);
   }));
@@ -1158,8 +1164,9 @@ function finishQuiz() {
   wireQuit(); scrollTo(0, 0);
   // Passed: on to the next lesson. Not passed: back to this quiz's lesson to read it again.
   const li = LESSONS.findIndex((l) => l.id === z.id), go = r.passed ? li + 1 : li;
-  const target = li >= 0 && LESSONS[go] && lessonUnlocked(go) ? go : -1;
-  $('qDone').textContent = target < 0 ? 'Back to lessons' : r.passed ? `Next lesson: ${LESSONS[target].title}` : 'Back to the lesson';
+  const blk = r.passed && li >= 0 && LESSONS[go] ? drillBlock(go) : -1;
+  const target = blk >= 0 ? blk : li >= 0 && LESSONS[go] && lessonUnlocked(go) ? go : -1;
+  $('qDone').textContent = blk >= 0 ? `Practice first: ${drillName(missingDrills(blk)[0])}` : target < 0 ? 'Back to lessons' : r.passed ? `Next lesson: ${LESSONS[target].title}` : 'Back to the lesson';
   $('qDone').onclick = () => { endQuiz(); location.hash = 'lessons'; route(); if (target >= 0) openLesson(target); else closeLesson(); };
 }
 
@@ -1183,11 +1190,26 @@ function mdText(t) { // the lessons' small format: escape first, then paragraphs
   }).join('');
 }
 function lessonQuiz(l) { return QUIZZES.find((q) => q.id === l.id); }
+const DRILL_AHEAD = 2; // lessons a volunteer may go past a lesson whose drill has no medal yet
+const lessonDrillIds = (l) => (Array.isArray(l.drills) ? l.drills : LESSON_DRILLS[l.id] || []);
+// The drills a lesson requires: each scored drill counts at the first lesson that lists it (Free drive has no score).
+function requiredDrills(i) {
+  const before = new Set(LESSONS.slice(0, i).flatMap(lessonDrillIds));
+  return lessonDrillIds(LESSONS[i] || {}).filter((id) => id !== 'free' && !before.has(id) && DRILLS.some((d) => d.id === id));
+}
+const missingDrills = (i) => requiredDrills(i).filter((id) => tierOf(id) < 1);
+// The earliest lesson, at least DRILL_AHEAD + 1 before lesson i, whose drill still has no medal; -1 when nothing blocks.
+function drillBlock(i) {
+  if (typeof ACC !== 'undefined' && ACC.me && ACC.me.role === 'lead') return -1;
+  for (let j = 0; j <= i - DRILL_AHEAD - 1; j++) if (missingDrills(j).length) return j;
+  return -1;
+}
+const drillName = (id) => { const d = DRILLS.find((x) => x.id === id); return d ? d.name.replace(/^\d+ · /, '') : id; };
 function lessonUnlocked(i) {
   if (i <= 0) return true;
   if (typeof ACC !== 'undefined' && ACC.me && ACC.me.role === 'lead') return true;
   const prev = LESSONS[i - 1], r = prev && G.quiz[prev.id];
-  return !prev || !lessonQuiz(prev) || !!(r && r.passed);
+  return (!prev || !lessonQuiz(prev) || !!(r && r.passed)) && drillBlock(i) < 0;
 }
 function renderLessons() {
   if (!LESSONS.length) { $('lList').innerHTML = '<p class="note">The lessons didn\'t load. Check your connection and reload the page.</p>'; return; }
@@ -1195,7 +1217,9 @@ function renderLessons() {
   LESSONS.forEach((l, i) => {
     if (l.part !== part) { if (part) html += '</div>'; part = l.part; html += `<div class="lpart">${esc(part || '')}</div><div class="qlist">`; }
     const open = lessonUnlocked(i), r = G.quiz[l.id];
-    const st = !open ? `<span class="st">Pass the module ${i} quiz to open</span>` : r && r.passed ? `<span class="st pass">Done · quiz passed</span>` : `<span class="st">Open${l.minutes ? ' · about ' + (+l.minutes) + ' min' : ''}</span>`;
+    const blk = drillBlock(i), quizOk = i <= 0 || !lessonQuiz(LESSONS[i - 1]) || !!(G.quiz[LESSONS[i - 1].id] && G.quiz[LESSONS[i - 1].id].passed);
+    const need = !open && quizOk && blk >= 0 ? `<span class="st">Earn a medal on ${esc(drillName(missingDrills(blk)[0]))} (module ${blk + 1}) to open</span>` : '';
+    const st = need || (!open ? `<span class="st">Pass the module ${i} quiz to open</span>` : r && r.passed ? `<span class="st pass">Done · quiz passed</span>` : `<span class="st">Open${l.minutes ? ' · about ' + (+l.minutes) + ' min' : ''}</span>`);
     html += `<button class="qitem ${open ? '' : 'locked'}" data-l="${i}" ${open ? '' : 'aria-disabled="true"'}><small>Module ${i + 1}</small><b>${esc(l.title)}</b>${st}</button>`;
   });
   $('lList').innerHTML = html + '</div>';
@@ -1213,12 +1237,12 @@ function openLesson(i, keepScroll) {
     <h3>${esc(l.title)}</h3>
     ${(l.parts || []).map((p) => `<h4>${esc(p.title)}</h4>${mdText(p.body)}`).join('')}
     ${l.task ? `<div class="task"><b>Try it.</b> ${mdText(l.task)}</div>` : ''}
-    ${drills.length ? `<h4>Practice it</h4><div class="bar">${drills.map((d) => `<button data-drill="${d.id}">${esc(d.name)}</button>`).join('')}</div>` : ''}
-    <h4>Check</h4>${q ? `<p>${r && r.passed ? `You passed this quiz with ${r.best}%.` : (next ? 'Pass its quiz with 80% to open the next module.' : 'Pass its quiz with 80% to finish the course.')}</p>` : mdText(l.check || '')}
+    ${drills.length ? `<h4>Practice it</h4>${(() => { const req = requiredDrills(i), miss = missingDrills(i); return req.length ? `<p class="note">${miss.length ? `Required: earn at least a bronze medal on ${miss.map((id) => esc(drillName(id))).join(' and ')}. You can read ahead ${DRILL_AHEAD} more lessons, then you'll need it to go on.` : 'Required drills done. Go for silver or gold for more XP.'}</p>` : ''; })()}<div class="bar">${drills.map((d) => `<button data-drill="${d.id}">${esc(d.name)}${tierOf(d.id) ? ' ' + ['', '🥉', '🥈', '🥇'][tierOf(d.id)] : ''}</button>`).join('')}</div>` : ''}
+    <h4>Check</h4>${q ? `<p>${r && r.passed ? `You passed this quiz with ${r.best}%.` : (next ? 'Pass its quiz with 80% to open the next module.' : finalDrillGap(l.id) >= 0 ? `To finish the course, every drill needs a medal first. Still to do: ${esc(drillName(missingDrills(finalDrillGap(l.id))[0]))} in module ${finalDrillGap(l.id) + 1}.` : 'Pass its quiz with 80% to finish the course.')}</p>` : mdText(l.check || '')}
     <div class="bar">${q ? `<button id="lQuiz" class="on">${r && r.passed ? 'Retake' : 'Take'} the module ${i + 1} quiz</button>` : ''}${next && lessonUnlocked(i + 1) ? `<button id="lNext">Next: ${esc(next.title)}</button>` : ''}</div>`;
   $('lHome').hidden = true; $('lBox').hidden = false;
   $('lBack').onclick = closeLesson;
-  if ($('lQuiz')) $('lQuiz').onclick = () => { location.hash = 'quizzes'; route(); startQuiz(l.id); };
+  if ($('lQuiz')) $('lQuiz').onclick = () => { if (!quizOpen(l.id) && finalDrillGap(l.id) >= 0) { openLesson(finalDrillGap(l.id)); scrollTo(0, 0); return; } location.hash = 'quizzes'; route(); startQuiz(l.id); };
   if ($('lNext')) $('lNext').onclick = () => openLesson(i + 1);
   $('lBox').querySelectorAll('[data-drill]').forEach((b) => (b.onclick = () => { location.hash = 'practice'; route(); startDrill(DRILLS.find((d) => d.id === b.dataset.drill)); scrollTo(0, 0); }));
   if (!keepScroll) { scrollTo(0, 0); $('lBack').focus({ preventScroll: true }); }
