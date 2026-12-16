@@ -870,6 +870,17 @@ try { // the first version of this page kept passed drills under another key: co
   for (const id of JSON.parse(localStorage.getItem('ptzPractice.done') || '[]')) if (id !== 'free' && !G.drills[id]) G.drills[id] = { tier: 1 };
 } catch (e) {}
 function save() { try { localStorage.setItem(STORE, JSON.stringify(G)); } catch (e) {} }
+// Lessons opened in this browser. A quiz opens once its lesson has been read. Kept apart from G so
+// signing out doesn't lock quizzes again; a quiz already taken counts as read on any device.
+const SEEN_KEY = 'ptzTraining.seen';
+let SEEN = {};
+try { SEEN = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}; } catch (e) {}
+function markSeen(id) { if (SEEN[id]) return; SEEN[id] = 1; try { localStorage.setItem(SEEN_KEY, JSON.stringify(SEEN)); } catch (e) {} renderQuizList(); }
+function quizOpen(id) {
+  if (typeof ACC !== 'undefined' && ACC.me && ACC.me.role === 'lead') return true;
+  const hasLesson = Array.isArray(window.PTZ_LESSONS) && window.PTZ_LESSONS.some((l) => l.id === id);
+  return !hasLesson || !!SEEN[id] || !!G.quiz[id];
+}
 const LEVELS = [['Trainee', 0], ['Spotter', 100], ['Framer', 300], ['Steady hand', 600], ['Camera operator', 1000], ['Smooth operator', 1500], ['Shot caller', 2000], ['Broadcast pro', 2300]];
 const DRILL_XP = [0, 50, 100, 200]; // bronze 50, silver +50, gold +100
 const TIERS = {
@@ -1018,11 +1029,19 @@ function renderQuizList() {
   $('qList').innerHTML = QUIZZES.map((z, i) => {
     const r = G.quiz[z.id];
     const st = !r ? `<span class="st">Not taken · up to 100 XP</span>` : r.passed ? `<span class="st ${r.perfect ? 'gold' : 'pass'}">Passed · best ${r.best}% · ${quizXp(r)} XP</span>` : `<span class="st">Best ${r.best}% · try again</span>`;
+    if (!quizOpen(z.id)) return `<button class="qitem locked" data-q="${z.id}"><small>Module ${i + 1}</small><b>${esc(z.name)}</b><small>${z.qs.length} questions</small><span class="st">Read the module ${i + 1} lesson first</span></button>`;
     return `<button class="qitem" data-q="${z.id}"><small>Module ${i + 1}</small><b>${esc(z.name)}</b><small>${z.qs.length} questions</small>${st}</button>`;
   }).join('');
-  $('qList').querySelectorAll('button').forEach((b) => (b.onclick = () => startQuiz(b.dataset.q)));
+  $('qList').querySelectorAll('button').forEach((b) => (b.onclick = () => {
+    const id = b.dataset.q;
+    if (quizOpen(id)) { startQuiz(id); return; }
+    const i = LESSONS.findIndex((l) => l.id === id); // locked: take them to the lesson, if it's open yet
+    location.hash = 'lessons'; route();
+    if (i >= 0 && lessonUnlocked(i)) openLesson(i);
+  }));
 }
 function startQuiz(id) {
+  if (!quizOpen(id)) return;
   const z = QUIZZES.find((q) => q.id === id);
   QZ = { z, i: 0, right: 0, answered: false };
   $('qBox').hidden = false; showQ(); $('qBox').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -1060,9 +1079,13 @@ function finishQuiz() {
   $('qBox').innerHTML = `<h3>${esc(z.name)}: ${right} of ${n} (${pct}%)</h3>
     <p>${passed ? (pct === 100 ? 'Perfect score.' : 'Passed.') : 'You need 80% to pass. Read the module again and retry.'} ${gained > 0 ? `You earned <b class="gold">${gained} XP</b>.` : r.passed ? 'No new XP this time.' : ''}</p>
     ${r.passed && !r.perfect ? '<p class="note">A perfect score on a retake earns 25 more XP.</p>' : ''}
-    <div class="bar"><button id="qAgain">Take it again</button><button id="qDone" class="on">Back to quizzes</button></div>`;
+    <div class="bar"><button id="qAgain">Take it again</button><button id="qDone" class="on"></button></div>`;
   $('qAgain').onclick = () => startQuiz(z.id);
-  $('qDone').onclick = () => { $('qBox').hidden = true; $('qList').scrollIntoView({ block: 'start' }); };
+  // Passed: on to the next lesson. Not passed: back to this quiz's lesson to read it again.
+  const li = LESSONS.findIndex((l) => l.id === z.id), go = r.passed ? li + 1 : li;
+  const target = li >= 0 && LESSONS[go] && lessonUnlocked(go) ? go : -1;
+  $('qDone').textContent = target < 0 ? 'Back to lessons' : r.passed ? `Next lesson: ${LESSONS[target].title}` : 'Back to the lesson';
+  $('qDone').onclick = () => { $('qBox').hidden = true; location.hash = 'lessons'; route(); if (target >= 0) openLesson(target); else closeLesson(); };
 }
 
 /* ---------- lessons tab: text comes from lessons.js (window.PTZ_LESSONS) ---------- */
@@ -1107,6 +1130,7 @@ function renderLessons() {
 function openLesson(i, keepScroll) {
   const l = LESSONS[i]; if (!l) return;
   lessonOpen = i;
+  markSeen(l.id);
   const q = lessonQuiz(l), r = G.quiz[l.id], next = LESSONS[i + 1];
   const drills = (Array.isArray(l.drills) ? l.drills : LESSON_DRILLS[l.id] || []).map((id) => DRILLS.find((d) => d.id === id)).filter(Boolean);
   $('lBox').innerHTML = `<button id="lBack">← All lessons</button>
