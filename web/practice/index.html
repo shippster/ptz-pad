@@ -843,6 +843,8 @@ function renderDrills() {
 }
 function startDrill(d) {
   drill = d; hold = 0; d.over = false; d.passed = false; d.t0 = performance.now(); P.mode = d.pastor;
+  // Every start or retry begins from the camera's home shot, so a frame left from the last try can't score.
+  if (d.id !== 'free') { const c = cam(); Object.assign(c, { pan: c.home.pan, tilt: c.home.tilt, lz: Math.log(c.home.z), vp: 0, vt: 0, vz: 0, go: null }); }
   $('dTitle').textContent = d.name.replace(/^\d · /, ''); $('dText').textContent = d.text;
   if (d.start) d.start(); else { status('Go.', false); meter(0); }
   renderDrills();
