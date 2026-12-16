@@ -264,6 +264,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
       </div>
       <div class="bar">
         <button id="bGrid" class="on" aria-pressed="true">Thirds grid</button>
+        <button id="bInv" aria-pressed="false" title="Push the stick up to tilt down, like a flight game. Controller only, same as LW Broadcaster's Invert tilt setting.">Invert tilt</button>
         <button id="bTouch" aria-pressed="false">Touch controls</button>
         <button id="bFull">Full screen</button>
         <span class="sp"></span>
@@ -460,6 +461,7 @@ const CAMS = [
 ];
 for (const c of CAMS) Object.assign(c, { pan: c.home.pan, tilt: c.home.tilt, lz: Math.log(c.home.z), vp: 0, vt: 0, vz: 0, presets: {}, go: null });
 let ci = 0, live = -1, af = true, grid = true, delayMs = 0, precision = false;
+let invTilt = false; try { invTilt = localStorage.getItem('ptzTraining.invTilt') === '1'; } catch (e) {}
 const cam = () => CAMS[ci];
 
 /* ---------- sanctuary scene, in degrees as seen from camera 1 (x right, y up) ---------- */
@@ -729,6 +731,7 @@ function readInput() {
   if (gp) {
     handleButtons(gp);
     pan = shape(gp.axes[0] || 0); tilt = -shape(gp.axes[1] || 0);
+    if (invTilt) tilt = -tilt; // controller only, like LW Broadcaster's Invert tilt setting
     zoom = trig(gp.buttons[7]) - trig(gp.buttons[6]);
     const rz = -shape(gp.axes[3] || 0);
     if (Math.abs(rz) > Math.abs(zoom)) zoom = rz;
@@ -1635,6 +1638,9 @@ function showTouch(on) { $('touch').classList.toggle('show', on); bT.classList.t
 bT.onclick = () => showTouch(!$('touch').classList.contains('show'));
 if (matchMedia('(pointer: coarse)').matches) showTouch(true);
 $('bFull').onclick = async () => { try { const m = $('mon'); if (document.fullscreenElement) await document.exitFullscreen(); else if (m.requestFullscreen) await m.requestFullscreen(); else if (m.webkitRequestFullscreen) m.webkitRequestFullscreen(); else toast('Full screen isn’t available here. Turn the phone sideways instead.'); } catch (e) { toast('Full screen isn’t available here. Turn the phone sideways instead.'); } };
+function showInv() { $('bInv').classList.toggle('on', invTilt); $('bInv').setAttribute('aria-pressed', invTilt); }
+$('bInv').onclick = () => { invTilt = !invTilt; try { localStorage.setItem('ptzTraining.invTilt', invTilt ? '1' : '0'); } catch (e) {} showInv(); };
+showInv();
 $('sDelay').onchange = (e) => { delayMs = +e.target.value; };
 addEventListener('gamepadconnected', () => { if (!matchMedia('(pointer: coarse)').matches) showTouch(false); });
 
