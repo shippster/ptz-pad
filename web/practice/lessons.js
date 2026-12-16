@@ -404,7 +404,8 @@ What the labels mean:
 - **You moved the wrong camera:** stop, check which camera is selected, and recall its preset.
 - **Tracking follows the wrong person:** click the right person in the main monitor, or unlock with L.
 - **Shot drifted or looks soft while live:** tell the director before you fix it.
-- **Not sure what to do:** ask the director for the wide safe shot, then sort it out.`
+- **Not sure what to do:** ask the director for the wide safe shot, then sort it out.
+- **If all else fails:** tell the director, then close LW Broadcaster and open it again. Closing LW Broadcaster does **not** stop the stream or affect the TC1; the stream and the live shot keep going. While it's closed you can't move cameras, so the director should hold on a steady shot until it's back.`
       },
       {
         title: 'Stay calm',

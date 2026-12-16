@@ -137,6 +137,7 @@ Steps specific to our booth will be added from the walkthrough.`
 - **Shot drifted or soft while live:** tell the director first, then fix it.
 - **Xbox button opens Game Bar:** use LB + RB for the pop-up camera.
 - **Not sure:** ask the director for the wide safe shot.
+- **If all else fails:** tell the director, then close LW Broadcaster and open it again. This does **not** stop the stream or affect the TC1; cameras just can't move until it's back.
 
 Stay calm. Viewers forgive a cut to wide; they notice panic.`
   },
