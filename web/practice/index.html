@@ -40,6 +40,7 @@ header.top{padding:18px 0 0}
 .back{font-size:14px;padding:6px 12px;margin:0 0 8px}
 #backMsg{margin:0 0 8px;max-width:560px}
 header.top .hdr{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+header.top .hdr>div:first-child{flex:1 1 360px;min-width:0}
 header p{margin:4px 0 0;color:var(--dim)}
 #chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:15px}
 #chip i{width:10px;height:10px;border-radius:50%;background:#666;flex:none}
@@ -95,6 +96,16 @@ td:first-child{font-weight:600;white-space:nowrap;padding-right:16px}
 .note{color:var(--dim);font-size:14px}
 .warn{border-left:4px solid var(--red)}
 kbd{font:600 13px ui-monospace,monospace;background:#2a2f38;border:1px solid #454c58;border-radius:4px;padding:1px 5px}
+.hright{display:flex;gap:10px;align-items:stretch}
+.trophy{display:flex;align-items:center;justify-content:center;width:56px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--gold);padding:0}
+.trophy svg{width:30px;height:30px}
+.trophy[aria-selected=true]{border-color:var(--gold)}
+.board{width:100%;max-width:640px;border-collapse:collapse;margin:12px 0 40px}
+.board td,.board th{text-align:left;padding:10px 8px;border-top:1px solid var(--line)}
+.board th{color:var(--dim);font-weight:600;font-size:14px}
+.board td.n{font-weight:700;width:3em}
+.board td.x{text-align:right;font-weight:700;color:var(--gold)}
+.board tr.me td{background:#22252c}
 .xpbox{min-width:240px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .lvl{display:flex;justify-content:space-between;gap:12px;font:700 20px "Barlow Condensed",sans-serif}
 .lvl #xpNum{color:var(--gold)}
@@ -181,7 +192,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
 <body>
 <header class="top"><div class="wrap hdr">
   <div><button id="backPad" class="back" type="button">← Back to LW Broadcaster</button><p id="backMsg" class="note" role="status" hidden></p><h1>Camera training</h1><p>The camera volunteer course: lessons, a practice camera with the same controller layout as LW Broadcaster 1.19.0, quizzes, XP and a toolkit for the booth.</p></div>
-  <div class="xpbox" aria-live="polite"><div class="lvl"><span id="lvlName">Trainee</span><span id="xpNum">0 XP</span></div><div class="xpbar"><b id="xpBar"></b></div><div class="note" id="xpNext">100 XP to Spotter</div><div class="note" id="acctMini"></div></div>
+  <div class="hright"><button class="trophy" data-tab="board" type="button" title="Leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0V4z" fill="currentColor"/><path d="M7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5A3.5 3.5 0 0 1 16.5 10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 12h2v4h-2z M8 17h8v3H8z" fill="currentColor"/></svg></button><div class="xpbox" aria-live="polite"><div class="lvl"><span id="lvlName">Trainee</span><span id="xpNum">0 XP</span></div><div class="xpbar"><b id="xpBar"></b></div><div class="note" id="xpNext">100 XP to Spotter</div><div class="note" id="acctMini"></div></div></div>
 </div>
 <nav class="wrap tabs" role="tablist">
   <button role="tab" data-tab="lessons">Lessons</button><button role="tab" data-tab="practice">Practice camera</button><button role="tab" data-tab="quizzes">Quizzes</button><button role="tab" data-tab="toolkit">Toolkit</button><button role="tab" data-tab="progress">Progress</button><button role="tab" data-tab="leads" hidden>Leads</button>
@@ -342,6 +353,14 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
     <div class="answers" id="askOut" aria-live="polite"></div>
   </section>
   <div class="tk" id="tkList"></div>
+ </div>
+ <div id="t-board" class="tab" hidden>
+  <section style="padding-top:18px">
+    <h2>Leaderboard</h2>
+    <p>Everyone in the course, ranked by XP. It shows nicknames and XP only, and only volunteers signed in with an approved account can see it.</p>
+    <p class="note" id="boardMsg"></p>
+    <table class="board" id="boardTable" hidden><thead><tr><th>#</th><th>Nickname</th><th>Level</th><th style="text-align:right">XP</th></tr></thead><tbody id="boardBody"></tbody></table>
+  </section>
  </div>
  <div id="t-progress" class="tab" hidden>
   <section style="padding-top:18px">
@@ -1276,12 +1295,13 @@ $('backPad').onclick = () => {
 };
 
 /* ---------- tabs ---------- */
-const TABS = ['lessons', 'practice', 'quizzes', 'toolkit', 'progress', 'leads'];
+const TABS = ['lessons', 'practice', 'quizzes', 'toolkit', 'progress', 'leads', 'board'];
 function route() {
   const h = location.hash.slice(1), lead = typeof ACC !== 'undefined' && ACC.me && ACC.me.role === 'lead';
   const t = TABS.includes(h) && (h !== 'leads' || lead) ? h : 'lessons';
   if (t === 'leads' && !route.rosterShown) { route.rosterShown = true; loadRoster(); }
   if (t !== 'leads') route.rosterShown = false;
+  if (t === 'board') loadBoard();
   for (const n of TABS) { $('t-' + n).hidden = n !== t; const b = document.querySelector(`[data-tab="${n}"]`); b.setAttribute('aria-selected', n === t); }
   if (t !== 'quizzes') $('qBox').hidden = true;
 }
@@ -1352,6 +1372,7 @@ async function onUser(u) {
   if (JSON.stringify(cleanProgress(G)) !== JSON.stringify(cleanProgress(remote))) await pushProgress();
   if (totalXp() > before && before > 0) popXp('Progress saved to your account');
   if (ACC.pendingKey) { try { await fs.setDoc(D('keys/' + u.uid), { key: ACC.pendingKey }); } catch (e) {} ACC.pendingKey = ''; }
+  pushBoard();
   renderAcct(); route();
 }
 function mergeInto(dst, src) {
@@ -1371,7 +1392,31 @@ async function pushProgress() {
       ACC.queue.shift();
     }
     acctMsg('');
+    pushBoard();
   } catch (e) { acctMsg('Couldn\'t save to your account just now. It\'s kept here and will save next time.', true); }
+}
+// Leaderboard entry: nickname and XP only, written by approved volunteers for themselves.
+async function pushBoard() {
+  if (!ACC.user || !ACC.me || !(ACC.me.approved || ACC.me.role === 'lead')) return;
+  const { fs } = ACC.fb;
+  try { await fs.setDoc(D('board/' + ACC.user.uid), { nickname: ACC.me.nickname, xp: Math.round(totalXp()), updated: fs.serverTimestamp() }); } catch (e) {}
+}
+async function loadBoard() {
+  const msg = (t) => { $('boardMsg').textContent = t; };
+  $('boardBody').innerHTML = ''; $('boardTable').hidden = true;
+  if (!window.PTZ_FIREBASE_CONFIG) { msg('The leaderboard needs volunteer accounts, which aren\'t switched on here.'); return; }
+  if (!ACC.user || !ACC.me) { msg('Sign in on the Progress tab to see the leaderboard.'); return; }
+  if (!ACC.me.approved && ACC.me.role !== 'lead') { msg('You\'ll see the leaderboard once a lead approves your account.'); return; }
+  msg('Loading…');
+  try {
+    await pushBoard();
+    const { fs, db } = ACC.fb, snap = await fs.getDocs(fs.collection(db, 'board'));
+    const rows = snap.docs.map((d) => ({ uid: d.id, ...d.data() })).sort((a, b) => b.xp - a.xp || String(a.nickname).localeCompare(b.nickname));
+    let rank = 0, prev = null;
+    $('boardBody').innerHTML = rows.map((r, i) => { if (r.xp !== prev) { rank = i + 1; prev = r.xp; } return `<tr class="${r.uid === ACC.user.uid ? 'me' : ''}"><td class="n">${rank}</td><td>${esc(r.nickname)}</td><td>${esc(LEVELS[levelOf(r.xp)][0])}</td><td class="x">${(+r.xp || 0).toLocaleString()}</td></tr>`; }).join('');
+    $('boardTable').hidden = !rows.length;
+    msg(rows.length ? '' : 'Nobody is on the leaderboard yet.');
+  } catch (e) { msg('Couldn\'t load the leaderboard: ' + authErr(e)); }
 }
 function acctAfterGain(newEvent) { if (!ACC.user) return; if (newEvent) ACC.queue.push(newEvent); pushProgress(); }
 async function createAccount() {
@@ -1498,7 +1543,7 @@ async function rosterAction(btn, r, a) {
       if (r.signoff) await fs.deleteDoc(D('signoffs/' + r.uid));
       else await fs.setDoc(D('signoffs/' + r.uid), { by: ACC.me.nickname, byUid: ACC.user.uid, at: fs.serverTimestamp() });
     }
-    if (a === 'remove') { await fs.deleteDoc(D('keys/' + r.uid)); await fs.deleteDoc(D('signoffs/' + r.uid)); await fs.deleteDoc(D('progress/' + r.uid)); await fs.deleteDoc(D('volunteers/' + r.uid)); }
+    if (a === 'remove') { await fs.deleteDoc(D('board/' + r.uid)); await fs.deleteDoc(D('keys/' + r.uid)); await fs.deleteDoc(D('signoffs/' + r.uid)); await fs.deleteDoc(D('progress/' + r.uid)); await fs.deleteDoc(D('volunteers/' + r.uid)); }
     await loadRoster();
     if (ACC.user && r.uid === ACC.user.uid) await onUser(ACC.user);
   } catch (e) { $('rosterMsg').textContent = authErr(e); }
