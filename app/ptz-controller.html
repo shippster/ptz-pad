@@ -2478,7 +2478,7 @@ function trackStep(cam, tr, now, lim = 1) {
     if (cur) tr.lastDir[k] = Math.sign(cur); else if (tr.out[k]) tr.zeroSince[k] = now;
     tr.out[k] = cur;
     // Hold a speed until it really needs to change, so the camera isn't nudged between
-    // two neighbouring speeds many times a second.
+    // two neighboring speeds many times a second.
     if (k === 'zoom') { tr.cmd.zoom = cur; continue; }
     const steps = 24, q = tr.q[k], c = cur * steps;
     let nq;

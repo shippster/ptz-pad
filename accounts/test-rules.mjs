@@ -58,6 +58,19 @@ await t('a volunteer cannot write someone else\'s key', () => assertFails(setDoc
 await t('a key holds nothing else', () => assertFails(setDoc(doc(as('b'), 'keys/b'), { key: 'noble-pebble-oasis-yarrow-96', email: 'x@example.com' })));
 await t('a lead reads a key', () => assertSucceeds(getDoc(doc(as('lead1'), 'keys/b'))));
 await t('signed-out visitors cannot read keys', () => assertFails(getDoc(doc(anon, 'keys/b'))));
+const entry = (nickname, xp) => ({ nickname, xp, updated: serverTimestamp() });
+await t('an approved volunteer posts to the leaderboard', () => assertSucceeds(setDoc(doc(as('a'), 'board/a'), entry('Sam', 500))));
+await t('the leaderboard uses the account nickname', () => assertFails(setDoc(doc(as('a'), 'board/a'), entry('Someone else', 500))));
+await t('the leaderboard holds nothing else', () => assertFails(setDoc(doc(as('a'), 'board/a'), { ...entry('Sam', 500), email: 'x@example.com' })));
+await t('leaderboard XP stays in range', () => assertFails(setDoc(doc(as('a'), 'board/a'), entry('Sam', 99999))));
+await t('nobody posts for someone else', () => assertFails(setDoc(doc(as('a'), 'board/b'), entry('Bo', 10))));
+await t('an unapproved volunteer is not on the leaderboard', async () => {
+  await setDoc(doc(as('c'), 'volunteers/c'), vol('Cy', 'cy1'));
+  await assertFails(setDoc(doc(as('c'), 'board/c'), entry('Cy', 10)));
+});
+await t('signed-in volunteers read the leaderboard', () => assertSucceeds(getDocs(collection(as('c'), 'board'))));
+await t('signed-out visitors cannot read the leaderboard', () => assertFails(getDocs(collection(anon, 'board'))));
+await t('a lead removes a leaderboard entry', () => assertSucceeds(deleteDoc(doc(as('lead1'), 'board/a'))));
 await t('a lead removes an account', () => assertSucceeds(deleteDoc(doc(as('lead1'), 'volunteers/a'))));
 
 await env.cleanup();

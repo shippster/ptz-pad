@@ -8,6 +8,7 @@ rules_version = '2';
 //   events/{uid}/log/{id}   one entry per quiz attempt or drill medal
 //   signoffs/{uid}          a lead's sign-off after three services
 //   keys/{uid}              the training key, so a lead can help someone who lost theirs
+//   board/{uid}             leaderboard entry: nickname and XP only, for approved volunteers
 // Each person reads and writes only their own records. Leads read everyone's, approve accounts,
 // make other leads, record sign-offs and look up a lost training key. Nobody can make themselves
 // a lead or sign themselves off.
@@ -67,6 +68,19 @@ service cloud.firestore {
         && request.resource.data.key is string
         && request.resource.data.key.size() >= 8 && request.resource.data.key.size() <= 64;
       allow delete: if isLead();
+    }
+
+    // The leaderboard: any signed-in volunteer can read it; each approved volunteer writes
+    // only their own entry, under their own nickname, with an XP in the course's range.
+    match /board/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isSelf(uid)
+        && (get(/databases/$(db)/documents/volunteers/$(uid)).data.approved == true || isLead())
+        && request.resource.data.keys().hasOnly(['nickname', 'xp', 'updated'])
+        && request.resource.data.nickname == get(/databases/$(db)/documents/volunteers/$(uid)).data.nickname
+        && request.resource.data.xp is int && request.resource.data.xp >= 0 && request.resource.data.xp <= 3000
+        && request.resource.data.updated == request.time;
+      allow delete: if isSelf(uid) || isLead();
     }
 
     match /signoffs/{uid} {
