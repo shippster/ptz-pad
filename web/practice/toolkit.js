@@ -132,6 +132,7 @@ A labeled screenshot will be added from the booth walkthrough.`
     body: `**Before the stream**
 - Cameras and TriCaster on.
 - Open LW Broadcaster and pick the setup for your role.
+- Check the three status lights at the top of LW Broadcaster are green: controller connected, TriCaster connected, bridge ready.
 - Press a button on each controller.
 - Move each of your cameras a little and recall a preset.
 - Check tally: live is red, preview is green.

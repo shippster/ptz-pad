@@ -204,6 +204,18 @@ Check the tally before you touch the stick: red means live. If your camera turns
 As a camera operator, LW Broadcaster and your controller are your main tools. The TriCaster's deeper settings belong to leads.`
       },
       {
+        title: 'Your station',
+        body: `Here's where everything sits at the camera desk, from left to right:
+
+- **TriCaster control surface** (far left): the buttons, T-bar and joystick for the TC1. Leads and directors use it; camera operators leave it alone.
+- **Multiview monitor** (left screen): every camera at once, with preview (green) top left and program (red) top right. This is your viewfinder.
+- **LW Broadcaster** (right screen): the app that moves the cameras. The camera buttons run across the top, the big pad in the middle shows your stick, and presets, lens and auto-tracking are on the right.
+- **Xbox controllers** (on the desk): one for each person driving cameras. The keyboard and mouse are the backup.
+- **Overhead monitor** (above the windows): a second copy of the multiview, so you can glance up at it too.
+
+Along the top of LW Broadcaster are three status lights. Before every service, all three should be green: **controller connected**, **TriCaster connected** and **bridge ready**. If one isn't, tell your lead.`
+      },
+      {
         title: 'Opening LW Broadcaster',
         body: `- Open LW Broadcaster from its icon on the booth computer.
 - If Windows or macOS asks about network access, a lead will have already allowed it; if you see the question, ask a lead.
