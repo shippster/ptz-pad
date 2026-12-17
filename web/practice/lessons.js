@@ -333,6 +333,7 @@ The Pre-stream and shutdown checklist card has the full list.`
 
 - **D-pad left / right** picks your camera and skips the one the other controller has.
 - If the controllers are the wrong way round, a lead clicks **Swap 1 and 2** in the Controller 2 bar.
+- In setup 4, the wrong controller is the director? Click **Make controller 2 the director** in the Controller 2 bar, or on the controller that should direct, hold **View** and press **LB + RB** (it buzzes long to confirm). Only the roles change: each person keeps the camera they were driving.
 - In setup 4, the director can preview your camera with **LB + D-pad left**, then cut to it.`
       },
       {
@@ -404,6 +405,7 @@ What the labels mean:
 - **You moved the wrong camera:** stop, check which camera is selected, and recall its preset.
 - **Tracking follows the wrong person:** click the right person in the main monitor, or unlock with L.
 - **Shot drifted or looks soft while live:** tell the director before you fix it.
+- **Wrong controller is the director (setup 4):** click **Make controller 2 the director** in the Controller 2 bar, or hold **View** and press **LB + RB** on the controller that should direct. It buzzes long to confirm, and each person keeps their camera.
 - **Not sure what to do:** ask the director for the wide safe shot, then sort it out.
 - **If all else fails:** tell the director, then close LW Broadcaster and open it again. Closing LW Broadcaster does **not** stop the stream or affect the TC1; the stream and the live shot keep going. While it's closed you can't move cameras, so the director should hold on a steady shot until it's back.`
       },

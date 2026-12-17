@@ -102,6 +102,7 @@ A labeled screenshot will be added from the booth walkthrough.`
 - **LB + D-pad right:** auto transition
 - **Menu:** go live
 - **LB + D-pad left (setup 4):** preview controller 2's camera
+- **Hold View + LB + RB (setup 4):** make this controller the director
 
 **Pop-up camera:** Xbox button, or LB + RB.
 
@@ -136,6 +137,7 @@ Steps specific to our booth will be added from the walkthrough.`
 - **Tracking on the wrong person:** click the right person in the monitor, or press L to unlock.
 - **Shot drifted or soft while live:** tell the director first, then fix it.
 - **Xbox button opens Game Bar:** use LB + RB for the pop-up camera.
+- **Wrong controller is the director (setup 4):** click **Make controller 2 the director**, or hold **View** + press **LB + RB** on the controller that should direct (long buzz). Cameras stay put.
 - **Not sure:** ask the director for the wide safe shot.
 - **If all else fails:** tell the director, then close LW Broadcaster and open it again. This does **not** stop the stream or affect the TC1; cameras just can't move until it's back.
 
