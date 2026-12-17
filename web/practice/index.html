@@ -228,6 +228,11 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:#20242b;border:1px
 .acts button{min-height:36px;padding:0 10px;font-size:14px}
 .acts button.keyshow{background:#2b2615;border-color:var(--gold);color:var(--gold);user-select:all}
 /* video walkthroughs in lessons */
+.wtcc{position:absolute;left:4%;right:4%;bottom:38px;text-align:center;pointer-events:none}
+.wtcc span{display:inline;background:rgba(0,0,0,.8);color:#fff;font:600 clamp(16px,2.6vw,22px)/1.35 Barlow,sans-serif;padding:2px 8px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.wtbar .cc{font:700 14px Barlow,sans-serif;letter-spacing:.04em}
+.wtnovo{margin:8px 0 0}
+
 .wt{margin:16px 0 8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
 .wthead{font:700 19px "Barlow Condensed",sans-serif;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .wtbadge{display:inline-block;font:700 12px Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#1a1405;background:var(--gold);border-radius:6px;padding:2px 7px;line-height:1.4}
@@ -1767,6 +1772,7 @@ function wtHtml(id) {
     <div class="wtgrid">
       <div class="wtmon"><canvas id="wtCv" aria-label="Animated practice camera view"></canvas>
         <div class="hud"><div class="bl"><span class="tag">Camera 1</span><span class="tag amber" id="wtPrec" hidden>PRECISION</span></div><div class="br"><span class="tag" id="wtZoom">1.0×</span><span class="tag" id="wtShot">Wide</span></div></div>
+        <div class="wtcc" id="wtCC" aria-hidden="true"><span></span></div>
         <button class="wtplay" id="wtBig" type="button" aria-label="Play the video">▶</button>
       </div>
       <div class="wtbar">
@@ -1774,9 +1780,11 @@ function wtHtml(id) {
         <button type="button" id="wtPlay" class="on">▶ Play</button>
         <button type="button" id="wtNext" aria-label="Next step">⏭</button>
         <button type="button" id="wtVoice" aria-pressed="true" title="Narration">🔊</button>
+        <button type="button" id="wtCCb" class="cc" aria-pressed="true" title="Closed captions">CC</button>
         <div class="wtprog" id="wtProg" role="slider" tabindex="0" aria-label="Video position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b id="wtFill"></b><span id="wtTicks"></span></div>
         <span class="note" id="wtTime">0:00</span>
       </div>
+      <p class="note wtnovo" id="wtNoVo" hidden>No narration voice here, so the captions stay on. Open the training page in your phone's browser (Chrome or Safari) to hear it.</p>
       <div class="wtside">
         <p class="wtcap" id="wtCap" aria-live="polite"></p>
         <div class="wtpad" id="wtPad"></div>
@@ -1804,6 +1812,11 @@ function wtMount(id) {
   const vb = $('wtVoice');
   const showVo = () => { vb.textContent = VO.on ? '🔊' : '🔇'; vb.setAttribute('aria-pressed', VO.on); vb.setAttribute('aria-label', VO.on ? 'Narration on' : 'Narration off'); };
   if (!canSpeak()) vb.hidden = true;
+  voNote();
+  const cb = $('wtCCb');
+  const showCC = () => { cb.classList.toggle('on', VO.cc); cb.setAttribute('aria-pressed', VO.cc); cb.setAttribute('aria-label', VO.cc ? 'Captions on' : 'Captions off'); wtDraw(); };
+  cb.onclick = () => { VO.cc = !VO.cc; try { localStorage.setItem('ptzTraining.wtCC', VO.cc ? '1' : '0'); } catch (e) {} showCC(); };
+  cb.classList.toggle('on', VO.cc); cb.setAttribute('aria-pressed', VO.cc);
   vb.onclick = () => { VO.on = !VO.on; try { localStorage.setItem('ptzTraining.wtVoice', VO.on ? '1' : '0'); } catch (e) {} showVo(); if (!VO.on) voHush(); else if (WT.playing) { VO.si = -1; voStep(); } };
   showVo();
   $('wtPrev').onclick = () => { const k = chap(); seek(built.chapters[WT.f - built.chapters[k] < WT_FPS && k > 0 ? k - 1 : k]); };
@@ -1820,8 +1833,30 @@ function wtMount(id) {
 }
 /* narration: the browser's own voice reads each caption. No audio files, nothing sent anywhere.
    The video waits at the end of a step until the voice has finished it, so the two never drift apart. */
-const VO = { on: true, busy: false, until: 0, si: -1, voice: null };
-try { VO.on = localStorage.getItem('ptzTraining.wtVoice') !== '0'; } catch (e) {}
+const VO = { on: true, cc: true, busy: false, until: 0, si: -1, voice: null };
+try { VO.on = localStorage.getItem('ptzTraining.wtVoice') !== '0'; VO.cc = localStorage.getItem('ptzTraining.wtCC') !== '0'; } catch (e) {}
+/* closed captions: the spoken words on the picture, a short phrase at a time. They follow the voice's word
+   events where the browser sends them, and otherwise a steady speaking pace, so they also work with no voice. */
+const CC_PACE = 0.36; // seconds a word
+function ccChunks(text) {
+  const out = [];
+  for (const part of String(text).match(/[^.!?:;,…]+[.!?:;,…]*\s*/g) || []) {
+    const w = part.trim().split(/\s+/).filter(Boolean);
+    if (!w.length) continue;
+    const last = out[out.length - 1];
+    if (last && last.length + w.length <= 9) { last.push(...w); continue; } // short pieces share a line
+    const n = Math.ceil(w.length / 11), size = Math.ceil(w.length / n); // longer ones split evenly
+    for (let i = 0; i < w.length; i += size) out.push(w.slice(i, i + size));
+  }
+  return out.map((w) => w.join(' '));
+}
+function ccText(si, posSecs, text) {
+  const ch = ccChunks(text), words = ch.map((c) => c.split(' ').length), total = words.reduce((a, b) => a + b, 0);
+  let at = posSecs / CC_PACE; // words spoken so far
+  if (VO.ch && VO.ch.si === si && WT && WT.playing) at = VO.ch.f * total + 0.5;
+  let k = 0, sum = 0; while (k < ch.length - 1 && sum + words[k] <= at) sum += words[k++];
+  return ch[k] || '';
+}
 const canSpeak = () => 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
 const SAY_AS = [[/\bRT\b/g, 'R T'], [/\bLT\b/g, 'L T'], [/\bRB\b/g, 'R B'], [/\bLB\b/g, 'L B'], [/…/g, '...']];
 function pickVoice() {
@@ -1838,10 +1873,14 @@ function voSay(text) {
   const u = new SpeechSynthesisUtterance(t), v = pickVoice();
   u.lang = v ? v.lang : 'en-US'; u.rate = 1; if (v) try { u.voice = v; } catch (e) {}
   const done = () => { if (VO.u === u) VO.busy = false; };
-  u.onend = done; u.onerror = done;
-  VO.u = u; VO.busy = true; VO.until = performance.now() + (1.5 + t.split(/\s+/).length * 0.5) * 1000; // never wait longer than this
+  u.onend = done; u.onerror = (e) => { done(); if (e && e.error === 'not-allowed') return; };
+  u.onstart = () => { VO.ok = true; };
+  u.onboundary = (e) => { if (VO.u === u && e.charIndex != null) VO.ch = { si: VO.si, f: e.charIndex / Math.max(1, t.length) }; };
+  if (!VO.ok) setTimeout(() => { if (VO.u === u && !VO.ok && !speechSynthesis.speaking) { VO.dead = true; done(); voNote(); } }, 2500);
+  VO.ch = null; VO.u = u; VO.busy = true; VO.until = performance.now() + (1.5 + t.split(/\s+/).length * 0.5) * 1000; // never wait longer than this
   try { speechSynthesis.speak(u); } catch (e) { VO.busy = false; }
 }
+function voNote() { const n = $('wtNoVo'); if (n) n.hidden = !(VO.on && (VO.dead || !canSpeak())); }
 function voHush() { VO.busy = false; VO.u = null; if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) {} }
 const voBusy = () => VO.busy && performance.now() < VO.until;
 function voStep() { // say the step on screen, once, while playing
@@ -1905,6 +1944,8 @@ function wtDraw(now = performance.now()) {
   if (on.has(BTN.RB)) use.push('RB held: precision');
   for (const n of st.press || []) if (n !== 'RB') use.push(n);
   $('wtUse').textContent = use.join(' · ') || ' ';
+  const cc = $('wtCC'), line = VO.cc ? ccText(fr.si, (WT.f - WT.chapters[fr.si]) / WT_FPS, flip(st.say)) : '';
+  if (cc.dataset.t !== line) { cc.dataset.t = line; cc.firstChild.textContent = line; cc.hidden = !line; }
   if ($('wtCap').dataset.si !== String(fr.si)) { $('wtCap').dataset.si = fr.si; $('wtCap').textContent = flip(st.say); }
   $('wtZoom').textContent = Math.exp(fr.lz).toFixed(1) + '×';
   $('wtShot').textContent = m.inFrame ? m.shot : '–';
