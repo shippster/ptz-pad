@@ -40,17 +40,17 @@ window.PTZ_TOOLKIT = [
   {
     id: 'camera-map',
     title: 'Camera and preset map',
-    body: `We have **5 PTZ cameras**: 2 controlled over VISCA and 3 over NDI, all feeding the TriCaster TC1.
+    body: `We have **5 PTZ cameras**, all feeding the TriCaster TC1. **Cameras 1 and 2** are controlled over VISCA; **Cameras 3, 4 and 5** over NDI. The camera list in LW Broadcaster also shows 6-WordStation (lyrics) and 7-Pulpit.
 
 From one multiview photo (confirm with your lead):
 
-- **Camera 1:** full stage, band and worship team, from the back of the room.
+- **Camera 1:** full stage, band and worship team, from the back of the room. Also used to auto-track the preacher.
 - **Camera 2:** close on the drummer (a Vaddio RoboSHOT 40 UHD).
 - **Camera 3:** worship leader and singers, waist-up.
 - **Camera 4:** high, wide view of the whole sanctuary.
 - **Camera 5:** side angle on a guitar player.
 
-**Pending:** which cameras are VISCA or NDI and what presets 1 to 8 show on each will be added from Micah's booth walkthrough. Until then, ask your lead.
+**Pending:** what presets 1 to 8 show on each will be added from Micah's booth walkthrough. Until then, ask your lead.
 
 Preset buttons: **RB + A** = 1, **B** = 2, **X** = 3, **Y** = 4, **LB + A / B / X / Y** = 5 to 8.`
   },

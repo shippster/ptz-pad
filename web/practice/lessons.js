@@ -453,6 +453,14 @@ To follow someone else, click them in the main monitor.`
 - The **Wide, Medium and Close** buttons in the Auto-tracking panel set the shot size.
 - **L** on the keyboard locks or unlocks the speaker.
 
+What you'll see in the main monitor:
+
+- **Comfort zone** (solid box): green while the speaker is inside it, **amber with "re-centering"** while the camera moves to bring them back.
+- **Settle zone** (dashed box inside it): where the camera's move stops.
+- **Red box** on the person being followed, marked LOCKED once you go live.
+- Under the monitor, badges such as **ON AIR** and **LOCKED ON PERSON**, and a help line that reminds you: click someone to lock on them instead, L unlocks, A stops and goes back to the preview.
+- In the camera list, the camera's button shows **Tracking** next to LIVE or PVW.
+
 What the labels mean:
 
 - **LOCKED:** following one person, and it won't switch to anyone else.
