@@ -45,7 +45,7 @@ window.PTZ_TOOLKIT = [
 From one multiview photo (confirm with your lead):
 
 - **Camera 1:** full stage, band and worship team, from the back of the room.
-- **Camera 2:** close on the drummer.
+- **Camera 2:** close on the drummer (a Vaddio RoboSHOT 40 UHD).
 - **Camera 3:** worship leader and singers, waist-up.
 - **Camera 4:** high, wide view of the whole sanctuary.
 - **Camera 5:** side angle on a guitar player.
@@ -158,6 +158,7 @@ Steps specific to our booth will be added from the walkthrough.`
 - **Shot drifted or soft while live:** tell the director first, then fix it.
 - **Xbox button opens Game Bar:** use LB + RB for the pop-up camera.
 - **Wrong controller is the director (setup 4):** click **Make controller 2 the director**, or hold **View** + press **LB + RB** on the controller that should direct (long buzz). Cameras stay put.
+- **Camera moving on its own:** the director may be driving it from the Vaddio joystick. Let go, don't fight it, and ask.
 - **Not sure:** ask the director for the wide safe shot.
 - **If all else fails:** tell the director, then close LW Broadcaster and open it again. This does **not** stop the stream or affect the TC1; cameras just can't move until it's back.
 

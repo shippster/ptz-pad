@@ -373,6 +373,20 @@ The Pre-stream and shutdown checklist card has the full list.`
 - Tell the director when your shot is ready.`
       },
       {
+        title: "The director's joystick",
+        body: `When two camera operators are working, the director has their own camera controller: a **Vaddio joystick** on the director's desk. It can move any of our PTZ cameras, including yours.
+
+- The numbered buttons pick a camera. The lit **red** button shows which camera the director's joystick is driving right now.
+- Its screen names the selected camera, for example "Camera 2, RoboSHOT 40 UHD".
+- It has its own knobs for focus, zoom and speed.
+
+What this means for you:
+
+- If your camera starts moving and you're not touching the stick, **the director is probably driving it**. Let go and don't fight it; two people steering one camera makes a jerky shot.
+- When the director hands the camera back, recall your preset or reframe off program before you carry on.
+- If you're not sure who's driving, ask.`
+      },
+      {
         title: 'What the director sees',
         body: `The director works from the TriCaster's main screen. It shows every source at once, like your multiview, but arranged differently:
 
