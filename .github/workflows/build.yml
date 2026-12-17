@@ -5,7 +5,7 @@ name: Release LW Broadcaster
 # Every copy of LW Broadcaster then shows an update notice with those notes.
 # Pushes that don't change the version reach no one. Start a new version with:
 #   node tools/bump.js patch   (then write the notes in CHANGELOG.md, commit, push)
-# Run it by hand from the Actions tab for test installers without a release.
+# Run it by hand from the Actions tab for test installers: only a push to main publishes a release.
 on:
   push:
     branches: [main]
@@ -70,7 +70,7 @@ jobs:
 
   release:
     needs: [check, build]
-    if: needs.check.outputs.release == 'true'
+    if: needs.check.outputs.release == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -103,7 +103,7 @@ jobs:
 
   web:
     needs: [check, release]
-    if: needs.check.outputs.release == 'true'
+    if: needs.check.outputs.release == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
       pages: write

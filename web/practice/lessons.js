@@ -11,6 +11,8 @@ window.PTZ_LESSONS = [
         title: 'Who is watching',
         body: `Every Sunday, people watch our service on YouTube who can't be in the room. Some are members who are sick, traveling or caring for someone at home. Some are checking out Living Word before they ever walk through the doors.
 
+**Every time we go live, our work reaches about 300 to 400 screens on a Sunday and 200 to 300 on a Wednesday, and each screen may have a whole family watching.**
+
 For them, the stream **is** the service. What you put on screen decides whether they feel like they're sitting in the room or watching a security camera.
 
 - Good camera work is invisible: people notice the message, not the camera.
@@ -204,6 +206,18 @@ Check the tally before you touch the stick: red means live. If your camera turns
 As a camera operator, LW Broadcaster and your controller are your main tools. The TriCaster's deeper settings belong to leads.`
       },
       {
+        title: 'Your station',
+        body: `Here's where everything sits at the camera desk, from left to right:
+
+- **TC1 control deck** (to your left, at the director's position): the big lit-up panel of buttons, T-bar and joystick is the TriCaster's control surface. It belongs to the **director**; camera operators don't touch it.
+- **Multiview monitor** (left screen): every camera at once, with preview (green) top left and program (red) top right. This is your viewfinder.
+- **LW Broadcaster** (right screen): the app that moves the cameras. The camera buttons run across the top, the big pad in the middle shows your stick, and presets, lens and auto-tracking are on the right.
+- **Xbox controllers** (on the desk): one for each person driving cameras. The keyboard and mouse are the backup.
+- **Overhead monitor** (above the windows): a second copy of the multiview, so you can glance up at it too.
+
+Along the top of LW Broadcaster are three status lights. Before every service, all three should be green: **controller connected**, **TriCaster connected** and **bridge ready**. If one isn't, tell your lead.`
+      },
+      {
         title: 'Opening LW Broadcaster',
         body: `- Open LW Broadcaster from its icon on the booth computer.
 - If Windows or macOS asks about network access, a lead will have already allowed it; if you see the question, ask a lead.
@@ -230,6 +244,22 @@ Your lead will tell you which setup we're using for your role. LW Broadcaster re
 - **Command log:** what LW Broadcaster has been sending. Useful when something isn't working.
 
 Every section has a drop-down arrow on its heading if you need to open or close it.`
+      },
+      {
+        title: 'Reading the multiview',
+        body: `The big screen in the booth is the TriCaster's **multiview**: every source on one screen.
+
+- **Top left, green border: PREVIEW.** The shot lined up next. The label underneath says which camera it is, for example "PREVIEW [3 - Camera 3]".
+- **Top right, red border: PROGRAM.** What's live on YouTube right now, for example "PROGRAM [1 - Camera 1]". Lyrics show here too when they're on.
+- **Middle row: Cameras 1 to 4.** **Bottom row: Camera 5, WordStation (lyrics), M/E 2 and the clock.**
+- The small camera boxes get the same **red** (live) and **green** (preview) borders, so you can spot your camera's status at a glance.
+
+How to use it:
+
+- Find **your** camera's box and watch it while you move. That's your viewfinder.
+- **Red border on your box:** you're live. Hands still unless the director asks for a slow move.
+- **Green border:** you're next. Make sure the shot is framed and steady before the director takes it.
+- Check your shot in the big preview window before it goes live: headroom, looking room, nothing blocking faces.`
       },
       {
         title: 'Hands off',
@@ -345,6 +375,37 @@ The Pre-stream and shutdown checklist card has the full list.`
 - Tell the director when your shot is ready.`
       },
       {
+        title: "The director's joystick",
+        body: `When two camera operators are working, the director has their own camera controller: a **Vaddio joystick** on the director's desk. It can move any of our PTZ cameras, including yours.
+
+- The numbered buttons pick a camera. The lit **red** button shows which camera the director's joystick is driving right now.
+- Its screen names the selected camera, for example "Camera 2, RoboSHOT 40 UHD".
+- It has its own knobs for focus, zoom and speed.
+
+What this means for you:
+
+- If your camera starts moving and you're not touching the stick, **the director is probably driving it**. Let go and don't fight it; two people steering one camera makes a jerky shot.
+- When the director hands the camera back, recall your preset or reframe off program before you carry on.
+- If you're not sure who's driving, ask.`
+      },
+      {
+        title: 'What the director sees',
+        body: `The director's desk has the **TC1 control deck** (the large lit-up panel of buttons and the T-bar), the **Vaddio joystick** in front of it, and the TriCaster's main screen above. The director works from that screen. It shows every source at once, like your multiview, but arranged differently:
+
+- **Program** (red border, top right) is what's live, with **Preview** (green border) right underneath it.
+- Every camera, the lyrics (WordStation) and the pulpit input are tiled down the left side.
+- Below the pictures are rows of numbered buttons: the **PGM** row (red button = live) and the **PREV** row (green button = next).
+
+What this means for you:
+
+- The director chooses your shot by looking at it in the **Preview** window. If it's moving, soft or badly framed there, they'll skip it.
+- A steady, well-framed shot on preview is the most useful thing you can give the director.
+- The director also adds **overlays** on top of the live picture from the lit-up TC1 deck: the logo, song words and sermon slides. Each one can fill the whole screen or sit in a smaller box over your shot (picture-in-picture).
+- During songs, the **lyrics box covers the lower-right corner** of the live picture. Keep faces and instruments out of that corner when lyrics are on.
+- If a box appears over your shot, that's the director's overlay, not a problem with your camera. You don't control it; keep your shot steady and frame around it.
+- When the director calls your camera ("ready Camera 3"), freeze your shot and let them take it.`
+      },
+      {
         title: 'Director basics',
         body: `If you're directing (setup 1, or controller 1 in setup 4):
 
@@ -391,6 +452,14 @@ To follow someone else, click them in the main monitor.`
 - While tracking, the **right stick** moves the comfort zone (where in the frame the speaker is kept).
 - The **Wide, Medium and Close** buttons in the Auto-tracking panel set the shot size.
 - **L** on the keyboard locks or unlocks the speaker.
+
+What you'll see in the main monitor:
+
+- **Comfort zone** (solid box): green while the speaker is inside it, **amber with "re-centering"** while the camera moves to bring them back.
+- **Settle zone** (dashed box inside it): where the camera's move stops.
+- **Red box** on the person being followed, marked LOCKED once you go live.
+- Under the monitor, badges such as **ON AIR** and **LOCKED ON PERSON**, and a help line that reminds you: click someone to lock on them instead, L unlocks, A stops and goes back to the preview.
+- In the camera list, the camera's button shows **Tracking** next to LIVE or PVW.
 
 What the labels mean:
 

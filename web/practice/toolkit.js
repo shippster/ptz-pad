@@ -23,7 +23,8 @@ window.PTZ_TOOLKIT = [
 - **Rule of thirds** for side profiles: person on a vertical line, space on the open side.
 - Don't cut people off at a joint (ankles, knees, wrists).
 - Nothing blocking the face: mic stands, music stands.
-- Wide shots: keep the horizon level.`
+- Wide shots: keep the horizon level.
+- During songs with lyrics on, keep faces and instruments out of the **lower-right corner**: the lyrics box covers it. Overlays (logo, song words, slides) are added by the director; frame around them, don't worry about them.`
   },
   {
     id: 'smooth-moves',
@@ -39,9 +40,17 @@ window.PTZ_TOOLKIT = [
   {
     id: 'camera-map',
     title: 'Camera and preset map',
-    body: `We have **5 PTZ cameras**: 2 controlled over VISCA and 3 over NDI, all feeding the TriCaster TC1.
+    body: `We have **5 PTZ cameras**, all feeding the TriCaster TC1. **Cameras 1 and 2** are controlled over VISCA; **Cameras 3, 4 and 5** over NDI. The camera list in LW Broadcaster also shows 6-WordStation (lyrics) and 7-Pulpit.
 
-**Pending:** the camera numbers, where each one sits and what presets 1 to 8 show on each will be added from Micah's booth walkthrough. Until then, ask your lead.
+From one multiview photo (confirm with your lead):
+
+- **Camera 1:** full stage, band and worship team, from the back of the room. Also used to auto-track the preacher.
+- **Camera 2:** close on the drummer (a Vaddio RoboSHOT 40 UHD).
+- **Camera 3:** worship leader and singers, waist-up.
+- **Camera 4:** high, wide view of the whole sanctuary.
+- **Camera 5:** side angle on a guitar player.
+
+**Pending:** what presets 1 to 8 show on each will be added from Micah's booth walkthrough. Until then, ask your lead.
 
 Preset buttons: **RB + A** = 1, **B** = 2, **X** = 3, **Y** = 4, **LB + A / B / X / Y** = 5 to 8.`
   },
@@ -62,9 +71,19 @@ Preset buttons: **RB + A** = 1, **B** = 2, **X** = 3, **Y** = 4, **LB + A / B / 
 A labeled screenshot will be added from the booth walkthrough.`
   },
   {
+    id: 'multiview',
+    title: 'Reading the multiview',
+    body: `- **Top left, green: PREVIEW** (next shot). **Top right, red: PROGRAM** (live on YouTube).
+- Label under each big window names the camera: "PREVIEW [3 - Camera 3]", "PROGRAM [1 - Camera 1]".
+- **Middle row:** Cameras 1 to 4. **Bottom row:** Camera 5, WordStation (lyrics), M/E 2, clock.
+- Small boxes carry the same colors: **red = live, green = next.**
+- Watch **your** camera's box while you move it.
+- **Red on your box:** hands still. **Green:** get the shot framed and steady now.`
+  },
+  {
     id: 'tc1',
     title: 'TriCaster TC1 at a glance',
-    body: `- The TriCaster TC1 is our video switcher. It takes all 5 cameras and sends one, the **program** shot, to YouTube.
+    body: `- The TriCaster TC1 is our video switcher. Its control deck (the large lit-up panel of buttons and T-bar) is at the **director's** desk, with the Vaddio joystick in front of it. It takes all 5 cameras and sends one, the **program** shot, to YouTube.
 - **Program** = live. **Preview** = lined up next.
 - Camera operators don't need to touch the TriCaster: LW Broadcaster shows its tally.
 - The director can switch from LW Broadcaster (LB + D-pad) or the TriCaster itself.
@@ -114,6 +133,7 @@ A labeled screenshot will be added from the booth walkthrough.`
     body: `**Before the stream**
 - Cameras and TriCaster on.
 - Open LW Broadcaster and pick the setup for your role.
+- Check the three status lights at the top of LW Broadcaster are green: controller connected, TriCaster connected, bridge ready.
 - Press a button on each controller.
 - Move each of your cameras a little and recall a preset.
 - Check tally: live is red, preview is green.
@@ -138,6 +158,7 @@ Steps specific to our booth will be added from the walkthrough.`
 - **Shot drifted or soft while live:** tell the director first, then fix it.
 - **Xbox button opens Game Bar:** use LB + RB for the pop-up camera.
 - **Wrong controller is the director (setup 4):** click **Make controller 2 the director**, or hold **View** + press **LB + RB** on the controller that should direct (long buzz). Cameras stay put.
+- **Camera moving on its own:** the director may be driving it from the Vaddio joystick. Let go, don't fight it, and ask.
 - **Not sure:** ask the director for the wide safe shot.
 - **If all else fails:** tell the director, then close LW Broadcaster and open it again. This does **not** stop the stream or affect the TC1; cameras just can't move until it's back.
 
