@@ -324,6 +324,30 @@ How to use it:
     minutes: 30,
     parts: [
       {
+        title: 'Connect a controller to practice',
+        body: `Practice works best with a real Xbox controller, just like in the booth. Connect it before you start. No controller? You can still practice with the on-screen controls or the keyboard.
+
+**Phone or tablet: Bluetooth (recommended)**
+
+- Turn the controller on with the **Xbox button**.
+- Hold the small **pair button** on top (next to the charging port) until the Xbox light flashes fast.
+- On your phone, open **Settings, then Bluetooth**, and tap the controller when it appears.
+- iPhone or iPad: [Apple's guide](https://support.apple.com/111101)
+- Android: [Android's Bluetooth guide](https://support.google.com/android/answer/9075925)
+
+**Phone or tablet: USB-C cable**
+
+- Plug the controller into your phone's USB-C port with a USB-C cable (or a USB-C adapter for an older cable).
+- Many Android phones pick it up right away. iPhones and iPads might not: Microsoft and Apple only officially support **Bluetooth** for Xbox controllers on phones and tablets ([Xbox support](https://support.xbox.com/en-US/help/hardware-network/accessories/xbox-controller-functionality-operating-systems)). If the cable doesn't work, use Bluetooth.
+
+**Laptop**
+
+- **USB cable:** plug it in. Windows laptops support this officially.
+- **Bluetooth:** pair it the same way as a phone, in your laptop's Bluetooth settings.
+
+**Check it works:** open the Practice camera and push the left stick. If the camera moves, you're ready. If not, press any button on the controller, then reload the page.`
+      },
+      {
         title: 'Moving and zooming',
         body: `- **Left stick:** pan and tilt. A harder push moves faster.
 - **RT (right trigger):** zoom in. **LT (left trigger):** zoom out. How hard you squeeze sets the speed.
