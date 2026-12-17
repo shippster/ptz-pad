@@ -11,6 +11,8 @@ window.PTZ_LESSONS = [
         title: 'Who is watching',
         body: `Every Sunday, people watch our service on YouTube who can't be in the room. Some are members who are sick, traveling or caring for someone at home. Some are checking out Living Word before they ever walk through the doors.
 
+**Every time we go live, our work reaches about 300 to 400 screens on a Sunday and 200 to 300 on a Wednesday, and each screen may have a whole family watching.**
+
 For them, the stream **is** the service. What you put on screen decides whether they feel like they're sitting in the room or watching a security camera.
 
 - Good camera work is invisible: people notice the message, not the camera.
