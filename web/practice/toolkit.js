@@ -23,7 +23,8 @@ window.PTZ_TOOLKIT = [
 - **Rule of thirds** for side profiles: person on a vertical line, space on the open side.
 - Don't cut people off at a joint (ankles, knees, wrists).
 - Nothing blocking the face: mic stands, music stands.
-- Wide shots: keep the horizon level.`
+- Wide shots: keep the horizon level.
+- During songs with lyrics on, keep faces and instruments out of the **lower-right corner**: the lyrics box covers it.`
   },
   {
     id: 'smooth-moves',

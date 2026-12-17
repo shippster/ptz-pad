@@ -373,6 +373,21 @@ The Pre-stream and shutdown checklist card has the full list.`
 - Tell the director when your shot is ready.`
       },
       {
+        title: 'What the director sees',
+        body: `The director works from the TriCaster's main screen. It shows every source at once, like your multiview, but arranged differently:
+
+- **Program** (red border, top right) is what's live, with **Preview** (green border) right underneath it.
+- Every camera, the lyrics (WordStation) and the pulpit input are tiled down the left side.
+- Below the pictures are rows of numbered buttons: the **PGM** row (red button = live) and the **PREV** row (green button = next).
+
+What this means for you:
+
+- The director chooses your shot by looking at it in the **Preview** window. If it's moving, soft or badly framed there, they'll skip it.
+- A steady, well-framed shot on preview is the most useful thing you can give the director.
+- During songs, the **lyrics box covers the lower-right corner** of the live picture. Keep faces and instruments out of that corner when lyrics are on.
+- When the director calls your camera ("ready Camera 3"), freeze your shot and let them take it.`
+      },
+      {
         title: 'Director basics',
         body: `If you're directing (setup 1, or controller 1 in setup 4):
 
