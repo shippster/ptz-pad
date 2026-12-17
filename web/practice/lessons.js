@@ -1,5 +1,5 @@
 // Camera volunteer course: lesson text for the training page's Lessons tab.
-// Matches LW Broadcaster 1.19.0. Owned by the course thread; the page code only reads it.
+// Matches LW Broadcaster 1.20.0. Owned by the course thread; the page code only reads it.
 // Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
 window.PTZ_LESSONS = [
   {
@@ -218,11 +218,54 @@ As a camera operator, LW Broadcaster and your controller are your main tools. Th
 Along the top of LW Broadcaster are three status lights. Before every service, all three should be green: **controller connected**, **TriCaster connected** and **bridge ready**. If one isn't, tell your lead.`
       },
       {
+        title: 'Our cameras: VISCA and NDI',
+        body: `LW Broadcaster talks to our cameras in two different "languages". You'll see them in the camera list under each camera's name.
+
+- **VISCA** is a command language for PTZ cameras, first made by Sony and now used by many brands. It only carries **instructions**: pan left, zoom in, go to preset 3. **VISCA over IP** means those instructions travel over the network. The camera's picture travels separately, on its own video cable to the TriCaster.
+- **NDI** (Network Device Interface) is a way to send **video, audio and camera control together** over the network, made by NewTek, now part of Vizrt (the TriCaster company). One network cable carries the picture to the TriCaster and the commands from LW Broadcaster.
+
+Why it matters to you: the cameras move the same either way. But when something goes wrong, the fix is different, so tell your lead which kind of camera it is.
+
+- **VISCA camera:** picture is fine but the camera won't move? The command link has a problem.
+- **NDI camera:** picture and control usually drop together, because they share one connection.
+
+**Our two camera models**
+
+- **Cameras 1 and 2: Vaddio RoboSHOT 40 UHD** (VISCA over IP). A 4K camera with a 20x optical zoom that reaches 30x at 4K and 40x at HD. That long reach is why Camera 1 can cover the whole stage and still get a tight shot of the preacher from the back of the room.
+- **Cameras 3, 4 and 5: Vaddio RoboSHOT 30E NDI** (NDI). An HD camera (1080p at 60 frames a second) with a 20x optical zoom plus 10x more from image processing.
+
+Both are made by Vaddio, so they look and move alike. At full zoom even a tiny stick push is a big move, so use precision mode (hold RB) whenever you're zoomed in tight.`
+      },
+      {
         title: 'Opening LW Broadcaster',
         body: `- Open LW Broadcaster from its icon on the booth computer.
 - If Windows or macOS asks about network access, a lead will have already allowed it; if you see the question, ask a lead.
 - Check every camera in the camera list answers. If one shows a problem, tell a lead before the service.
 - Press any button on your Xbox controller so LW Broadcaster picks it up.`
+      },
+      {
+        title: 'Nine sources, five cameras',
+        body: `Across the top of LW Broadcaster is a row of **sources**: everything the director can put on screen. There are nine, but only five are cameras you drive.
+
+**Cameras (yours to move):**
+
+- **1 - Camera 1** and **2 - Camera 2**: VISCA over IP
+- **3 - Camera 3**, **4 - Camera 4** and **5 - Camera 5**: NDI PTZ
+
+**Director's sources (not cameras):**
+
+- **6 - WordStation**: song words and slides on a background
+- **7 - Pulpit**: **[confirm: what this shows]**
+- **8 - Singing Words**: **[confirm: song words in a smaller box over a camera shot?]**
+- **9th source**: **[confirm: name and what it shows]**
+
+The director picks these from the TC1 deck, just like a camera. They show the same red (live) and green (preview) tally, so you'll sometimes see one of them on program instead of your camera.
+
+What this means for you:
+
+- When a director's source is live, **no camera is on program**. That's a great moment to reset or reframe your shot.
+- Pressing D-pad left or right steps through **your cameras**. Don't try to move or reframe the director's sources; they aren't cameras.
+- The dashed **Camera 6** button at the end of the row is the **pop-up camera** (Xbox button or LB + RB), covered in Module 6. It isn't a sixth stage camera.`
       },
       {
         title: 'The four setups',
@@ -280,6 +323,30 @@ How to use it:
     title: 'Driving with the Xbox controller',
     minutes: 30,
     parts: [
+      {
+        title: 'Connect a controller to practice',
+        body: `Practice works best with a real Xbox controller, just like in the booth. Connect it before you start. No controller? You can still practice with the on-screen controls or the keyboard.
+
+**Phone or tablet: Bluetooth (recommended)**
+
+- Turn the controller on with the **Xbox button**.
+- Hold the small **pair button** on top (next to the charging port) until the Xbox light flashes fast.
+- On your phone, open **Settings, then Bluetooth**, and tap the controller when it appears.
+- iPhone or iPad: [Apple's guide](https://support.apple.com/111101)
+- Android: [Android's Bluetooth guide](https://support.google.com/android/answer/9075925)
+
+**Phone or tablet: USB-C cable**
+
+- Plug the controller into your phone's USB-C port with a USB-C cable (or a USB-C adapter for an older cable).
+- Many Android phones pick it up right away. iPhones and iPads might not: Microsoft and Apple only officially support **Bluetooth** for Xbox controllers on phones and tablets ([Xbox support](https://support.xbox.com/en-US/help/hardware-network/accessories/xbox-controller-functionality-operating-systems)). If the cable doesn't work, use Bluetooth.
+
+**Laptop**
+
+- **USB cable:** plug it in. Windows laptops support this officially.
+- **Bluetooth:** pair it the same way as a phone, in your laptop's Bluetooth settings.
+
+**Check it works:** open the Practice camera and push the left stick. If the camera moves, you're ready. If not, press any button on the controller, then reload the page.`
+      },
       {
         title: 'Moving and zooming',
         body: `- **Left stick:** pan and tilt. A harder push moves faster.
@@ -413,6 +480,8 @@ What this means for you:
 - **Hold LB + D-pad down:** cut to it.
 - **Hold LB + D-pad right:** auto transition (a short fade).
 - **Menu:** go live with the selected camera.
+
+**Starting and stopping the stream:** on the TriCaster's screen, click the **STREAM** button at the top (between EXPORT and RECORD / REPLAY) once to go live on YouTube. It turns **blue** and a timer runs under it while we're streaming. Click it once more at the end of the service to stop. Leave the gear icon next to it alone; that's stream setup, for leads.
 
 Use mostly cuts, especially during music. Keep fades short. Know the service plan and think one shot ahead. When in doubt, go to the wide safe shot.`
       },

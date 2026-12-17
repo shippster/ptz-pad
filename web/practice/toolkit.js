@@ -1,5 +1,5 @@
 // Camera volunteer toolkit: quick-reference cards for the booth.
-// Matches LW Broadcaster 1.19.0. Owned by the course thread; the page code only reads it.
+// Matches LW Broadcaster 1.20.0. Owned by the course thread; the page code only reads it.
 // Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
 window.PTZ_TOOLKIT = [
   {
@@ -40,7 +40,14 @@ window.PTZ_TOOLKIT = [
   {
     id: 'camera-map',
     title: 'Camera and preset map',
-    body: `We have **5 PTZ cameras**, all feeding the TriCaster TC1. **Cameras 1 and 2** are controlled over VISCA; **Cameras 3, 4 and 5** over NDI. The camera list in LW Broadcaster also shows 6-WordStation (lyrics) and 7-Pulpit.
+    body: `We have **5 PTZ cameras**, all feeding the TriCaster TC1. **Cameras 1 and 2** are controlled over VISCA; **Cameras 3, 4 and 5** over NDI. LW Broadcaster shows **nine sources**; only 1 to 5 are cameras. The rest belong to the director:
+
+- **6 - WordStation:** song words and slides.
+- **7 - Pulpit:** [confirm].
+- **8 - Singing Words:** [confirm].
+- **9th source:** [confirm].
+
+When a director's source is live, no camera is on program: a good moment to reframe.
 
 From one multiview photo (confirm with your lead):
 
@@ -57,7 +64,7 @@ Preset buttons: **RB + A** = 1, **B** = 2, **X** = 3, **Y** = 4, **LB + A / B / 
   {
     id: 'ptz-pad-screen',
     title: 'LW Broadcaster screen guide',
-    body: `- **Top:** the four setups (1. Director, 2. One camera operator, 3. Two camera operators, 4. Director + camera operator), the version number and Check for updates.
+    body: `- **Top:** the four setups (1. Director, 2. One camera operator, 3. Two camera operators, 4. Director + camera operator), the version number, Check for updates, and **Camera training**, which opens this course (it never touches the real cameras).
 - **Camera list:** red = live on program, green = on preview. Your camera gets an ON AIR frame when live.
 - **Main monitor:** the selected camera's picture; also shows auto-tracking boxes.
 - **Presets panel:** saved shots for the selected camera.
@@ -81,15 +88,52 @@ A labeled screenshot will be added from the booth walkthrough.`
 - **Red on your box:** hands still. **Green:** get the shot framed and steady now.`
   },
   {
+    id: 'camera-types',
+    title: 'Our cameras: VISCA, NDI and models',
+    body: `- **VISCA (over IP):** a command language for PTZ cameras. Carries **instructions only** over the network; the picture goes on a separate video cable.
+- **NDI:** sends **picture, sound and control together** over one network cable.
+- **Cameras 1 and 2:** Vaddio RoboSHOT 40 UHD, VISCA over IP. 4K, 20x optical zoom, up to 30x at 4K and 40x at HD.
+- **Cameras 3, 4 and 5:** Vaddio RoboSHOT 30E NDI, NDI. HD 1080p60, 20x optical zoom plus 10x image zoom.
+- **VISCA camera won't move but the picture is fine:** command link problem. Tell your lead.
+- **NDI camera loses picture and control together:** network problem. Tell your lead.
+- Zoomed in tight? Hold **RB** for precision: small pushes make big moves.`
+  },
+  {
     id: 'tc1',
     title: 'TriCaster TC1 at a glance',
     body: `- The TriCaster TC1 is our video switcher. Its control deck (the large lit-up panel of buttons and T-bar) is at the **director's** desk, with the Vaddio joystick in front of it. It takes all 5 cameras and sends one, the **program** shot, to YouTube.
 - **Program** = live. **Preview** = lined up next.
 - Camera operators don't need to touch the TriCaster: LW Broadcaster shows its tally.
 - The director can switch from LW Broadcaster (LB + D-pad) or the TriCaster itself.
-- **Leads only:** everything else on the TriCaster, including starting and ending the stream.
+- **The stream (director):** click **STREAM** at the top of the TriCaster screen to start; it turns **blue** with a running timer. Click it again to stop at the end. The gear next to it is stream setup, for leads.
+- **Leads only:** everything else on the TriCaster.
 
 A labeled screenshot will be added from the booth walkthrough.`
+  },
+  {
+    id: 'connect-controller',
+    title: 'Connect a controller (phone or laptop)',
+    body: `Practice works best with a real Xbox controller, just like in the booth. Connect it before you start. No controller? You can still practice with the on-screen controls or the keyboard.
+
+**Phone or tablet: Bluetooth (recommended)**
+
+- Turn the controller on with the **Xbox button**.
+- Hold the small **pair button** on top (next to the charging port) until the Xbox light flashes fast.
+- On your phone, open **Settings, then Bluetooth**, and tap the controller when it appears.
+- iPhone or iPad: [Apple's guide](https://support.apple.com/111101)
+- Android: [Android's Bluetooth guide](https://support.google.com/android/answer/9075925)
+
+**Phone or tablet: USB-C cable**
+
+- Plug the controller into your phone's USB-C port with a USB-C cable (or a USB-C adapter for an older cable).
+- Many Android phones pick it up right away. iPhones and iPads might not: Microsoft and Apple only officially support **Bluetooth** for Xbox controllers on phones and tablets ([Xbox support](https://support.xbox.com/en-US/help/hardware-network/accessories/xbox-controller-functionality-operating-systems)). If the cable doesn't work, use Bluetooth.
+
+**Laptop**
+
+- **USB cable:** plug it in. Windows laptops support this officially.
+- **Bluetooth:** pair it the same way as a phone, in your laptop's Bluetooth settings.
+
+**Check it works:** open the Practice camera and push the left stick. If the camera moves, you're ready. If not, press any button on the controller, then reload the page.`
   },
   {
     id: 'controller-map',
@@ -180,7 +224,8 @@ Stay calm. Viewers forgive a cut to wide; they notice panic.`
 - **Cut / auto transition:** an instant switch / a short fade.
 - **Auto-tracking:** LW Broadcaster following a speaker on its own.
 - **Comfort zone:** where auto-tracking keeps the speaker in the frame.
-- **NDI / VISCA:** two ways LW Broadcaster talks to cameras.
+- **VISCA:** a command language that tells PTZ cameras how to move. **VISCA over IP** sends it over the network.
+- **NDI:** a way to send video, sound and camera control together over the network.
 - **TriCaster TC1:** our video switcher.
 - **LW Broadcaster:** our app for driving cameras with Xbox controllers.`
   }
