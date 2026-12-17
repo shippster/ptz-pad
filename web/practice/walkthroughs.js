@@ -3,6 +3,9 @@
   The training page plays each one in its lesson as a short animated video: the practice camera
   moves while an on-screen Xbox controller shows which stick or button is being used.
 
+  Narration: the page reads each caption aloud with the device's own voice (a speaker button turns
+  it off), and waits at the end of a step until the voice has finished. Write captions to be heard.
+
   Nothing here is recorded. The page drives the practice camera with these inputs through the
   same stick feel as LW Broadcaster, so the video always matches the real controller layout.
 

@@ -1419,6 +1419,7 @@ function route() {
 }
 document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { if (b.dataset.tab === 'lessons' && lessonOpen !== null) closeLesson(); if (b.dataset.tab === 'quizzes') endQuiz(); if (location.hash !== '#' + b.dataset.tab) location.hash = b.dataset.tab; route(); }));
 addEventListener('hashchange', route);
+document.addEventListener('visibilitychange', () => { if (document.hidden) wtPause(); });
 
 /* ---------- accounts: a nickname and a secret training key, nothing else ----------
    Turned on by web/practice/firebase-config.js (window.PTZ_FIREBASE_CONFIG). Without it the
@@ -1772,6 +1773,7 @@ function wtHtml(id) {
         <button type="button" id="wtPrev" aria-label="Previous step">⏮</button>
         <button type="button" id="wtPlay" class="on">▶ Play</button>
         <button type="button" id="wtNext" aria-label="Next step">⏭</button>
+        <button type="button" id="wtVoice" aria-pressed="true" title="Narration">🔊</button>
         <div class="wtprog" id="wtProg" role="slider" tabindex="0" aria-label="Video position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b id="wtFill"></b><span id="wtTicks"></span></div>
         <span class="note" id="wtTime">0:00</span>
       </div>
@@ -1795,10 +1797,15 @@ function wtMount(id) {
   pad.setAttribute('aria-hidden', 'true');
   $('wtPad').appendChild(pad);
   $('wtTicks').innerHTML = built.chapters.map((f) => `<i style="left:${(f / n) * 100}%"></i>`).join('');
-  const seek = (f) => { WT.f = clamp(Math.round(f), 0, n - 1); wtDraw(); };
+  const seek = (f) => { WT.f = clamp(Math.round(f), 0, n - 1); VO.si = -1; if (WT.playing) voStep(); else voHush(); wtDraw(); };
   const chap = () => { let k = 0; built.chapters.forEach((f, i) => { if (WT.f >= f) k = i; }); return k; };
   const toggle = () => { if (WT.playing) wtPause(); else { if (WT.f >= n - 1) WT.f = 0; wtPlay(); } };
   $('wtPlay').onclick = toggle; $('wtBig').onclick = toggle;
+  const vb = $('wtVoice');
+  const showVo = () => { vb.textContent = VO.on ? '🔊' : '🔇'; vb.setAttribute('aria-pressed', VO.on); vb.setAttribute('aria-label', VO.on ? 'Narration on' : 'Narration off'); };
+  if (!canSpeak()) vb.hidden = true;
+  vb.onclick = () => { VO.on = !VO.on; try { localStorage.setItem('ptzTraining.wtVoice', VO.on ? '1' : '0'); } catch (e) {} showVo(); if (!VO.on) voHush(); else if (WT.playing) { VO.si = -1; voStep(); } };
+  showVo();
   $('wtPrev').onclick = () => { const k = chap(); seek(built.chapters[WT.f - built.chapters[k] < WT_FPS && k > 0 ? k - 1 : k]); };
   $('wtNext').onclick = () => { const k = chap(); if (k + 1 < built.chapters.length) seek(built.chapters[k + 1]); };
   const prog = $('wtProg');
@@ -1811,20 +1818,55 @@ function wtMount(id) {
   requestAnimationFrame(() => WT && wtDraw()); // again once the canvas has its size
   if (was && was.playing) wtPlay();
 }
+/* narration: the browser's own voice reads each caption. No audio files, nothing sent anywhere.
+   The video waits at the end of a step until the voice has finished it, so the two never drift apart. */
+const VO = { on: true, busy: false, until: 0, si: -1, voice: null };
+try { VO.on = localStorage.getItem('ptzTraining.wtVoice') !== '0'; } catch (e) {}
+const canSpeak = () => 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+const SAY_AS = [[/\bRT\b/g, 'R T'], [/\bLT\b/g, 'L T'], [/\bRB\b/g, 'R B'], [/\bLB\b/g, 'L B'], [/…/g, '...']];
+function pickVoice() {
+  if (VO.voice) return VO.voice;
+  const vs = speechSynthesis.getVoices().filter((v) => /^en(-|_|$)/i.test(v.lang)); if (!vs.length) return null;
+  const like = [/natural/i, /google us english/i, /samantha/i, /aria|jenny|guy/i, /en-us/i];
+  for (const re of like) { const v = vs.find((x) => re.test(x.name) || re.test(x.lang)); if (v) return (VO.voice = v); }
+  return (VO.voice = vs[0]);
+}
+function voSay(text) {
+  voHush();
+  if (!VO.on || !canSpeak() || !text) return;
+  let t = text; for (const [re, to] of SAY_AS) t = t.replace(re, to);
+  const u = new SpeechSynthesisUtterance(t), v = pickVoice();
+  u.lang = v ? v.lang : 'en-US'; u.rate = 1; if (v) try { u.voice = v; } catch (e) {}
+  const done = () => { if (VO.u === u) VO.busy = false; };
+  u.onend = done; u.onerror = done;
+  VO.u = u; VO.busy = true; VO.until = performance.now() + (1.5 + t.split(/\s+/).length * 0.5) * 1000; // never wait longer than this
+  try { speechSynthesis.speak(u); } catch (e) { VO.busy = false; }
+}
+function voHush() { VO.busy = false; VO.u = null; if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) {} }
+const voBusy = () => VO.busy && performance.now() < VO.until;
+function voStep() { // say the step on screen, once, while playing
+  const si = WT.frames[Math.floor(WT.f)].si;
+  if (si !== VO.si) { VO.si = si; voSay(flip(WT.w.steps[si].say)); }
+}
 function wtPlay() {
   if (!WT) return; WT.playing = true; WT.last = performance.now();
+  VO.si = -1; voStep(); // first words inside the tap, which phones need before they will speak
   const tick = (now) => {
     if (!WT || !WT.playing) return;
     if (!$('wtCv')) { wtStop(); return; }
-    WT.f = Math.min(WT.frames.length - 1, WT.f + ((now - WT.last) / 1000) * WT_FPS); WT.last = now;
+    const n = WT.frames.length, si = WT.frames[Math.floor(WT.f)].si;
+    let f = Math.min(n - 1, WT.f + ((now - WT.last) / 1000) * WT_FPS); WT.last = now;
+    if (WT.frames[Math.floor(f)].si !== si && voBusy()) f = WT.chapters[si + 1] - 1; // let the voice finish the step
+    WT.f = f;
+    voStep();
     wtDraw(now);
     if (WT.f >= WT.frames.length - 1) { wtPause(); return; }
     WT.raf = requestAnimationFrame(tick);
   };
   WT.raf = requestAnimationFrame(tick); wtUi();
 }
-function wtPause() { if (!WT) return; WT.playing = false; cancelAnimationFrame(WT.raf); wtUi(); }
-function wtStop() { if (WT) { WT.playing = false; cancelAnimationFrame(WT.raf); } WT = null; }
+function wtPause() { voHush(); if (!WT) return; WT.playing = false; cancelAnimationFrame(WT.raf); wtUi(); }
+function wtStop() { voHush(); if (WT) { WT.playing = false; cancelAnimationFrame(WT.raf); } WT = null; }
 function wtUi() {
   if (!WT || !$('wtPlay')) return;
   const end = WT.f >= WT.frames.length - 1;
@@ -1921,7 +1963,7 @@ startDrill(DRILLS[0]);
 renderAll(); route(); acctInit();
 chip(null);
 requestAnimationFrame(frame);
-window.__ptzPractice = { get G() { return G; }, ACC, QUIZZES, totalXp, startQuiz, CAMS, people, measure, cam, S, P, startDrill: (id) => startDrill(DRILLS.find((d) => d.id === id)), wtSeek: (s) => { if (WT) { WT.f = clamp(s * WT_FPS, 0, WT.frames.length - 1); wtDraw(); } }, get wtChapters() { return WT && WT.chapters.map((f) => f / WT_FPS); } };
+window.__ptzPractice = { get G() { return G; }, ACC, QUIZZES, totalXp, startQuiz, CAMS, people, measure, cam, S, P, startDrill: (id) => startDrill(DRILLS.find((d) => d.id === id)), get VO() { return VO; }, wtSeek: (s) => { if (WT) { WT.f = clamp(s * WT_FPS, 0, WT.frames.length - 1); wtDraw(); } }, get wtChapters() { return WT && WT.chapters.map((f) => f / WT_FPS); } };
 }
 </script>
 </body>
