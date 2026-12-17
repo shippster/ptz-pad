@@ -41,7 +41,15 @@ window.PTZ_TOOLKIT = [
     title: 'Camera and preset map',
     body: `We have **5 PTZ cameras**: 2 controlled over VISCA and 3 over NDI, all feeding the TriCaster TC1.
 
-**Pending:** the camera numbers, where each one sits and what presets 1 to 8 show on each will be added from Micah's booth walkthrough. Until then, ask your lead.
+From one multiview photo (confirm with your lead):
+
+- **Camera 1:** full stage, band and worship team, from the back of the room.
+- **Camera 2:** close on the drummer.
+- **Camera 3:** worship leader and singers, waist-up.
+- **Camera 4:** high, wide view of the whole sanctuary.
+- **Camera 5:** side angle on a guitar player.
+
+**Pending:** which cameras are VISCA or NDI and what presets 1 to 8 show on each will be added from Micah's booth walkthrough. Until then, ask your lead.
 
 Preset buttons: **RB + A** = 1, **B** = 2, **X** = 3, **Y** = 4, **LB + A / B / X / Y** = 5 to 8.`
   },
@@ -60,6 +68,16 @@ Preset buttons: **RB + A** = 1, **B** = 2, **X** = 3, **Y** = 4, **LB + A / B / 
 **Leads only:** camera settings, Feel and connection, Tracking PID control, TriCaster setup, saving presets, Update now.
 
 A labeled screenshot will be added from the booth walkthrough.`
+  },
+  {
+    id: 'multiview',
+    title: 'Reading the multiview',
+    body: `- **Top left, green: PREVIEW** (next shot). **Top right, red: PROGRAM** (live on YouTube).
+- Label under each big window names the camera: "PREVIEW [3 - Camera 3]", "PROGRAM [1 - Camera 1]".
+- **Middle row:** Cameras 1 to 4. **Bottom row:** Camera 5, WordStation (lyrics), M/E 2, clock.
+- Small boxes carry the same colors: **red = live, green = next.**
+- Watch **your** camera's box while you move it.
+- **Red on your box:** hands still. **Green:** get the shot framed and steady now.`
   },
   {
     id: 'tc1',

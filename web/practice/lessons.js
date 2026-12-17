@@ -232,6 +232,22 @@ Your lead will tell you which setup we're using for your role. LW Broadcaster re
 Every section has a drop-down arrow on its heading if you need to open or close it.`
       },
       {
+        title: 'Reading the multiview',
+        body: `The big screen in the booth is the TriCaster's **multiview**: every source on one screen.
+
+- **Top left, green border: PREVIEW.** The shot lined up next. The label underneath says which camera it is, for example "PREVIEW [3 - Camera 3]".
+- **Top right, red border: PROGRAM.** What's live on YouTube right now, for example "PROGRAM [1 - Camera 1]". Lyrics show here too when they're on.
+- **Middle row: Cameras 1 to 4.** **Bottom row: Camera 5, WordStation (lyrics), M/E 2 and the clock.**
+- The small camera boxes get the same **red** (live) and **green** (preview) borders, so you can spot your camera's status at a glance.
+
+How to use it:
+
+- Find **your** camera's box and watch it while you move. That's your viewfinder.
+- **Red border on your box:** you're live. Hands still unless the director asks for a slow move.
+- **Green border:** you're next. Make sure the shot is framed and steady before the director takes it.
+- Check your shot in the big preview window before it goes live: headroom, looking room, nothing blocking faces.`
+      },
+      {
         title: 'Hands off',
         body: `These belong to leads. Don't change them, even if you know how:
 
