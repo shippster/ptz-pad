@@ -9,6 +9,8 @@
   the module 6 quiz answers.
   Course text lives in lessons.js (window.PTZ_LESSONS) and toolkit.js (window.PTZ_TOOLKIT):
   plain text with blank-line paragraphs, "- " bullets and **bold**. Edit those, not this page.
+  Lesson videos live in walkthroughs.js (window.PTZ_WALKTHROUGHS): scripted captions and controller
+  moves that this page plays on the practice camera. Edit that file to add or change a video.
   Accounts (nickname + training key) switch on when firebase-config.js holds a config;
   see accounts/ for the database rules.
 -->
@@ -19,6 +21,7 @@
 <script src="firebase-config.js"></script>
 <script src="lessons.js"></script>
 <script src="toolkit.js"></script>
+<script src="walkthroughs.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -224,6 +227,51 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:#20242b;border:1px
 .acts{display:flex;flex-wrap:wrap;gap:6px}
 .acts button{min-height:36px;padding:0 10px;font-size:14px}
 .acts button.keyshow{background:#2b2615;border-color:var(--gold);color:var(--gold);user-select:all}
+/* video walkthroughs in lessons */
+.wttx{margin:10px 0 0;border-top:1px solid var(--line);padding-top:6px}
+.wttx summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;list-style:none}
+.wttx summary::-webkit-details-marker{display:none}
+.wttx summary::before{content:"▸";color:var(--gold);transition:transform .2s}
+.wttx[open] summary::before{transform:rotate(90deg)}
+.wttx summary::after{content:"Show";margin-left:auto;font-size:14px;color:var(--dim);font-weight:500}
+.wttx[open] summary::after{content:"Hide"}
+.wttx ol{margin:4px 0 4px;padding-left:24px}
+.lesson .wttx li{margin:0 0 4px;font-size:17px}
+.wttx li button{all:unset;cursor:pointer;line-height:1.5;padding:4px 0;display:block}
+.wttx li button:hover{color:var(--gold)}
+.wttx li button:focus-visible{outline:3px solid #8fc7ff;outline-offset:2px;border-radius:4px}
+.wttx li.now button{color:var(--gold)}
+
+.wtcc{text-wrap:balance;position:absolute;left:4%;right:4%;bottom:38px;text-align:center;pointer-events:none}
+.wtcc span{display:inline;background:rgba(0,0,0,.8);color:#fff;font:600 clamp(16px,2.6vw,22px)/1.35 Barlow,sans-serif;padding:2px 8px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.wtbar .cc{font:700 14px Barlow,sans-serif;letter-spacing:.04em}
+.wtnovo{margin:8px 0 0}
+
+.wt{margin:16px 0 8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.wthead{font:700 19px "Barlow Condensed",sans-serif;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wtbadge{display:inline-block;font:700 12px Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#1a1405;background:var(--gold);border-radius:6px;padding:2px 7px;line-height:1.4}
+.qitem .wtbadge{margin:2px 0}
+.wtgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.wtmon{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:16/9}
+.wtmon canvas{display:block;width:100%;height:100%}
+.wtmon .hud{font-size:13px}
+.wtplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;font-size:30px;background:rgba(10,12,15,.78);border:2px solid #fff;padding:0 0 0 4px}
+.wtplay:hover{background:rgba(10,12,15,.92)}
+.wtside{display:flex;flex-direction:column;gap:6px}
+.lesson .wtcap,.wtcap{margin:0;min-height:3.2em;font-size:18px;line-height:1.4;font-weight:600}
+.wtpad .padsvg{max-width:300px}
+.wtpad .padsvg .k.on,.wtpad .padsvg .nub.on{fill:var(--gold);filter:drop-shadow(0 0 4px var(--gold))}
+.lesson .wtuse,.wtuse{margin:0;text-align:center;color:var(--gold);font-weight:600;font-size:15px;min-height:1.4em}
+.wtbar{display:flex;align-items:center;gap:8px}
+.wtbar button{flex:none;padding:0 12px}
+.wtbar #wtPlay{min-width:96px}
+.wtprog{position:relative;flex:1;height:28px;cursor:pointer;touch-action:none}
+.wtprog::before{content:"";position:absolute;left:0;right:0;top:11px;height:6px;border-radius:3px;background:#2c3038}
+.wtprog b{position:absolute;left:0;top:11px;height:6px;border-radius:3px;background:var(--gold);width:0}
+.wtprog i{position:absolute;top:8px;width:2px;height:12px;background:#59606d;margin-left:-1px}
+.wtprog:focus-visible{outline:3px solid #8fc7ff;outline-offset:2px;border-radius:6px}
+@media(min-width:600px){.wtside{display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto 1fr;column-gap:14px;align-items:start}.wtpad{grid-column:2;grid-row:1/3}.wtuse{grid-column:1;text-align:left!important}}
+@media(max-width:719px){.wt{margin-left:-4px;margin-right:-4px;padding:10px}.wtcap{font-size:17px}.wtpad .padsvg{max-width:230px}.wtbar #wtTime{display:none}.wtbar{flex-wrap:wrap;gap:6px 8px}.wtprog{flex:1 1 100%;order:-1}.wtbar #wtPlay{flex:1}}
 footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
 @media(prefers-reduced-motion:reduce){#toast,.meter b{transition:none}}
 </style>
@@ -1225,7 +1273,8 @@ function renderLessons() {
     const blk = drillBlock(i), quizOk = i <= 0 || !lessonQuiz(LESSONS[i - 1]) || !!(G.quiz[LESSONS[i - 1].id] && G.quiz[LESSONS[i - 1].id].passed);
     const need = !open && quizOk && blk >= 0 ? `<span class="st">Earn a medal on ${esc(drillName(missingDrills(blk)[0]))} (module ${blk + 1}) to open</span>` : '';
     const st = need || (!open ? `<span class="st">Pass the module ${i} quiz to open</span>` : r && r.passed ? `<span class="st pass">Done · quiz passed</span>` : `<span class="st">Open${l.minutes ? ' · about ' + (+l.minutes) + ' min' : ''}</span>`);
-    html += `<button class="qitem ${open ? '' : 'locked'}" data-l="${i}" ${open ? '' : 'aria-disabled="true"'}><small>Module ${i + 1}</small><b>${esc(l.title)}</b>${st}</button>`;
+    const vid = WALKS[l.id] ? '<span class="wtbadge">▶ Video</span>' : '';
+    html += `<button class="qitem ${open ? '' : 'locked'}" data-l="${i}" ${open ? '' : 'aria-disabled="true"'}><small>Module ${i + 1}</small><b>${esc(l.title)}</b>${vid}${st}</button>`;
   });
   $('lList').innerHTML = html + '</div>';
   $('lList').querySelectorAll('button').forEach((b) => (b.onclick = () => { const i = +b.dataset.l; if (lessonUnlocked(i)) openLesson(i); }));
@@ -1240,19 +1289,21 @@ function openLesson(i, keepScroll) {
   $('lBox').innerHTML = `<button id="lBack">← All lessons</button>
     <div class="note" style="margin-top:14px">${esc(l.part || '')} · Module ${i + 1}${l.minutes ? ' · about ' + (+l.minutes) + ' minutes' : ''}</div>
     <h3>${esc(l.title)}</h3>
+    ${wtHtml(l.id)}
     ${(l.parts || []).map((p) => `<h4>${esc(p.title)}</h4>${mdText(p.body)}`).join('')}
     ${l.task ? `<div class="task"><b>Try it.</b> ${mdText(l.task)}</div>` : ''}
     ${drills.length ? `<h4>Practice it</h4>${(() => { const req = requiredDrills(i), miss = missingDrills(i); return req.length ? `<p class="note">${miss.length ? `Required: earn at least a bronze medal on ${miss.map((id) => esc(drillName(id))).join(' and ')}. You can read ahead ${DRILL_AHEAD} more lessons, then you'll need it to go on.` : 'Required drills done. Go for silver or gold for more XP.'}</p>` : ''; })()}<div class="bar">${drills.map((d) => `<button data-drill="${d.id}">${esc(d.name)}${tierOf(d.id) ? ' ' + ['', '🥉', '🥈', '🥇'][tierOf(d.id)] : ''}</button>`).join('')}</div>` : ''}
     <h4>Check</h4>${q ? `<p>${r && r.passed ? `You passed this quiz with ${r.best}%.` : (next ? 'Pass its quiz with 80% to open the next module.' : finalDrillGap(l.id) >= 0 ? `To finish the course, every drill needs a medal first. Still to do: ${esc(drillName(missingDrills(finalDrillGap(l.id))[0]))} in module ${finalDrillGap(l.id) + 1}.` : 'Pass its quiz with 80% to finish the course.')}</p>` : mdText(l.check || '')}
     <div class="bar">${q ? `<button id="lQuiz" class="on">${r && r.passed ? 'Retake' : 'Take'} the module ${i + 1} quiz</button>` : ''}${next && lessonUnlocked(i + 1) ? `<button id="lNext">Next: ${esc(next.title)}</button>` : ''}</div>`;
   $('lHome').hidden = true; $('lBox').hidden = false;
+  if ($('wt')) wtMount(l.id); else wtStop();
   $('lBack').onclick = closeLesson;
   if ($('lQuiz')) $('lQuiz').onclick = () => { if (!quizOpen(l.id) && finalDrillGap(l.id) >= 0) { openLesson(finalDrillGap(l.id)); scrollTo(0, 0); return; } location.hash = 'quizzes'; route(); startQuiz(l.id); };
   if ($('lNext')) $('lNext').onclick = () => openLesson(i + 1);
   $('lBox').querySelectorAll('[data-drill]').forEach((b) => (b.onclick = () => { location.hash = 'practice'; route(); startDrill(DRILLS.find((d) => d.id === b.dataset.drill)); scrollTo(0, 0); }));
   if (!keepScroll) { scrollTo(0, 0); $('lBack').focus({ preventScroll: true }); }
 }
-function closeLesson() { lessonOpen = null; $('lBox').hidden = true; $('lHome').hidden = false; renderLessons(); }
+function closeLesson() { wtStop(); lessonOpen = null; $('lBox').hidden = true; $('lHome').hidden = false; renderLessons(); }
 
 /* ---------- toolkit tab: cards from toolkit.js (window.PTZ_TOOLKIT) and "Ask the toolkit" ----------
    The search runs in the browser and only quotes the cards and lessons: it never makes up an answer. */
@@ -1387,10 +1438,12 @@ function route() {
   if (t === 'board') loadBoard();
   for (const n of TABS) { $('t-' + n).hidden = n !== t; const b = document.querySelector(`[data-tab="${n}"]`); b.setAttribute('aria-selected', n === t); }
   if (t !== 'quizzes') endQuiz();
+  if (t !== 'lessons') wtPause();
   document.body.dataset.tab = t;
 }
 document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { if (b.dataset.tab === 'lessons' && lessonOpen !== null) closeLesson(); if (b.dataset.tab === 'quizzes') endQuiz(); if (location.hash !== '#' + b.dataset.tab) location.hash = b.dataset.tab; route(); }));
 addEventListener('hashchange', route);
+document.addEventListener('visibilitychange', () => { if (document.hidden) wtPause(); });
 
 /* ---------- accounts: a nickname and a secret training key, nothing else ----------
    Turned on by web/practice/firebase-config.js (window.PTZ_FIREBASE_CONFIG). Without it the
@@ -1660,6 +1713,304 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+/* ---------- video walkthroughs: walkthroughs.js (window.PTZ_WALKTHROUGHS) played in their lesson ----------
+   The whole walkthrough is worked out once, frame by frame, with the same stick feel and camera model
+   as the practice camera, so play, pause and seeking are exact. It never reads the controller and never
+   touches the practice camera's own state. */
+const WALKS = window.PTZ_WALKTHROUGHS && typeof window.PTZ_WALKTHROUGHS === 'object' ? window.PTZ_WALKTHROUGHS : {};
+const WT_FPS = 60, WT_LEAD = 0.9; // a moving step shows its caption this long before the move starts
+const BTN = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, View: 8, Menu: 9 };
+const readSecs = (t) => 1.4 + String(t || '').split(/\s+/).length * 0.3;
+const flip = (t) => String(t || '').replace(/\{(down|up)\}/g, (_, d) => (invTilt ? (d === 'down' ? 'up' : 'down') : d));
+function wtBuild(w) {
+  const p = people.pastor, dt = 1 / WT_FPS, frames = [], chapters = [];
+  const c = { ox: 0, oy: 0, s: 1, pan: 0, tilt: 0, lz: 0, vp: 0, vt: 0, vz: 0 };
+  const pz = { x: -4, face: 0 };
+  const geo = () => { const fw = HFOV / Math.exp(c.lz), fh = fw * 9 / 16; return { fw, fh, headTop: p.feet + p.h, hx: pz.x }; };
+  const push = (si, pad) => frames.push({ si, pan: c.pan, tilt: c.tilt, lz: c.lz, px: pz.x, face: pz.face, pad });
+  const physics = (cmd) => {
+    const a = 1 - Math.exp(-dt / TAU);
+    c.vp += (cmd.pan * PAN_MAX - c.vp) * a; c.vt += (cmd.tilt * TILT_MAX - c.vt) * a; c.vz += (cmd.zoom * ZOOM_RATE - c.vz) * a;
+    if (!cmd.pan && Math.abs(c.vp) < 0.05) c.vp = 0;
+    if (!cmd.tilt && Math.abs(c.vt) < 0.05) c.vt = 0;
+    if (!cmd.zoom && Math.abs(c.vz) < 0.002) c.vz = 0;
+    c.pan = clamp(c.pan + c.vp * dt, -110, 110); c.tilt = clamp(c.tilt + c.vt * dt, -30, 30); c.lz = clamp(c.lz + c.vz * dt, 0, Math.log(ZMAX));
+  };
+  (w.steps || []).forEach((st, si) => {
+    chapters.push(frames.length);
+    if (st.pastor) Object.assign(pz, st.pastor);
+    if (st.camera) Object.assign(c, { pan: +st.camera.pan || 0, tilt: +st.camera.tilt || 0, lz: Math.log(clamp(+st.camera.zoom || 1, 1, ZMAX)), vp: 0, vt: 0, vz: 0 });
+    const held = (st.press || []).map((n) => BTN[n]).filter((n) => n != null);
+    if (st.rb) held.push(BTN.RB);
+    const idle = () => ({ lx: 0, ly: 0, lt: 0, rt: 0, b: held });
+    const start = frames.length;
+    const minEnd = start + Math.round(Math.max(+st.hold || 0, readSecs(st.say)) * WT_FPS);
+    if (st.aim) {
+      for (let i = 0; i < WT_LEAD * WT_FPS; i++) { physics({ pan: 0, tilt: 0, zoom: 0 }); push(si, idle()); }
+      const a = st.aim, g = geo(), top = S.maxSpeed * (st.rb ? S.precision : 1), pf = st.rb ? S.precision : 1;
+      const lz = a.ratio != null ? Math.log(clamp(HFOV * 9 / 16 / (a.ratio * p.h), 1, ZMAX)) : null;
+      const fwT = lz != null ? HFOV / Math.exp(lz) : g.fw, fhT = fwT * 9 / 16;
+      const tilt = a.room != null ? a.room * fhT + g.headTop - fhT / 2 : a.tilt;
+      const pan = a.fx != null ? g.hx - (a.fx - 0.5) * fwT : a.pan;
+      const ax = [];
+      if (pan != null) ax.push({ k: 'pan', to: pan, v: 'vp', max: PAN_MAX });
+      if (tilt != null) ax.push({ k: 'tilt', to: tilt, v: 'vt', max: TILT_MAX });
+      if (lz != null) ax.push({ k: 'lz', to: lz, v: 'vz', max: ZOOM_RATE, zoom: true });
+      const big = Math.max(1e-6, ...ax.filter((x) => !x.zoom).map((x) => Math.abs(x.to - c[x.k]) / x.max));
+      for (const x of ax) { x.dir = Math.sign(x.to - c[x.k]); x.w = x.zoom ? 1 : Math.abs(x.to - c[x.k]) / x.max / big; x.on = x.dir !== 0; }
+      const mag = st.stick != null ? +st.stick : 0.45;
+      for (let i = 0; i < 20 * WT_FPS; i++) {
+        let lx = 0, ly = 0, lt = 0, rt = 0;
+        for (const x of ax) {
+          if (!x.on) continue;
+          const left = (x.to - c[x.k]) * x.dir - Math.abs(c[x.v]) * TAU; // stop early by what the camera will coast
+          if (left <= 0) { x.on = false; continue; }
+          if (x.k === 'pan') lx = x.dir * mag * x.w;
+          if (x.k === 'tilt') ly = x.dir * mag * x.w;
+          if (x.zoom) { if (x.dir > 0) rt = +st.rt || 0.6; else lt = +st.lt || 0.6; }
+        }
+        const zoom = trig({ value: rt }) - trig({ value: lt });
+        physics({ pan: mapSpeed(shape(lx), top), tilt: mapSpeed(shape(ly), top), zoom: mapSpeed(zoom, pf) });
+        const b = held.slice(); if (rt) b.push(BTN.RT); if (lt) b.push(BTN.LT);
+        push(si, { lx, ly, lt, rt, b });
+        if (!ax.some((x) => x.on) && !c.vp && !c.vt && !c.vz) break;
+      }
+      const settle = frames.length + Math.round(0.8 * WT_FPS);
+      while (frames.length < Math.max(minEnd, settle)) { physics({ pan: 0, tilt: 0, zoom: 0 }); push(si, idle()); }
+    } else {
+      while (frames.length < minEnd) { physics({ pan: 0, tilt: 0, zoom: 0 }); push(si, idle()); }
+    }
+  });
+  return { frames, chapters };
+}
+let WT = null; // the walkthrough on screen
+function wtHtml(id) {
+  const w = WALKS[id]; if (!w || !Array.isArray(w.steps) || !w.steps.length) return '';
+  return `<div class="wt" id="wt" data-wt="${esc(id)}">
+    <div class="wthead"><span class="wtbadge">▶ Video</span> ${esc(w.title || 'Watch it')}</div>
+    <div class="wtgrid">
+      <div class="wtmon"><canvas id="wtCv" aria-label="Animated practice camera view"></canvas>
+        <div class="hud"><div class="bl"><span class="tag">Camera 1</span><span class="tag amber" id="wtPrec" hidden>PRECISION</span></div><div class="br"><span class="tag" id="wtZoom">1.0×</span><span class="tag" id="wtShot">Wide</span></div></div>
+        <div class="wtcc" id="wtCC" aria-hidden="true"><span></span></div>
+        <button class="wtplay" id="wtBig" type="button" aria-label="Play the video">▶</button>
+      </div>
+      <div class="wtbar">
+        <button type="button" id="wtPrev" aria-label="Previous step">⏮</button>
+        <button type="button" id="wtPlay" class="on">▶ Play</button>
+        <button type="button" id="wtNext" aria-label="Next step">⏭</button>
+        <button type="button" id="wtVoice" aria-pressed="true" title="Narration">🔊</button>
+        <button type="button" id="wtCCb" class="cc" aria-pressed="true" title="Closed captions">CC</button>
+        <div class="wtprog" id="wtProg" role="slider" tabindex="0" aria-label="Video position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b id="wtFill"></b><span id="wtTicks"></span></div>
+        <span class="note" id="wtTime">0:00</span>
+      </div>
+      <p class="note wtnovo" id="wtNoVo" hidden>No narration voice here, so the captions stay on. Open the training page in your phone's browser (Chrome or Safari) to hear it.</p>
+      <div class="wtside">
+        <p class="wtcap" id="wtCap" aria-live="polite"></p>
+        <div class="wtpad" id="wtPad"></div>
+        <p class="wtuse" id="wtUse"></p>
+      </div>
+      <details class="wttx" id="wtTx"><summary>Read the transcript</summary><ol id="wtTxList"></ol></details>
+    </div>
+  </div>`;
+}
+const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function wtMount(id) {
+  const was = WT && WT.id === id ? { f: WT.f, playing: WT.playing, tx: $('wtTx') && $('wtTx').open } : null; // a re-render keeps the video's place
+  wtStop();
+  const box = $('wt'); if (!box) return;
+  const w = WALKS[id], built = wtBuild(w), n = built.frames.length;
+  WT = { id, w, ...built, f: 0, playing: false, raf: 0, last: 0 };
+  const pad = document.querySelector('.padcard .padsvg').cloneNode(true);
+  pad.removeAttribute('id'); pad.querySelectorAll('[id]').forEach((el) => { el.classList.add(el.id); el.removeAttribute('id'); });
+  pad.setAttribute('aria-hidden', 'true');
+  $('wtPad').appendChild(pad);
+  $('wtTicks').innerHTML = built.chapters.map((f) => `<i style="left:${(f / n) * 100}%"></i>`).join('');
+  const seek = (f) => { WT.f = clamp(Math.round(f), 0, n - 1); VO.si = -1; if (WT.playing) voStep(); else voHush(); wtDraw(); };
+  const chap = () => { let k = 0; built.chapters.forEach((f, i) => { if (WT.f >= f) k = i; }); return k; };
+  const toggle = () => { if (WT.playing) wtPause(); else { if (WT.f >= n - 1) WT.f = 0; wtPlay(); } };
+  $('wtPlay').onclick = toggle; $('wtBig').onclick = toggle;
+  const tx = $('wtTxList'); // the full transcript, one line a step; a tap on a line jumps the video there
+  tx.innerHTML = w.steps.map((s, i) => `<li><button type="button" data-k="${i}">${esc(flip(s.say))}</button></li>`).join('');
+  tx.querySelectorAll('button').forEach((b) => (b.onclick = () => { seek(built.chapters[+b.dataset.k]); $('wt').scrollIntoView({ block: 'start', behavior: 'smooth' }); }));
+  if (was && was.tx) $('wtTx').open = true;
+  const vb = $('wtVoice');
+  const showVo = () => { vb.textContent = VO.on ? '🔊' : '🔇'; vb.setAttribute('aria-pressed', VO.on); vb.setAttribute('aria-label', VO.on ? 'Narration on' : 'Narration off'); };
+  if (!canSpeak()) vb.hidden = true;
+  voNote();
+  const cb = $('wtCCb');
+  const showCC = () => { cb.classList.toggle('on', VO.cc); cb.setAttribute('aria-pressed', VO.cc); cb.setAttribute('aria-label', VO.cc ? 'Captions on' : 'Captions off'); wtDraw(); };
+  cb.onclick = () => { VO.cc = !VO.cc; try { localStorage.setItem('ptzTraining.wtCC', VO.cc ? '1' : '0'); } catch (e) {} showCC(); };
+  cb.classList.toggle('on', VO.cc); cb.setAttribute('aria-pressed', VO.cc);
+  vb.onclick = () => { VO.on = !VO.on; try { localStorage.setItem('ptzTraining.wtVoice', VO.on ? '1' : '0'); } catch (e) {} showVo(); if (!VO.on) voHush(); else if (WT.playing) { VO.si = -1; voStep(); } };
+  showVo();
+  $('wtPrev').onclick = () => { const k = chap(); seek(built.chapters[WT.f - built.chapters[k] < WT_FPS && k > 0 ? k - 1 : k]); };
+  $('wtNext').onclick = () => { const k = chap(); if (k + 1 < built.chapters.length) seek(built.chapters[k + 1]); };
+  const prog = $('wtProg');
+  const fromX = (e) => { const r = prog.getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * (n - 1)); };
+  prog.onpointerdown = (e) => { prog.setPointerCapture(e.pointerId); fromX(e); prog.onpointermove = fromX; };
+  prog.onpointerup = prog.onpointercancel = () => { prog.onpointermove = null; };
+  prog.onkeydown = (e) => { const d = { ArrowRight: 5, ArrowLeft: -5 }[e.key]; if (d) { e.preventDefault(); seek(WT.f + d * WT_FPS); } else if (e.key === ' ') { e.preventDefault(); toggle(); } };
+  if (was) WT.f = Math.min(was.f, n - 1);
+  wtDraw();
+  requestAnimationFrame(() => WT && wtDraw()); // again once the canvas has its size
+  if (was && was.playing) wtPlay();
+}
+/* narration: the browser's own voice reads each caption. No audio files, nothing sent anywhere.
+   The video waits at the end of a step until the voice has finished it, so the two never drift apart. */
+const VO = { on: true, cc: true, busy: false, until: 0, si: -1, voice: null };
+try { VO.on = localStorage.getItem('ptzTraining.wtVoice') !== '0'; VO.cc = localStorage.getItem('ptzTraining.wtCC') !== '0'; } catch (e) {}
+/* closed captions: the spoken words on the picture, a short phrase at a time. They follow the voice's word
+   events where the browser sends them, and otherwise a steady speaking pace, so they also work with no voice. */
+const CC_PACE = 0.36; // seconds a word
+function ccChunks(text) {
+  const out = [];
+  for (const part of String(text).match(/[^.!?:;,…]+[.!?:;,…]*\s*/g) || []) {
+    const w = part.trim().split(/\s+/).filter(Boolean);
+    if (!w.length) continue;
+    const last = out[out.length - 1];
+    if (last && last.length + w.length <= 9) { last.push(...w); continue; } // short pieces share a line
+    const n = Math.ceil(w.length / 11), size = Math.ceil(w.length / n); // longer ones split evenly
+    for (let i = 0; i < w.length; i += size) out.push(w.slice(i, i + size));
+  }
+  return out.map((w) => w.join(' '));
+}
+function ccText(si, posSecs, text) {
+  const ch = ccChunks(text), words = ch.map((c) => c.split(' ').length), total = words.reduce((a, b) => a + b, 0);
+  let at = posSecs / CC_PACE; // words spoken so far
+  if (VO.ch && VO.ch.si === si && WT && WT.playing) at = VO.ch.f * total + 0.5;
+  let k = 0, sum = 0; while (k < ch.length - 1 && sum + words[k] <= at) sum += words[k++];
+  return ch[k] || '';
+}
+const canSpeak = () => 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+const SAY_AS = [[/\bRT\b/g, 'R T'], [/\bLT\b/g, 'L T'], [/\bRB\b/g, 'R B'], [/\bLB\b/g, 'L B'], [/…/g, '...']];
+function pickVoice() {
+  if (VO.voice) return VO.voice;
+  const vs = speechSynthesis.getVoices().filter((v) => /^en(-|_|$)/i.test(v.lang)); if (!vs.length) return null;
+  const like = [/natural/i, /google us english/i, /samantha/i, /aria|jenny|guy/i, /en-us/i];
+  for (const re of like) { const v = vs.find((x) => re.test(x.name) || re.test(x.lang)); if (v) return (VO.voice = v); }
+  return (VO.voice = vs[0]);
+}
+function voSay(text) {
+  voHush();
+  if (!VO.on || !canSpeak() || !text) return;
+  let t = text; for (const [re, to] of SAY_AS) t = t.replace(re, to);
+  const u = new SpeechSynthesisUtterance(t), v = pickVoice();
+  u.lang = v ? v.lang : 'en-US'; u.rate = 1; if (v) try { u.voice = v; } catch (e) {}
+  const done = () => { if (VO.u === u) VO.busy = false; };
+  u.onend = done; u.onerror = (e) => { done(); if (e && e.error === 'not-allowed') return; };
+  u.onstart = () => { VO.ok = true; };
+  u.onboundary = (e) => { if (VO.u === u && e.charIndex != null) VO.ch = { si: VO.si, f: e.charIndex / Math.max(1, t.length) }; };
+  if (!VO.ok) setTimeout(() => { if (VO.u === u && !VO.ok && !speechSynthesis.speaking) { VO.dead = true; done(); voNote(); } }, 2500);
+  VO.ch = null; VO.u = u; VO.busy = true; VO.until = performance.now() + (1.5 + t.split(/\s+/).length * 0.5) * 1000; // never wait longer than this
+  try { speechSynthesis.speak(u); } catch (e) { VO.busy = false; }
+}
+function voNote() { const n = $('wtNoVo'); if (n) n.hidden = !(VO.on && (VO.dead || !canSpeak())); }
+function voHush() { VO.busy = false; VO.u = null; if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) {} }
+const voBusy = () => VO.busy && performance.now() < VO.until;
+function voStep() { // say the step on screen, once, while playing
+  const si = WT.frames[Math.floor(WT.f)].si;
+  if (si !== VO.si) { VO.si = si; voSay(flip(WT.w.steps[si].say)); }
+}
+function wtPlay() {
+  if (!WT) return; WT.playing = true; WT.last = performance.now();
+  VO.si = -1; voStep(); // first words inside the tap, which phones need before they will speak
+  const tick = (now) => {
+    if (!WT || !WT.playing) return;
+    if (!$('wtCv')) { wtStop(); return; }
+    const n = WT.frames.length, si = WT.frames[Math.floor(WT.f)].si;
+    let f = Math.min(n - 1, WT.f + ((now - WT.last) / 1000) * WT_FPS); WT.last = now;
+    if (WT.frames[Math.floor(f)].si !== si && voBusy()) f = WT.chapters[si + 1] - 1; // let the voice finish the step
+    WT.f = f;
+    voStep();
+    wtDraw(now);
+    if (WT.f >= WT.frames.length - 1) { wtPause(); return; }
+    WT.raf = requestAnimationFrame(tick);
+  };
+  WT.raf = requestAnimationFrame(tick); wtUi();
+}
+function wtPause() { voHush(); if (!WT) return; WT.playing = false; cancelAnimationFrame(WT.raf); wtUi(); }
+function wtStop() { voHush(); if (WT) { WT.playing = false; cancelAnimationFrame(WT.raf); } WT = null; }
+function wtUi() {
+  if (!WT || !$('wtPlay')) return;
+  const end = WT.f >= WT.frames.length - 1;
+  $('wtPlay').textContent = WT.playing ? '❚❚ Pause' : end ? '↺ Replay' : '▶ Play';
+  $('wtBig').hidden = WT.playing || (WT.f > 0 && !end); // only before it starts and at the end, so it never hides the shot
+  $('wtBig').textContent = end ? '↺' : '▶';
+  $('wtBig').setAttribute('aria-label', end ? 'Replay the video' : 'Play the video');
+}
+function wtDraw(now = performance.now()) {
+  if (!WT) return;
+  const cv2 = $('wtCv'); if (!cv2) return;
+  const fr = WT.frames[Math.floor(WT.f)], st = WT.w.steps[fr.si] || {};
+  const r = Math.min(2, devicePixelRatio || 1), cw = Math.round(cv2.clientWidth * r), ch = Math.round(cv2.clientHeight * r);
+  if (!cw || !ch) return;
+  if (cv2.width !== cw || cv2.height !== ch) { cv2.width = cw; cv2.height = ch; }
+  const p = people.pastor, keep = { x: p.x, face: p.face, walk: p.walk, arm: p.arm }, saved = { ctx, W, Hc, dpr };
+  const c = { ox: 0, oy: 0, s: 1, view: { pan: fr.pan, tilt: fr.tilt, lz: fr.lz } };
+  let m;
+  try {
+    ctx = cv2.getContext('2d'); W = cw; Hc = ch; dpr = r;
+    Object.assign(p, { x: fr.px, face: fr.face, walk: 0, arm: Math.sin(WT.f / WT_FPS * 1.6) * 0.3 });
+    render(WT.f / WT_FPS * 1000, c, true);
+    m = measure(c);
+    wtOverlay(c, m, st.show || [], r);
+  } finally { Object.assign(p, keep); ({ ctx, W, Hc, dpr } = saved); }
+  // the controller picture
+  const pad = $('wtPad'), on = new Set(fr.pad.b);
+  pad.querySelectorAll('.k').forEach((el) => el.classList.toggle('on', on.has(+el.dataset.b)));
+  const gy = invTilt ? fr.pad.ly : -fr.pad.ly; // what the stick's own axis reads
+  const big = (v) => (v ? Math.sign(v) * Math.max(0.55, Math.abs(v)) : 0); // even a gentle push shows which way
+  const nub = pad.querySelector('.nubL'); nub.setAttribute('transform', `translate(${big(fr.pad.lx) * 13} ${big(gy) * 13})`);
+  nub.classList.toggle('on', !!(fr.pad.lx || fr.pad.ly));
+  const use = [];
+  if (fr.pad.lx || fr.pad.ly) use.push('Left stick: ' + [fr.pad.ly ? (fr.pad.ly < 0 ? 'tilt down' : 'tilt up') : '', fr.pad.lx ? (fr.pad.lx < 0 ? 'pan left' : 'pan right') : ''].filter(Boolean).join(', '));
+  if (fr.pad.rt) use.push('RT: zoom in'); if (fr.pad.lt) use.push('LT: zoom out');
+  if (on.has(BTN.RB)) use.push('RB held: precision');
+  for (const n of st.press || []) if (n !== 'RB') use.push(n);
+  $('wtUse').textContent = use.join(' · ') || ' ';
+  const cc = $('wtCC'), line = VO.cc ? ccText(fr.si, (WT.f - WT.chapters[fr.si]) / WT_FPS, flip(st.say)) : '';
+  if (cc.dataset.t !== line) { cc.dataset.t = line; cc.firstChild.textContent = line; cc.hidden = !line; }
+  if ($('wtCap').dataset.si !== String(fr.si)) $('wtTxList').querySelectorAll('li').forEach((li, i) => li.classList.toggle('now', i === fr.si));
+  if ($('wtCap').dataset.si !== String(fr.si)) { $('wtCap').dataset.si = fr.si; $('wtCap').textContent = flip(st.say); }
+  $('wtZoom').textContent = Math.exp(fr.lz).toFixed(1) + '×';
+  $('wtShot').textContent = m.inFrame ? m.shot : '–';
+  $('wtPrec').hidden = !on.has(BTN.RB);
+  const n = WT.frames.length, pctDone = (WT.f / (n - 1)) * 100;
+  $('wtFill').style.width = pctDone + '%';
+  $('wtProg').setAttribute('aria-valuenow', Math.round(pctDone));
+  $('wtProg').setAttribute('aria-valuetext', `Step ${fr.si + 1} of ${WT.w.steps.length}`);
+  $('wtTime').textContent = mmss(WT.f / WT_FPS) + ' / ' + mmss(n / WT_FPS);
+  wtUi();
+}
+function wtOverlay(c, m, show, r) {
+  const thirds = show.includes('thirds');
+  ctx.save();
+  ctx.lineWidth = (thirds ? 2.5 : 1) * r; ctx.strokeStyle = thirds ? 'rgba(242,193,78,.9)' : 'rgba(255,255,255,.3)';
+  ctx.beginPath();
+  for (const f of [1 / 3, 2 / 3]) { ctx.moveTo(W * f, 0); ctx.lineTo(W * f, Hc); ctx.moveTo(0, Hc * f); ctx.lineTo(W, Hc * f); }
+  ctx.stroke();
+  const p = people.pastor, fs = Math.max(12, Math.min(20, W / r / 26)) * r;
+  ctx.font = `700 ${fs}px Barlow, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  if (thirds && m.inFrame) {
+    const ex = m.fx + (p.face * p.h * 0.068 * 0.6) / m.fw; // between the eyes, a little toward where he faces
+    ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 3 * r; ctx.beginPath(); ctx.arc(ex * W, m.eyeFromTop * Hc, 9 * r, 0, 7); ctx.stroke();
+  }
+  if (show.includes('headroom') && m.fx > -0.2 && m.fx < 1.2) {
+    const good = m.room > 0.03 && m.room < 0.16, cut = m.room <= 0.03;
+    const col = good ? '#34c759' : '#ff453a', label = cut ? (m.room < 0 ? 'Head cut off' : 'Too tight') : good ? 'Good headroom' : 'Too much headroom';
+    const x = clamp(m.fx * W + W * 0.13, 20 * r, W - 20 * r), y1 = clamp(m.room * Hc, 0, Hc);
+    ctx.strokeStyle = col; ctx.lineWidth = 3 * r;
+    ctx.beginPath();
+    if (m.room > 0) { ctx.moveTo(x - 9 * r, 2 * r); ctx.lineTo(x + 9 * r, 2 * r); ctx.moveTo(x, 2 * r); ctx.lineTo(x, y1); ctx.moveTo(x - 9 * r, y1); ctx.lineTo(x + 9 * r, y1); }
+    ctx.stroke();
+    ctx.setLineDash([6 * r, 5 * r]); ctx.lineWidth = 2 * r; ctx.beginPath(); ctx.moveTo(m.fx * W - W * 0.06, Math.max(y1, 1.5 * r)); ctx.lineTo(x, Math.max(y1, 1.5 * r)); ctx.stroke(); ctx.setLineDash([]);
+    const tw = ctx.measureText(label).width + 16 * r, ty = Math.max(y1 / 2, fs * 1.2), tx = x + tw + 14 * r > W ? x - tw - 10 * r : x + 10 * r;
+    ctx.fillStyle = 'rgba(0,0,0,.72)'; ctx.fillRect(tx, ty - fs * 0.75, tw, fs * 1.5);
+    ctx.fillStyle = col; ctx.fillText(label, tx + 8 * r, ty);
+  }
+  ctx.restore();
+}
+
 /* ---------- page controls ---------- */
 $('bGrid').onclick = () => { grid = !grid; $('bGrid').classList.toggle('on', grid); $('bGrid').setAttribute('aria-pressed', grid); };
 const bT = $('bTouch');
@@ -1678,7 +2029,7 @@ startDrill(DRILLS[0]);
 renderAll(); route(); acctInit();
 chip(null);
 requestAnimationFrame(frame);
-window.__ptzPractice = { get G() { return G; }, ACC, QUIZZES, totalXp, startQuiz, CAMS, people, measure, cam, S, P, startDrill: (id) => startDrill(DRILLS.find((d) => d.id === id)) };
+window.__ptzPractice = { get G() { return G; }, ACC, QUIZZES, totalXp, startQuiz, CAMS, people, measure, cam, S, P, startDrill: (id) => startDrill(DRILLS.find((d) => d.id === id)), get VO() { return VO; }, wtSeek: (s) => { if (WT) { WT.f = clamp(s * WT_FPS, 0, WT.frames.length - 1); wtDraw(); } }, get wtChapters() { return WT && WT.chapters.map((f) => f / WT_FPS); } };
 }
 </script>
 </body>
