@@ -398,7 +398,9 @@ What this means for you:
 
 - The director chooses your shot by looking at it in the **Preview** window. If it's moving, soft or badly framed there, they'll skip it.
 - A steady, well-framed shot on preview is the most useful thing you can give the director.
+- The director also adds **overlays** on top of the live picture from the lit-up TC1 deck: the logo, song words and sermon slides. Each one can fill the whole screen or sit in a smaller box over your shot (picture-in-picture).
 - During songs, the **lyrics box covers the lower-right corner** of the live picture. Keep faces and instruments out of that corner when lyrics are on.
+- If a box appears over your shot, that's the director's overlay, not a problem with your camera. You don't control it; keep your shot steady and frame around it.
 - When the director calls your camera ("ready Camera 3"), freeze your shot and let them take it.`
       },
       {

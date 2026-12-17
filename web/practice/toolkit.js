@@ -24,7 +24,7 @@ window.PTZ_TOOLKIT = [
 - Don't cut people off at a joint (ankles, knees, wrists).
 - Nothing blocking the face: mic stands, music stands.
 - Wide shots: keep the horizon level.
-- During songs with lyrics on, keep faces and instruments out of the **lower-right corner**: the lyrics box covers it.`
+- During songs with lyrics on, keep faces and instruments out of the **lower-right corner**: the lyrics box covers it. Overlays (logo, song words, slides) are added by the director; frame around them, don't worry about them.`
   },
   {
     id: 'smooth-moves',
