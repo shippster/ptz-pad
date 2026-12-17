@@ -1081,6 +1081,7 @@ const QUIZZES = [
     { q: 'Which setup lets two people each drive their own camera, with no switching?', o: ['1. Director', '2. One camera operator', '3. Two camera operators', '4. Director + camera operator'], a: 2, why: 'Two camera operators: each controller drives its own camera; preview, cut and Go live are off.' },
     { q: 'Which of these belongs to leads, not volunteers?', o: ['The Presets panel', 'Feel and connection', 'The camera list', 'The Command log'], a: 1, why: 'Camera settings, Feel and connection, TriCaster setup and Tracking PID control belong to leads.' },
     { q: 'How are our five cameras connected?', o: ['All five over NDI', '2 VISCA and 3 NDI', '3 VISCA and 2 NDI', 'All five over USB'], a: 1, why: 'Two VISCA cameras and three NDI cameras feed the TriCaster TC1.' },
+    { q: 'On the TC1 multiview, which window shows what\'s live on YouTube?', o: ['Top right, red: PROGRAM', 'Top left, green: PREVIEW', 'Your own camera\'s box', 'Whichever box is biggest'], a: 0, why: 'Program (red, top right) is the live output. Preview (green, top left) is the next shot.' },
   ] },
   { id: 'm6', name: 'Driving with the Xbox controller', qs: [
     { q: 'How do you zoom in?', o: ['RT', 'LT', 'RB', 'Y'], a: 0, why: 'RT zooms in and LT zooms out; trigger pressure sets the speed.' },
@@ -1100,6 +1101,8 @@ const QUIZZES = [
     { q: 'Why not watch the stream on your phone while you run a camera?', o: ['YouTube runs 10 to 30 seconds behind', 'It uses the church Wi-Fi', 'The phone shows preview only', 'It turns off tally'], a: 0, why: 'Watch LW Broadcaster and the TriCaster, which are live.' },
     { q: 'What\'s part of the pre-stream check?', o: ['Press a button on each controller so LW Broadcaster picks it up', 'Update LW Broadcaster', 'Save new presets', 'Change Feel and connection'], a: 0, why: 'Also choose the right setup and check every camera answers and tally shows.' },
     { q: 'What do you do after the stream?', o: ['Home the cameras, close LW Broadcaster, put controllers on chargers, note problems', 'Leave everything for next week', 'Unplug the cameras', 'Delete the presets'], a: 0, why: 'That leaves the booth ready for the next person.' },
+    { q: 'During a song with lyrics on screen, which part of your frame should you keep clear?', o: ['The lower-right corner', 'The top third', 'The center', 'The left edge'], a: 0, why: 'The lyrics box covers the lower-right corner of program, so keep faces and instruments out of it.' },
+    { q: 'Your camera starts moving and you are not touching the stick. What do you do?', o: ['Let go and don\'t fight it: the director may be driving it', 'Push the stick the other way to hold it', 'Restart LW Broadcaster', 'Recall a preset right away'], a: 0, why: 'The director can drive any camera from the joystick. Let go, then reframe off program once you have it back.' },
   ] },
   { id: 'm8', name: 'Auto-tracking and problems', qs: [
     { q: 'What does the first press of A do?', o: ['Starts a tracking preview; the camera stays still', 'Recalls preset 1', 'Starts following straight away', 'Goes live'], a: 0, why: 'You see the green comfort zone and a red box on the person it will follow.' },
@@ -1109,6 +1112,8 @@ const QUIZZES = [
     { q: 'Tracking is following the wrong person. What do you do?', o: ['Click the right person in the main monitor, or press L to unlock', 'Restart LW Broadcaster', 'Zoom out all the way', 'Unplug the camera'], a: 0, why: 'A click picks a new person; L unlocks.' },
     { q: 'The controller stops responding. First fix?', o: ['Reconnect it and press a button, or use the keyboard backup', 'Restart the TriCaster', 'Change TriCaster setup', 'Wait for the service to end'], a: 0, why: 'Press a button so LW Broadcaster picks it up; W A S D works meanwhile.' },
     { q: 'A camera won\'t move during the service. What do you do?', o: ['Tell the director, who cuts away; a lead checks its connection', 'Keep pressing the stick harder', 'Open camera settings and change its address', 'Press Update now'], a: 0, why: 'Get it off program first, then a lead checks NDI or VISCA.' },
+    { q: 'You\'ve tried the fixes and LW Broadcaster still isn\'t working. What\'s the last step?', o: ['Tell the director, then close LW Broadcaster and open it again', 'Restart the TriCaster', 'Stop the YouTube stream and start it again', 'Unplug the cameras'], a: 0, why: 'Closing LW Broadcaster doesn\'t stop the stream or affect the TC1. Cameras just can\'t move until it\'s back, so the director holds a steady shot.' },
+    { q: 'While tracking, the comfort zone turns amber and says re-centering. What is happening?', o: ['The camera is moving to bring the speaker back inside the zone', 'Tracking has lost the person', 'The camera is off program', 'The controller battery is low'], a: 0, why: 'Amber means the camera is re-centering; it turns green again once the speaker is back inside the comfort zone.' },
   ] },
 ];
 

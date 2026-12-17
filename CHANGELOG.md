@@ -3,6 +3,13 @@
 Each version's notes appear in the app's update notice and on the GitHub release.
 Write them for the people running the cameras: what changed and what they need to do.
 
+## 1.20.0 (2026-12-17)
+
+- **PTZ Pad is now LW Broadcaster.** Same app, new name on the window, the installer and the shortcuts. Your cameras, presets and settings carry over: nothing to set up again.
+- **Camera training button.** The top bar has a **Camera training** link that opens the volunteer course and practice camera (https://shippster.github.io/ptz-pad/practice/). The practice page never touches the real cameras, the TriCaster or YouTube.
+- **Back to LW Broadcaster.** In the training page, **← Back to LW Broadcaster** brings this app back to the front.
+- **To update:** install this version over the old one. If an old "PTZ Pad" shortcut is left behind, delete it and use the LW Broadcaster one.
+
 ## 1.19.0 (2026-12-06)
 
 - **Pick which controller is the director.** In **4. Director + camera operator**, the Controller 2 bar now has a **Make controller 2 the director** button. Click it and that controller becomes the director (it is then called controller 1), and the other becomes the camera operator.
