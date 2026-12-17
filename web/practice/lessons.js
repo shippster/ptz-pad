@@ -207,7 +207,7 @@ As a camera operator, LW Broadcaster and your controller are your main tools. Th
         title: 'Your station',
         body: `Here's where everything sits at the camera desk, from left to right:
 
-- **TriCaster control surface** (far left): the buttons, T-bar and joystick for the TC1. Leads and directors use it; camera operators leave it alone.
+- **TC1 control deck** (to your left, at the director's position): the big lit-up panel of buttons, T-bar and joystick is the TriCaster's control surface. It belongs to the **director**; camera operators don't touch it.
 - **Multiview monitor** (left screen): every camera at once, with preview (green) top left and program (red) top right. This is your viewfinder.
 - **LW Broadcaster** (right screen): the app that moves the cameras. The camera buttons run across the top, the big pad in the middle shows your stick, and presets, lens and auto-tracking are on the right.
 - **Xbox controllers** (on the desk): one for each person driving cameras. The keyboard and mouse are the backup.
@@ -388,7 +388,7 @@ What this means for you:
       },
       {
         title: 'What the director sees',
-        body: `The director works from the TriCaster's main screen. It shows every source at once, like your multiview, but arranged differently:
+        body: `The director's desk has the **TC1 control deck** (the large lit-up panel of buttons and the T-bar), the **Vaddio joystick** in front of it, and the TriCaster's main screen above. The director works from that screen. It shows every source at once, like your multiview, but arranged differently:
 
 - **Program** (red border, top right) is what's live, with **Preview** (green border) right underneath it.
 - Every camera, the lyrics (WordStation) and the pulpit input are tiled down the left side.

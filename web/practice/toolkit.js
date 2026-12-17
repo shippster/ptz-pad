@@ -83,7 +83,7 @@ A labeled screenshot will be added from the booth walkthrough.`
   {
     id: 'tc1',
     title: 'TriCaster TC1 at a glance',
-    body: `- The TriCaster TC1 is our video switcher. It takes all 5 cameras and sends one, the **program** shot, to YouTube.
+    body: `- The TriCaster TC1 is our video switcher. Its control deck (the large lit-up panel of buttons and T-bar) is at the **director's** desk, with the Vaddio joystick in front of it. It takes all 5 cameras and sends one, the **program** shot, to YouTube.
 - **Program** = live. **Preview** = lined up next.
 - Camera operators don't need to touch the TriCaster: LW Broadcaster shows its tally.
 - The director can switch from LW Broadcaster (LB + D-pad) or the TriCaster itself.
