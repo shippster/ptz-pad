@@ -1,5 +1,5 @@
 // Camera volunteer course: lesson text for the training page's Lessons tab.
-// Matches LW Broadcaster 1.19.0. Owned by the course thread; the page code only reads it.
+// Matches LW Broadcaster 1.20.0. Owned by the course thread; the page code only reads it.
 // Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
 window.PTZ_LESSONS = [
   {
@@ -242,6 +242,30 @@ Both are made by Vaddio, so they look and move alike. At full zoom even a tiny s
 - If Windows or macOS asks about network access, a lead will have already allowed it; if you see the question, ask a lead.
 - Check every camera in the camera list answers. If one shows a problem, tell a lead before the service.
 - Press any button on your Xbox controller so LW Broadcaster picks it up.`
+      },
+      {
+        title: 'Nine sources, five cameras',
+        body: `Across the top of LW Broadcaster is a row of **sources**: everything the director can put on screen. There are nine, but only five are cameras you drive.
+
+**Cameras (yours to move):**
+
+- **1 - Camera 1** and **2 - Camera 2**: VISCA over IP
+- **3 - Camera 3**, **4 - Camera 4** and **5 - Camera 5**: NDI PTZ
+
+**Director's sources (not cameras):**
+
+- **6 - WordStation**: song words and slides on a background
+- **7 - Pulpit**: **[confirm: what this shows]**
+- **8 - Singing Words**: **[confirm: song words in a smaller box over a camera shot?]**
+- **9th source**: **[confirm: name and what it shows]**
+
+The director picks these from the TC1 deck, just like a camera. They show the same red (live) and green (preview) tally, so you'll sometimes see one of them on program instead of your camera.
+
+What this means for you:
+
+- When a director's source is live, **no camera is on program**. That's a great moment to reset or reframe your shot.
+- Pressing D-pad left or right steps through **your cameras**. Don't try to move or reframe the director's sources; they aren't cameras.
+- The dashed **Camera 6** button at the end of the row is the **pop-up camera** (Xbox button or LB + RB), covered in Module 6. It isn't a sixth stage camera.`
       },
       {
         title: 'The four setups',

@@ -1,5 +1,5 @@
 // Camera volunteer toolkit: quick-reference cards for the booth.
-// Matches LW Broadcaster 1.19.0. Owned by the course thread; the page code only reads it.
+// Matches LW Broadcaster 1.20.0. Owned by the course thread; the page code only reads it.
 // Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
 window.PTZ_TOOLKIT = [
   {
@@ -40,7 +40,14 @@ window.PTZ_TOOLKIT = [
   {
     id: 'camera-map',
     title: 'Camera and preset map',
-    body: `We have **5 PTZ cameras**, all feeding the TriCaster TC1. **Cameras 1 and 2** are controlled over VISCA; **Cameras 3, 4 and 5** over NDI. The camera list in LW Broadcaster also shows 6-WordStation (lyrics) and 7-Pulpit.
+    body: `We have **5 PTZ cameras**, all feeding the TriCaster TC1. **Cameras 1 and 2** are controlled over VISCA; **Cameras 3, 4 and 5** over NDI. LW Broadcaster shows **nine sources**; only 1 to 5 are cameras. The rest belong to the director:
+
+- **6 - WordStation:** song words and slides.
+- **7 - Pulpit:** [confirm].
+- **8 - Singing Words:** [confirm].
+- **9th source:** [confirm].
+
+When a director's source is live, no camera is on program: a good moment to reframe.
 
 From one multiview photo (confirm with your lead):
 
@@ -57,7 +64,7 @@ Preset buttons: **RB + A** = 1, **B** = 2, **X** = 3, **Y** = 4, **LB + A / B / 
   {
     id: 'ptz-pad-screen',
     title: 'LW Broadcaster screen guide',
-    body: `- **Top:** the four setups (1. Director, 2. One camera operator, 3. Two camera operators, 4. Director + camera operator), the version number and Check for updates.
+    body: `- **Top:** the four setups (1. Director, 2. One camera operator, 3. Two camera operators, 4. Director + camera operator), the version number, Check for updates, and **Camera training**, which opens this course (it never touches the real cameras).
 - **Camera list:** red = live on program, green = on preview. Your camera gets an ON AIR frame when live.
 - **Main monitor:** the selected camera's picture; also shows auto-tracking boxes.
 - **Presets panel:** saved shots for the selected camera.
