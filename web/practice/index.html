@@ -228,7 +228,21 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:#20242b;border:1px
 .acts button{min-height:36px;padding:0 10px;font-size:14px}
 .acts button.keyshow{background:#2b2615;border-color:var(--gold);color:var(--gold);user-select:all}
 /* video walkthroughs in lessons */
-.wtcc{position:absolute;left:4%;right:4%;bottom:38px;text-align:center;pointer-events:none}
+.wttx{margin:10px 0 0;border-top:1px solid var(--line);padding-top:6px}
+.wttx summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;list-style:none}
+.wttx summary::-webkit-details-marker{display:none}
+.wttx summary::before{content:"▸";color:var(--gold);transition:transform .2s}
+.wttx[open] summary::before{transform:rotate(90deg)}
+.wttx summary::after{content:"Show";margin-left:auto;font-size:14px;color:var(--dim);font-weight:500}
+.wttx[open] summary::after{content:"Hide"}
+.wttx ol{margin:4px 0 4px;padding-left:24px}
+.lesson .wttx li{margin:0 0 4px;font-size:17px}
+.wttx li button{all:unset;cursor:pointer;line-height:1.5;padding:4px 0;display:block}
+.wttx li button:hover{color:var(--gold)}
+.wttx li button:focus-visible{outline:3px solid #8fc7ff;outline-offset:2px;border-radius:4px}
+.wttx li.now button{color:var(--gold)}
+
+.wtcc{text-wrap:balance;position:absolute;left:4%;right:4%;bottom:38px;text-align:center;pointer-events:none}
 .wtcc span{display:inline;background:rgba(0,0,0,.8);color:#fff;font:600 clamp(16px,2.6vw,22px)/1.35 Barlow,sans-serif;padding:2px 8px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .wtbar .cc{font:700 14px Barlow,sans-serif;letter-spacing:.04em}
 .wtnovo{margin:8px 0 0}
@@ -1795,12 +1809,13 @@ function wtHtml(id) {
         <div class="wtpad" id="wtPad"></div>
         <p class="wtuse" id="wtUse"></p>
       </div>
+      <details class="wttx" id="wtTx"><summary>Read the transcript</summary><ol id="wtTxList"></ol></details>
     </div>
   </div>`;
 }
 const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function wtMount(id) {
-  const was = WT && WT.id === id ? { f: WT.f, playing: WT.playing } : null; // a re-render keeps the video's place
+  const was = WT && WT.id === id ? { f: WT.f, playing: WT.playing, tx: $('wtTx') && $('wtTx').open } : null; // a re-render keeps the video's place
   wtStop();
   const box = $('wt'); if (!box) return;
   const w = WALKS[id], built = wtBuild(w), n = built.frames.length;
@@ -1814,6 +1829,10 @@ function wtMount(id) {
   const chap = () => { let k = 0; built.chapters.forEach((f, i) => { if (WT.f >= f) k = i; }); return k; };
   const toggle = () => { if (WT.playing) wtPause(); else { if (WT.f >= n - 1) WT.f = 0; wtPlay(); } };
   $('wtPlay').onclick = toggle; $('wtBig').onclick = toggle;
+  const tx = $('wtTxList'); // the full transcript, one line a step; a tap on a line jumps the video there
+  tx.innerHTML = w.steps.map((s, i) => `<li><button type="button" data-k="${i}">${esc(flip(s.say))}</button></li>`).join('');
+  tx.querySelectorAll('button').forEach((b) => (b.onclick = () => { seek(built.chapters[+b.dataset.k]); $('wt').scrollIntoView({ block: 'start', behavior: 'smooth' }); }));
+  if (was && was.tx) $('wtTx').open = true;
   const vb = $('wtVoice');
   const showVo = () => { vb.textContent = VO.on ? '🔊' : '🔇'; vb.setAttribute('aria-pressed', VO.on); vb.setAttribute('aria-label', VO.on ? 'Narration on' : 'Narration off'); };
   if (!canSpeak()) vb.hidden = true;
@@ -1951,6 +1970,7 @@ function wtDraw(now = performance.now()) {
   $('wtUse').textContent = use.join(' · ') || ' ';
   const cc = $('wtCC'), line = VO.cc ? ccText(fr.si, (WT.f - WT.chapters[fr.si]) / WT_FPS, flip(st.say)) : '';
   if (cc.dataset.t !== line) { cc.dataset.t = line; cc.firstChild.textContent = line; cc.hidden = !line; }
+  if ($('wtCap').dataset.si !== String(fr.si)) $('wtTxList').querySelectorAll('li').forEach((li, i) => li.classList.toggle('now', i === fr.si));
   if ($('wtCap').dataset.si !== String(fr.si)) { $('wtCap').dataset.si = fr.si; $('wtCap').textContent = flip(st.say); }
   $('wtZoom').textContent = Math.exp(fr.lz).toFixed(1) + '×';
   $('wtShot').textContent = m.inFrame ? m.shot : '–';
