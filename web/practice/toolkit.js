@@ -81,6 +81,17 @@ A labeled screenshot will be added from the booth walkthrough.`
 - **Red on your box:** hands still. **Green:** get the shot framed and steady now.`
   },
   {
+    id: 'camera-types',
+    title: 'Our cameras: VISCA, NDI and models',
+    body: `- **VISCA (over IP):** a command language for PTZ cameras. Carries **instructions only** over the network; the picture goes on a separate video cable.
+- **NDI:** sends **picture, sound and control together** over one network cable.
+- **Cameras 1 and 2:** Vaddio RoboSHOT 40 UHD, VISCA over IP. 4K, 20x optical zoom, up to 30x at 4K and 40x at HD.
+- **Cameras 3, 4 and 5:** Vaddio RoboSHOT 30E NDI, NDI. HD 1080p60, 20x optical zoom plus 10x image zoom.
+- **VISCA camera won't move but the picture is fine:** command link problem. Tell your lead.
+- **NDI camera loses picture and control together:** network problem. Tell your lead.
+- Zoomed in tight? Hold **RB** for precision: small pushes make big moves.`
+  },
+  {
     id: 'tc1',
     title: 'TriCaster TC1 at a glance',
     body: `- The TriCaster TC1 is our video switcher. Its control deck (the large lit-up panel of buttons and T-bar) is at the **director's** desk, with the Vaddio joystick in front of it. It takes all 5 cameras and sends one, the **program** shot, to YouTube.
@@ -180,7 +191,8 @@ Stay calm. Viewers forgive a cut to wide; they notice panic.`
 - **Cut / auto transition:** an instant switch / a short fade.
 - **Auto-tracking:** LW Broadcaster following a speaker on its own.
 - **Comfort zone:** where auto-tracking keeps the speaker in the frame.
-- **NDI / VISCA:** two ways LW Broadcaster talks to cameras.
+- **VISCA:** a command language that tells PTZ cameras how to move. **VISCA over IP** sends it over the network.
+- **NDI:** a way to send video, sound and camera control together over the network.
 - **TriCaster TC1:** our video switcher.
 - **LW Broadcaster:** our app for driving cameras with Xbox controllers.`
   }

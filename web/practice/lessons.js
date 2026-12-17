@@ -218,6 +218,25 @@ As a camera operator, LW Broadcaster and your controller are your main tools. Th
 Along the top of LW Broadcaster are three status lights. Before every service, all three should be green: **controller connected**, **TriCaster connected** and **bridge ready**. If one isn't, tell your lead.`
       },
       {
+        title: 'Our cameras: VISCA and NDI',
+        body: `LW Broadcaster talks to our cameras in two different "languages". You'll see them in the camera list under each camera's name.
+
+- **VISCA** is a command language for PTZ cameras, first made by Sony and now used by many brands. It only carries **instructions**: pan left, zoom in, go to preset 3. **VISCA over IP** means those instructions travel over the network. The camera's picture travels separately, on its own video cable to the TriCaster.
+- **NDI** (Network Device Interface) is a way to send **video, audio and camera control together** over the network, made by NewTek, now part of Vizrt (the TriCaster company). One network cable carries the picture to the TriCaster and the commands from LW Broadcaster.
+
+Why it matters to you: the cameras move the same either way. But when something goes wrong, the fix is different, so tell your lead which kind of camera it is.
+
+- **VISCA camera:** picture is fine but the camera won't move? The command link has a problem.
+- **NDI camera:** picture and control usually drop together, because they share one connection.
+
+**Our two camera models**
+
+- **Cameras 1 and 2: Vaddio RoboSHOT 40 UHD** (VISCA over IP). A 4K camera with a 20x optical zoom that reaches 30x at 4K and 40x at HD. That long reach is why Camera 1 can cover the whole stage and still get a tight shot of the preacher from the back of the room.
+- **Cameras 3, 4 and 5: Vaddio RoboSHOT 30E NDI** (NDI). An HD camera (1080p at 60 frames a second) with a 20x optical zoom plus 10x more from image processing.
+
+Both are made by Vaddio, so they look and move alike. At full zoom even a tiny stick push is a big move, so use precision mode (hold RB) whenever you're zoomed in tight.`
+      },
+      {
         title: 'Opening LW Broadcaster',
         body: `- Open LW Broadcaster from its icon on the booth computer.
 - If Windows or macOS asks about network access, a lead will have already allowed it; if you see the question, ask a lead.
