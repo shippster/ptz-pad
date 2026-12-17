@@ -105,7 +105,8 @@ A labeled screenshot will be added from the booth walkthrough.`
 - **Program** = live. **Preview** = lined up next.
 - Camera operators don't need to touch the TriCaster: LW Broadcaster shows its tally.
 - The director can switch from LW Broadcaster (LB + D-pad) or the TriCaster itself.
-- **Leads only:** everything else on the TriCaster, including starting and ending the stream.
+- **The stream (director):** click **STREAM** at the top of the TriCaster screen to start; it turns **blue** with a running timer. Click it again to stop at the end. The gear next to it is stream setup, for leads.
+- **Leads only:** everything else on the TriCaster.
 
 A labeled screenshot will be added from the booth walkthrough.`
   },

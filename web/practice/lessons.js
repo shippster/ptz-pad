@@ -457,6 +457,8 @@ What this means for you:
 - **Hold LB + D-pad right:** auto transition (a short fade).
 - **Menu:** go live with the selected camera.
 
+**Starting and stopping the stream:** on the TriCaster's screen, click the **STREAM** button at the top (between EXPORT and RECORD / REPLAY) once to go live on YouTube. It turns **blue** and a timer runs under it while we're streaming. Click it once more at the end of the service to stop. Leave the gear icon next to it alone; that's stream setup, for leads.
+
 Use mostly cuts, especially during music. Keep fades short. Know the service plan and think one shot ahead. When in doubt, go to the wide safe shot.`
       },
       {
