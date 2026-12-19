@@ -2,12 +2,15 @@ rules_version = '2';
 // Access rules for practice-camera accounts (web/practice/). Publish them in the Firebase
 // console under Firestore Database > Rules, or with: npx firebase-tools deploy --only firestore:rules
 //
-// An account is a nickname and a secret training key. Nothing else about a person is stored:
-//   volunteers/{uid}        nickname, role (volunteer or lead), approved, created
+// Volunteers sign in with Google or an email and password (Firebase Authentication keeps the
+// email; nothing here stores it), then pick a nickname. Older accounts sign in with a nickname
+// and a training key, and can add Google or an email to the same account. Stored here:
+//   volunteers/{uid}        nickname, handle, role (volunteer or lead), approved, created
 //   progress/{uid}          best result per quiz and medal per drill
 //   events/{uid}/log/{id}   one entry per quiz attempt or drill medal
 //   signoffs/{uid}          a lead's sign-off after three services
-//   keys/{uid}              the training key, so a lead can help someone who lost theirs
+//   keys/{uid}              an older account's training key, so a lead can help someone who lost
+//                           theirs; the volunteer deletes it when they set their own password
 //   board/{uid}             leaderboard entry: nickname and XP only, for approved volunteers
 // Each person reads and writes only their own records. Leads read everyone's, approve accounts,
 // make other leads, record sign-offs and look up a lost training key. Nobody can make themselves
@@ -67,7 +70,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['key'])
         && request.resource.data.key is string
         && request.resource.data.key.size() >= 8 && request.resource.data.key.size() <= 64;
-      allow delete: if isLead();
+      allow delete: if isSelf(uid) || isLead();
     }
 
     // The leaderboard: any signed-in volunteer can read it; each approved volunteer writes

@@ -63,7 +63,9 @@ The web version includes a practice camera at https://shippster.github.io/ptz-pa
 
 ### Practice camera accounts
 
-Volunteers can save their progress to an account, so it follows them between devices and leads can see it. An account is a nickname and a training key the page makes up (four words and a number). Nothing else is asked for or stored: no email, phone or last name. Leads approve accounts, see each volunteer's level, quizzes and drill medals, look up a lost training key, and record the sign-off after three supervised services; nobody can make themselves a lead or sign themselves off. Each key is saved where only its volunteer and leads can read it, so anyone with a lead account can sign in as any volunteer: give the lead role only to people you trust with that.
+Volunteers can save their progress to an account, so it follows them between devices and leads can see it. They sign in with Google or with their own email and password (with a "Forgot password?" reset email), then pick a nickname, which can be a gamer tag. The email stays in Firebase Authentication: the course doesn't store it, and leads and the leaderboard see only the nickname and training results. (Whoever owns the Firebase project can see sign-in emails under Authentication, Users.) Leads approve accounts, see each volunteer's level, quizzes and drill medals, and record the sign-off after three supervised services; nobody can make themselves a lead or sign themselves off.
+
+Accounts made before December 20, 2026 sign in with a nickname and a training key the page made up. They still work, and the Progress tab offers to add Google or an email to the same account, so the nickname, XP and progress stay. Their key is saved where only its volunteer and leads can read it, so a lead can look up a lost one (and so a lead could sign in as that volunteer); it's deleted when the volunteer sets their own password.
 
 The trophy button opens a leaderboard of nickname, level and XP. Only signed-in volunteers can see it, and only approved accounts (and leads) appear on it. Each person writes their own entry, so the rules check it uses their account nickname and an XP in the course's range. After changing `accounts/firestore.rules`, publish the new rules in the Firebase console (Firestore Database > Rules).
 
@@ -71,10 +73,10 @@ Accounts use a free Firebase project and stay off until it's set up:
 
 1. In the [Firebase console](https://console.firebase.google.com/), signed in with a church Google account, create a project. Add a second owner under Project settings, Users and permissions.
 2. Add a web app (the </> button) and copy its config.
-3. Under Authentication, Sign-in method, turn on **Email/Password**. (Accounts use a made-up sign-in address, nickname@ptz-pad.invalid, that can't receive mail.) Under Authentication, Settings, Authorized domains, add `shippster.github.io`.
+3. Under Authentication, Sign-in method, turn on **Email/Password** and **Google** (pick a support email for Google). Under Authentication, Settings, Authorized domains, add `shippster.github.io`.
 4. Create a Firestore database, then replace its rules with `accounts/firestore.rules` and publish.
 5. Paste the config into `web/practice/firebase-config.js` and publish the web version.
-6. Open the practice camera, create your own account on the Progress tab, then in Firestore, `volunteers`, your document, set `role` to `lead`. Reload: a Leads tab appears, and from there you can make other leads.
+6. Open the practice camera, sign in on the Progress tab and pick a nickname, then in Firestore, `volunteers`, your document, set `role` to `lead`. Reload: a Leads tab appears, and from there you can make other leads.
 
 To test the rules: in `accounts/`, run `npm i --no-save firebase@13 @firebase/rules-unit-testing@6 firebase-tools@15`, then `npx firebase-tools emulators:exec --only firestore --project demo-ptz-pad "node test-rules.mjs"`.
 
