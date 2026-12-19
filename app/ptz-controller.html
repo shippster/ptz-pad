@@ -758,6 +758,7 @@ h2{font-size:16px;margin:0}
       <tr><td>Controller 1 (director)</td><td>Everything in Director mode: move its camera, <b>LB + D-pad up</b> preview, <b>LB + D-pad down / right</b> cut / auto, <b>Menu</b> go live, and the pop-up camera. The dashboard’s Preview, Cut and Go live buttons work too.</td></tr>
       <tr><td>Hold LB + D-pad left</td><td>Director: put <b>controller 2’s camera</b> on preview, then LB + D-pad down (cut) or right (auto) to take it.</td></tr>
       <tr><td>Controller 2 (camera operator)</td><td>Moves its own camera with the same layout. Preview, cut, auto and Go live are off on it; it buzzes if pressed.</td></tr>
+      <tr><td>Director takes a camera</td><td>The director’s D-pad left / right (or a click on the camera strip) can go onto <b>controller 2’s camera</b>. The director takes it over: controller 2 buzzes and pauses on that camera until the director picks another one, then has it back. Controller 2 can press D-pad left / right to move to a different camera meanwhile. To share instead, see Feel and connection, <b>Each controller’s own settings</b>.</td></tr>
       <tr><td>Pick the director</td><td>In the Controller 2 bar, click <b>Make controller 2 the director</b>, or on the controller that should direct, <b>hold View and press LB + RB</b>. It becomes controller 1 (the director) and buzzes long. Each person keeps the camera they were on; only the roles change.</td></tr>
       <tr><td>Who is who?</td><td>The first controller pressed starts as the director. <b>Buzz it</b> rumbles the camera operator’s controller.</td></tr>
     </table>
@@ -816,6 +817,7 @@ h2{font-size:16px;margin:0}
         <label class="check"><input type="checkbox" id="sInvTilt2"> Invert tilt (push up to tilt down)</label>
         <label class="f"><span>Presets</span><select id="sPresets2"><option value="0">Set 1: camera presets 1 to 8</option><option value="1">Set 2: camera presets 9 to 16</option></select></label>
       </div>
+      <label class="f" style="margin-top:6px"><span>Director + camera operator: when the director goes onto controller 2’s camera</span><select id="sDirTake"><option value="take">The director takes it over (controller 2 pauses until the director moves on)</option><option value="share">Both share it (whichever controller is pushing moves it)</option></select></label>
       <p class="hint" id="ctlPrefsHint" style="margin:4px 0 0">Each controller saves and recalls its own 8 presets on every camera. Pick the same set on both to share them. These follow the person: <b>Swap 1 and 2</b> and <b>Make controller 2 the director</b> move them with the controller.</p>
     </fieldset>
     <label class="check"><input type="checkbox" id="sInvFocus"> Swap focus direction</label>
@@ -867,7 +869,7 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 const MIN_MOVE = 1 / 24;
 const mapSpeed = (v, top) => (!v || top <= 0 ? 0 : Math.sign(v) * (Math.min(MIN_MOVE, top) + Math.max(0, top - MIN_MOVE) * Math.min(1, Math.abs(v))));
 const uid = () => Math.random().toString(36).slice(2, 9);
-const APP_VERSION = '1.21.0'; // keep in step with package.json "version"
+const APP_VERSION = '1.22.0'; // keep in step with package.json "version"
 document.getElementById('appVersion').textContent = 'v' + APP_VERSION;
 document.title = `LW Broadcaster ${APP_VERSION}`;
 // Present when running inside the LW Broadcaster desktop app (built-in bridge).
@@ -1044,7 +1046,7 @@ const MODES = ['director', 'operator', 'two', 'dirop'];
 const DEFAULT_SETTINGS = { deadzone: 0.12, triggerDz: 0.08,
   tc: { on: false, ip: '', user: '', pass: '', follow: 'preview', protectDir: 'normal', protectOp: 'slow', mode: 'take', confirm: false, pick: true },
   track: { v: 2, framing: 'medium', shots: {}, fps: 20, autoZoom: true, speed: 0.3, smooth: 0.6, zone: 0.1, lost: 'hold', search: 'zoom', lostPreset: 1, lostAfter: 5, tune: 0, precision: 'rb', missFrames: 10, holdMatch: 0.6,
-    pid: { manual: false, kp: 1.1, ki: 0, kd: 0.33, settle: 0.5, brake: 3, maxPan: 0.19, maxTilt: 0.15, accel: 0.36, delay: 300, easeIn: 1.2, easeOut: 1 } }, expo: 1.7, precision: 0.3, maxSpeed: 0.7, invertTilt: false, invertFocus: false, presetSet: 0, rumble: true, bridge: 'http://localhost:8787' };
+    pid: { manual: false, kp: 1.1, ki: 0, kd: 0.33, settle: 0.5, brake: 3, maxPan: 0.19, maxTilt: 0.15, accel: 0.36, delay: 300, easeIn: 1.2, easeOut: 1 } }, expo: 1.7, precision: 0.3, maxSpeed: 0.7, invertTilt: false, invertFocus: false, presetSet: 0, dirTakeover: 'take', rumble: true, bridge: 'http://localhost:8787' };
 const state = { cams: [], activeId: null, settings: { ...DEFAULT_SETTINGS } };
 const STORE_KEY = 'ptzpad.v1';
 try {
@@ -1155,6 +1157,11 @@ const canSwitch = () => appMode() === 'director' || appMode() === 'dirop';
 const twoOps = () => appMode() === 'two' || appMode() === 'dirop';
 const op2Cam = () => (twoOps() && OP2.padIndex != null ? op2Chosen() : null);
 const op2Live = () => !!op2Cam();
+/* 1.22: in Director + camera operator, the director can go onto controller 2's camera. By default
+   the director takes it over: controller 2 stays on that camera but its sticks and buttons pause
+   (except D-pad left / right, to pick another camera) until the director moves on, then it gets the
+   camera back. "Share" keeps the old behavior: whichever controller is pushing moves it. */
+const op2Locked = () => appMode() === 'dirop' && state.settings.dirTakeover !== 'share' && !!op2Cam() && op2Cam().id === state.activeId;
 const heldBy2 = (c) => !!(c && op2Live() && c.id === op2Set().camId);
 
 /* ================= logging ================= */
@@ -1582,11 +1589,18 @@ function selectCam(id) {
   if (sc && canSwitch() && tcOn() && state.settings.tc.pick && !TC.followSwitch && tcIn(sc) && !(TC.ok && (TC.pvw.has(tcIn(sc)) || TC.pgm.has(tcIn(sc))))) tcShortcut('main_b_row_named_input', `input${tcIn(sc)}`);
   renderTc();
   const c = activeCam();
-  if (c) { log(`Now controlling ${c.name}`); rumble(0.35, 80); }
+  if (c && op2Locked()) {
+    log(`Director took over ${c.name} from controller 2. Controller 2 gets it back when the director picks another camera.`, 'ok');
+    rumble(0.35, 80);
+    const gp2 = getPad2(); try { gp2?.vibrationActuator?.playEffect?.('dual-rumble', { duration: 300, strongMagnitude: 0.6, weakMagnitude: 0.4 }); } catch (e) {}
+    renderOp2();
+  } else if (c) { log(`Now controlling ${c.name}`); rumble(0.35, 80); }
+  if (prev && prev !== c && appMode() === 'dirop' && heldBy2(prev)) { log(`Controller 2 has ${prev.name} again.`); renderOp2(); }
 }
 function stepCam(d) {
-  // The pop-up camera isn't in the D-pad rotation, nor is the camera controller 2 is driving.
-  const list = stripCams().filter((c) => c.id === state.activeId || !heldBy2(c));
+  // The pop-up camera isn't in the D-pad rotation. Controller 2's camera is skipped, except for the
+  // director (Director + camera operator), who can go onto it and take it over.
+  const list = stripCams().filter((c) => c.id === state.activeId || !heldBy2(c) || appMode() === 'dirop');
   if (!list.length) return;
   const i = list.findIndex((c) => c.id === state.activeId);
   selectCam(list[(i < 0 ? (d > 0 ? -1 : 0) : i + d + list.length) % list.length].id);
@@ -1834,6 +1848,16 @@ function handleButtons2(gp, cam) {
   // Director + camera operator: hold View and press LB + RB to make this controller the director.
   if (appMode() === 'dirop' && b[8] && b[4] && b[5] && (edge(4) || edge(5))) { makeDirector2(); return; }
   if (!cam) { if (edge(14)) stepCam2(-1); if (edge(15)) stepCam2(1); return; }
+  if (op2Locked()) { // the director has this camera: only picking another camera works
+    if (edge(14)) stepCam2(-1);
+    else if (edge(15)) stepCam2(1);
+    else if (b.some((x, i) => x && !prev[i]) && performance.now() - (OP2.lockNote || 0) > 3000) {
+      OP2.lockNote = performance.now();
+      log(`Controller 2: the director has ${cam.name}. D-pad left / right picks another camera.`, 'err');
+      rumble(0.6, 250, cam);
+    }
+    return;
+  }
   const save = b[8], bank = b[4] ? 4 : 0, pset = op2Set().presetSet;
   const p2 = (n) => presetFor(cam, n, save, false, pset, 'Controller 2');
   if (edge(0)) { if (b[4]) p2(5); else if (b[5]) p2(1); else trackA(cam); }
@@ -1961,7 +1985,7 @@ setInterval(() => {
     if (cam === active || cam === c2) {
       // Controller 1 drives the selected camera, controller 2 drives its own; each is
       // worked out here in the same tick, so both cameras move at once.
-      const vw = cam === active ? (cam === c2 ? mergeViews(view, OP2.view) : view) : OP2.view;
+      const vw = cam === active ? (cam === c2 && !op2Locked() ? mergeViews(view, OP2.view) : view) : OP2.view;
       // Your sticks always win: pan/tilt and zoom are taken over separately.
       const manualPT = !!(vw.sp.pan || vw.sp.tilt), manualZ = !!vw.sp.zoom;
       if (lim < 1 && (manualPT || manualZ)) noteLiveLimit(cam, lim);
@@ -3093,6 +3117,7 @@ function renderOp2() {
   const shared = connected && c && c.id === state.activeId;
   note.hidden = !(shared || (connected && !c));
   note.textContent = !c ? 'Pick a camera for controller 2 (buttons above, or D-pad left / right on it).'
+    : op2Locked() ? `The director has taken over ${c.name}. Controller 2 gets it back when the director picks another camera, or press D-pad left / right on controller 2 to pick a different one.`
     : stripCams().length < 2 ? `Only one camera is set up, so both controllers drive ${c.name}. Add another camera to give controller 2 its own.`
     : `Both controllers are on ${c.name}. Pick another camera for one of them.`;
   OP2.shown = '';
@@ -3101,7 +3126,7 @@ function drawOp2() {
   if (OP2.padIndex == null || !twoOps()) return;
   const v = OP2.sent || OP2.view || IDLE, c = op2Chosen();
   const tr = c && trackers.get(c.id), air = camAir(c);
-  const st = [OP2.prec ? 'Precision' : '', tr && !tr.viewOnly ? (tr.staged ? 'Tracking preview' : tr.overridden ? 'Tracking paused' : 'Auto-tracking') : '', air === 'pgm' ? 'ON AIR' : air === 'pvw' ? 'PREVIEW' : ''].filter(Boolean).join(' · ');
+  const st = [op2Locked() ? 'Director has it' : '', OP2.prec ? 'Precision' : '', tr && !tr.viewOnly ? (tr.staged ? 'Tracking preview' : tr.overridden ? 'Tracking paused' : 'Auto-tracking') : '', air === 'pgm' ? 'ON AIR' : air === 'pvw' ? 'PREVIEW' : ''].filter(Boolean).join(' · ');
   const key = [pct(v.pan), pct(v.tilt), pct(v.zoom), st].join('|');
   if (key === OP2.shown) return;
   OP2.shown = key;
@@ -3805,6 +3830,8 @@ $('sInvTilt2').onchange = () => { op2Set().invertTilt = $('sInvTilt2').checked; 
 $('sPresets1').onchange = () => { state.settings.presetSet = Number($('sPresets1').value); persist(); log(`Controller 1 presets: ${setLabel(state.settings.presetSet)}.`); };
 $('sPresets2').onchange = () => { op2Set().presetSet = Number($('sPresets2').value); persist(); renderOp2(); log(`Controller 2 presets: ${setLabel(op2Set().presetSet)}.`); };
 renderCtlPrefs();
+$('sDirTake').value = state.settings.dirTakeover === 'share' ? 'share' : 'take';
+$('sDirTake').onchange = () => { state.settings.dirTakeover = $('sDirTake').value; persist(); renderOp2(); renderCams(); };
 for (const [id, key] of [['sInvFocus', 'invertFocus'], ['sRumble', 'rumble']]) {
   $(id).checked = !!state.settings[key];
   $(id).onchange = () => { state.settings[key] = $(id).checked; persist(); };

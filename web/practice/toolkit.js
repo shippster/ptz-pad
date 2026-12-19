@@ -169,6 +169,7 @@ A labeled screenshot will be added from the booth walkthrough.`
 - **LB + D-pad right:** auto transition
 - **Menu:** go live
 - **LB + D-pad left (setup 4):** preview controller 2's camera
+- **D-pad left / right onto controller 2's camera (setup 4):** take it over; controller 2 pauses until the director moves on
 - **Hold View + LB + RB (setup 4):** make this controller the director
 
 **Pop-up camera:** Xbox button, or LB + RB.
@@ -191,7 +192,9 @@ A labeled screenshot will be added from the booth walkthrough.`
 
 **Not controller 2's:** presets 1 to 8 and the settings panels. If a lead sets Controller 2's Presets to **Set 1**, it shares controller 1's shots: recall only.
 
-**Swap 1 and 2** and **Make controller 2 the director** move each person's presets, Invert tilt and max speed with their controller.`
+**Swap 1 and 2** and **Make controller 2 the director** move each person's presets, Invert tilt and max speed with their controller.
+
+**Director takes your camera (setup 4):** controller 2 buzzes and pauses; the bar says **Director has it**. Let go. It's yours again when the director moves on, or press D-pad left / right to pick another camera.`
   },
   {
     id: 'checklist',
