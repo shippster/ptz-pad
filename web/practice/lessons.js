@@ -1,5 +1,5 @@
 // Camera volunteer course: lesson text for the training page's Lessons tab.
-// Matches LW Broadcaster 1.20.0. Owned by the course thread; the page code only reads it.
+// Matches LW Broadcaster 1.21.0. Owned by the course thread; the page code only reads it.
 // Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
 window.PTZ_LESSONS = [
   {
@@ -282,6 +282,7 @@ Your lead will tell you which setup we're using for your role. LW Broadcaster re
         title: 'Reading the screen',
         body: `- **Camera buttons and tally:** red is live on program, green is on preview. The camera you're controlling has an ON AIR frame when it's live.
 - **Presets panel:** the saved shots for the selected camera.
+- **Controller 2 bar** (setups 3 and 4): shows which presets controller 2 uses and whether its tilt is inverted.
 - **Lens and position:** where the camera is pointed and how far it's zoomed.
 - **Auto-tracking panel:** used in Module 8.
 - **Command log:** what LW Broadcaster has been sending. Useful when something isn't working.
@@ -311,7 +312,7 @@ How to use it:
 - Camera settings (addresses, protocols, video for auto-tracking).
 - **Feel and connection** and **Tracking PID control**.
 - **TriCaster setup**.
-- Saving presets (View + a preset button). Recalling presets is fine; saving overwrites the lead's shot.
+- Saving presets 1 to 8 (View + a preset button). Recalling them is fine; saving overwrites the lead's shot. The one exception: as **controller 2** in a two-controller setup, you save your own presets 9 to 16 (Module 7).
 - **Update now** in the update notice. Updates are done by a lead outside of services.`
       }
     ],
@@ -376,7 +377,7 @@ Always check which camera is highlighted in LW Broadcaster **before** you move t
 - **Hold View + Menu:** send the camera to its home position.
 - **Left stick click:** switch between auto and manual focus.
 
-Saving a preset is **View + a preset button**. That's for leads only.
+Saving a preset is **hold View + a preset button**. On controller 1 (presets 1 to 8) that's for leads only. As controller 2 with two operators, you get your own set to save (Module 7).
 
 Note: **A** on its own starts auto-tracking, not preset 1. You'll use it in Module 8.`
       },
@@ -401,7 +402,7 @@ Note: **A** on its own starts auto-tracking, not preset 1. You'll use it in Modu
   {
     id: 'm7',
     title: 'Running cameras on a live YouTube stream',
-    minutes: 25,
+    minutes: 28,
     parts: [
       {
         title: 'Before the stream',
@@ -413,6 +414,7 @@ Note: **A** on its own starts auto-tracking, not preset 1. You'll use it in Modu
 - Move each of your cameras a little and recall a preset to check it answers.
 - Check tally: the live camera shows red and preview shows green.
 - Recall the starting preset for your camera.
+- Controller 2 with two operators: check your own presets (9 to 16) are saved on each camera you'll use.
 
 The Pre-stream and shutdown checklist card has the full list.`
       },
@@ -429,9 +431,29 @@ The Pre-stream and shutdown checklist card has the full list.`
         body: `In setups 3 and 4, two people drive two cameras at the same time.
 
 - **D-pad left / right** picks your camera and skips the one the other controller has.
-- If the controllers are the wrong way round, a lead clicks **Swap 1 and 2** in the Controller 2 bar.
+- If the controllers are the wrong way round, a lead clicks **Swap 1 and 2** in the Controller 2 bar. Each person's presets, Invert tilt and max speed move with their controller.
 - In setup 4, the wrong controller is the director? Click **Make controller 2 the director** in the Controller 2 bar, or on the controller that should direct, hold **View** and press **LB + RB** (it buzzes long to confirm). Only the roles change: each person keeps the camera they were driving.
 - In setup 4, the director can preview your camera with **LB + D-pad left**, then cut to it.`
+      },
+      {
+        title: 'Your own presets as the second operator',
+        body: `With two controllers (setups 3 and 4), each controller has **its own presets**, so one operator can never save over the other's shots.
+
+- **Controller 1** uses presets **1 to 8**: the lead's shared shots.
+- **Controller 2** uses presets **9 to 16**, on every camera. The buttons are the same (B, X, Y, RB + A, LB + A / B / X / Y); LW Broadcaster quietly uses 9 to 16 for you.
+
+**What you're allowed to do as controller 2:**
+
+- **Save your own shots.** Frame the shot, then **hold View and press a preset button**. This only changes your set; controller 1's presets can't be touched.
+- **Build your set before the service.** Controller 2 starts empty. At rehearsal, on each camera you'll use, save the shots you'll need, off program. A simple pattern: **B** wide, **X** medium, **Y** close.
+- **Fix a shot that drifted.** If one of your presets is a bit off, reframe and save over it. It's yours.
+- **Ask for your own tilt.** Each controller has its own **Invert tilt**, so you can push up to tilt down while the other operator doesn't. A lead sets it under Feel and connection, **Each controller's own settings**.
+
+**Still not yours:**
+
+- Presets 1 to 8, and anything in the settings panels.
+- If a lead sets Controller 2's **Presets** to **Set 1**, you're sharing controller 1's shots. Then saving would overwrite the lead's presets, so recall only.
+- Swapping controllers or changing who directs takes your presets, Invert tilt and max speed with you, so you never lose your set.`
       },
       {
         title: 'When your camera is live',

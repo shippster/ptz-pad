@@ -1,5 +1,5 @@
 // Camera volunteer toolkit: quick-reference cards for the booth.
-// Matches LW Broadcaster 1.20.0. Owned by the course thread; the page code only reads it.
+// Matches LW Broadcaster 1.21.0. Owned by the course thread; the page code only reads it.
 // Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
 window.PTZ_TOOLKIT = [
   {
@@ -61,7 +61,7 @@ From one multiview photo (confirm with your lead):
 
 **Pending:** what presets 1 to 8 show on each will be added from Micah's booth walkthrough. Until then, ask your lead.
 
-Preset buttons: **RB + A** = 1, **B** = 2, **X** = 3, **Y** = 4, **LB + A / B / X / Y** = 5 to 8.`
+Preset buttons: **RB + A** = 1, **B** = 2, **X** = 3, **Y** = 4, **LB + A / B / X / Y** = 5 to 8. With two controllers, controller 2's same buttons recall its own presets 9 to 16.`
   },
   {
     id: 'ptz-pad-screen',
@@ -75,7 +75,9 @@ Preset buttons: **RB + A** = 1, **B** = 2, **X** = 3, **Y** = 4, **LB + A / B / 
 - **TriCaster panel:** preview, cut, auto and GO LIVE (director only).
 - **Command log:** what LW Broadcaster is sending; check it when something isn't working.
 
-**Leads only:** camera settings, Feel and connection, Tracking PID control, TriCaster setup, saving presets, Update now.
+- **Controller 2 bar** (setups 3 and 4): Swap 1 and 2, Make controller 2 the director, and which presets and Invert tilt controller 2 uses.
+
+**Leads only:** camera settings, Feel and connection, Tracking PID control, TriCaster setup, saving presets 1 to 8, Update now. Controller 2 saves its own presets 9 to 16.
 
 A labeled screenshot will be added from the booth walkthrough.`
   },
@@ -154,7 +156,7 @@ A labeled screenshot will be added from the booth walkthrough.`
 - **LB + A, B, X, Y:** presets 5 to 8
 - **View + Menu:** home
 - **Left stick click:** auto / manual focus
-- **View + preset:** save preset (leads only)
+- **Hold View + preset:** save preset (controller 1's presets 1 to 8: leads only; controller 2 saves its own 9 to 16)
 
 **Auto-tracking**
 - **A:** tracking preview, then A again to go live
@@ -174,6 +176,24 @@ A labeled screenshot will be added from the booth walkthrough.`
 **No controller:** W A S D move, E / Q zoom, 1 to 8 presets, H home, [ ] switch camera.`
   },
   {
+    id: 'second-operator',
+    title: 'Second camera operator: your own presets',
+    body: `With two controllers (setups 3 and 4):
+
+- **Controller 1:** presets 1 to 8, the lead's shared shots.
+- **Controller 2:** its own presets 9 to 16 on every camera, same buttons (B, X, Y, RB + A, LB + A / B / X / Y).
+
+**Controller 2 may:**
+- Save its own shots: frame, then **hold View + the preset button**.
+- Build its set at rehearsal, off program; it starts empty. Try B wide, X medium, Y close.
+- Reframe and re-save its own presets.
+- Ask a lead for its own **Invert tilt** (Feel and connection, Each controller's own settings).
+
+**Not controller 2's:** presets 1 to 8 and the settings panels. If a lead sets Controller 2's Presets to **Set 1**, it shares controller 1's shots: recall only.
+
+**Swap 1 and 2** and **Make controller 2 the director** move each person's presets, Invert tilt and max speed with their controller.`
+  },
+  {
     id: 'checklist',
     title: 'Pre-stream and shutdown checklist',
     body: `**Before the stream**
@@ -184,6 +204,7 @@ A labeled screenshot will be added from the booth walkthrough.`
 - Move each of your cameras a little and recall a preset.
 - Check tally: live is red, preview is green.
 - Recall your starting preset.
+- Controller 2 (two operators): your own presets 9 to 16 are saved on each camera you'll use.
 - Lower max speed (D-pad down) for live work.
 
 **After the stream**
