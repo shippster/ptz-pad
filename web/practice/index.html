@@ -1402,7 +1402,7 @@ function openLesson(i, keepScroll) {
 function closeLesson() { wtStop(); lessonOpen = null; welcomeOpen = false; $('lBox').hidden = true; $('lHome').hidden = false; renderLessons(); }
 
 /* ---------- course overview: shown once after signing in on each device, and from "How this course works" ----------
-   The overview video is the 'overview' entry in walkthroughs.js, when it exists. Nothing here
+   The overview video is the 'welcome' entry in walkthroughs.js (or 'overview'), when it exists. Nothing here
    touches progress: whether it was seen is kept only in this browser (WELCOME_KEY). */
 const WELCOME_KEY = 'ptzTraining.welcomeSeen';
 function welcomeSeen(uid) { try { return (JSON.parse(localStorage.getItem(WELCOME_KEY) || '[]')).includes(uid); } catch (e) { return false; } }
@@ -1411,11 +1411,12 @@ function nextLessonIndex() { const i = LESSONS.findIndex((l, k) => lessonUnlocke
 function openWelcome() {
   wtStop(); lessonOpen = null; welcomeOpen = true;
   if (ACC.user) markWelcome(ACC.user.uid);
+  const vid = WALKS.welcome ? 'welcome' : 'overview';
   const nick = ACC.me ? ACC.me.nickname : '', ni = nextLessonIndex(), started = Object.keys(G.quiz).length > 0, nl = LESSONS[ni];
   $('lBox').innerHTML = `<button id="lBack">← All lessons</button>
     <h3 style="margin-top:14px">${nick ? 'Welcome, <span id="wNick"></span>!' : 'Welcome to camera training'}</h3>
     <p>This course gets you ready to run a camera on Living Word's live stream. It takes about 3 hours in all, at your own pace, and everything you earn saves to your account.</p>
-    ${wtHtml('overview')}
+    ${wtHtml(vid)}
     <h4>Two parts, eight modules</h4>
     <p><b>Part 1, camera craft:</b> shot sizes, framing and headroom, the rule of thirds, and smooth moves and zooms. <b>Part 2, running cameras:</b> LW Broadcaster, the Xbox controller, and working with the director during a live YouTube stream.</p>
     <h4>How each module works</h4>
@@ -1434,7 +1435,7 @@ function openWelcome() {
     <div class="bar"><button id="wGo" class="on">${started && nl ? 'Continue: ' + esc(nl.title) : 'Start Module 1'}</button><button id="wPractice">Try the Practice camera</button></div>`;
   if ($('wNick')) $('wNick').textContent = nick;
   $('lHome').hidden = true; $('lBox').hidden = false;
-  if ($('wt')) wtMount('overview');
+  if ($('wt')) wtMount(vid);
   $('lBack').onclick = closeLesson;
   $('wGo').onclick = () => { closeLesson(); if (LESSONS[ni]) openLesson(ni); };
   $('wPractice').onclick = () => { closeLesson(); location.hash = 'practice'; route(); scrollTo(0, 0); };
