@@ -49,7 +49,7 @@ window.PTZ_WALK_AUDIO = {
   "Camera 2. Not red, so it's safe to move. Press B to recall preset 2, a shot a lead saved.": "audio/m5/03.mp3",
   "D-pad right again picks Camera 3.": "audio/m5/04.mp3",
   "Press X for preset 3. Recalling presets is fine for everyone.": "audio/m5/05.mp3",
-  "Saving one is View plus a preset button. On controller 1 that overwrites the lead's shot, so leave it to leads. As a second operator you'll get your own set in Module 7.": "audio/m5/06.mp3"
+  "Saving one is View plus a preset button. That overwrites the lead's shot, so leave saving to leads. A second controller uses these same presets: it can recall them, but not save.": "audio/m5/06.mp3"
  },
  "m6": {
   "Camera 2. The left stick pans and tilts. A harder push moves faster, so keep it light.": "audio/m6/01.mp3",
