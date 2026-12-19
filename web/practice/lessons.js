@@ -255,9 +255,9 @@ Both are made by Vaddio, so they look and move alike. At full zoom even a tiny s
 **Director's sources (not cameras):**
 
 - **6 - WordStation**: song words and slides on a background
-- **7 - Pulpit**: **[confirm: what this shows]**
-- **8 - Singing Words**: **[confirm: song words in a smaller box over a camera shot?]**
-- **9th source**: **[confirm: name and what it shows]**
+- **7 - Pulpit**: a director's source
+- **8 - Singing Words**: a director's source for song words
+- **9th source**: other media from the director's station (ask your director what each one shows)
 
 The director picks these from the TC1 deck, just like a camera. They show the same red (live) and green (preview) tally, so you'll sometimes see one of them on program instead of your camera.
 

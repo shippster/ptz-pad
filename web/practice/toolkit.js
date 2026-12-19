@@ -43,9 +43,11 @@ window.PTZ_TOOLKIT = [
     body: `We have **5 PTZ cameras**, all feeding the TriCaster TC1. **Cameras 1 and 2** are controlled over VISCA; **Cameras 3, 4 and 5** over NDI. LW Broadcaster shows **nine sources**; only 1 to 5 are cameras. The rest belong to the director:
 
 - **6 - WordStation:** song words and slides.
-- **7 - Pulpit:** [confirm].
-- **8 - Singing Words:** [confirm].
-- **9th source:** [confirm].
+- **7 - Pulpit:** a director's source.
+- **8 - Singing Words:** a director's source for song words.
+- **9th source:** other media from the director's station.
+
+Ask your director what each director's source shows on a given Sunday.
 
 When a director's source is live, no camera is on program: a good moment to reframe.
 
