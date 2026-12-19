@@ -11,7 +11,7 @@
   plain text with blank-line paragraphs, "- " bullets and **bold**. Edit those, not this page.
   Lesson videos live in walkthroughs.js (window.PTZ_WALKTHROUGHS): scripted captions and controller
   moves that this page plays on the practice camera. Edit that file to add or change a video.
-  Accounts (nickname + training key) switch on when firebase-config.js holds a config;
+  Accounts (Google or email sign-in, plus a nickname; older ones use a training key) switch on when firebase-config.js holds a config;
   see accounts/ for the database rules.
 -->
 <meta charset="utf-8">
@@ -241,6 +241,12 @@ button.big{min-height:56px;font-size:18px;border-radius:12px}
 .acctcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:10px}
 .acctcols form{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .acctcols input{min-width:0;flex:none}
+#acct form{display:flex;flex-direction:column;gap:6px;align-items:stretch;margin-top:12px;max-width:440px}
+#acct form input{min-width:0;flex:none}
+#acct form .bar{margin-top:6px}
+#acct details{margin-top:14px;max-width:440px}
+#acct details summary{cursor:pointer;color:var(--dim);padding:6px 0}
+#bGoogle{width:100%;max-width:440px}
 .keybox{margin:10px 0;padding:12px 14px;border-radius:10px;border:2px solid var(--gold);background:#2b2615}
 .keybox p{margin:4px 0}
 .key{font:700 clamp(20px,4vw,28px) "Barlow Condensed",sans-serif;color:var(--gold);overflow-wrap:anywhere;user-select:all}
@@ -505,7 +511,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
     <p>Approve new accounts, see where each volunteer is, and record the sign-off after their three supervised services. Only lead accounts see this tab.</p>
     <div class="bar"><button id="bRoster">Refresh</button><span class="note" id="rosterMsg"></span></div>
     <div class="scroll" id="roster" style="margin-top:12px"></div>
-    <p class="note">Lost key? Tap Show key on their row and read it to them. Keys from accounts made before this feature appear after the volunteer next signs in.</p>
+    <p class="note">Lost training key? Tap Show key on their row and read it to them, then have them add Google or their email on the Progress tab. Volunteers who sign in with Google or an email don't have a key: they use Forgot password on the sign-in screen.</p>
   </section>
  </div>
 </main>
@@ -1533,25 +1539,39 @@ function route() {
 function gateState() {
   if (!window.PTZ_FIREBASE_CONFIG || !ACC.ready || ACC.failed) return '';
   if (!ACC.authKnown) return 'checking';
-  return ACC.user && ACC.me ? '' : ACC.user ? 'checking' : 'welcome';
+  if (ACC.user && ACC.me) return '';
+  return ACC.user ? (ACC.needNick ? 'nick' : 'checking') : 'welcome';
 }
 function renderGate(state) {
   const g = $('gate');
+  if (g.dataset.state === state) return;
+  g.dataset.state = state;
   if (state === 'checking') { g.innerHTML = '<section class="welcome"><p class="note">Checking your account…</p></section>'; return; }
-  if (g.dataset.done) return;
-  g.dataset.done = '1';
+  if (state === 'nick') {
+    g.innerHTML = '<section class="welcome"><h2>One more step: pick a nickname</h2><p>Your nickname (a gamer tag is fine) is what leads and the leaderboard see, never your name or email.</p><div class="wbtns"><button id="gNick" class="on big" type="button">Pick my nickname</button></div></section>';
+    $('gNick').onclick = () => goNick();
+    return;
+  }
   g.innerHTML = `<section class="welcome">
     <h2>Welcome to camera training</h2>
     <p>The course for Living Word's camera volunteers: lessons, quizzes, a practice camera you can drive with an Xbox controller, XP and a booth toolkit.</p>
     <div class="wbtns"><button id="gNew" class="on big" type="button">Create an account to begin</button><button id="gIn" class="big" type="button">I have an account: sign in</button></div>
-    <p>An account is just a nickname and a training key we make for you. No email, phone or last name. Your XP, scores and progress save to it, so you can pick up on any phone or computer.</p>
+    <p>Sign in with Google or with your own email and password, then pick a nickname (a gamer tag is fine). Leads and the leaderboard see only your nickname and training results, never your email. Your XP, scores and progress save to your account, so you can pick up on any phone or computer.</p>
+    <p class="note">Signed in before with a nickname and training key? Tap <b>I have an account</b> and use <b>Have a training key?</b>. Everything you earned is still there.</p>
     <p class="note">Already tried things on this device? Anything you earned here joins your account when you create it or sign in.</p>
     <p class="note">Want a look first? The <a href="#practice">Practice camera</a> and the <a href="#toolkit">Toolkit</a> are open to everyone.</p>
   </section>`;
-  const go = (field) => { location.hash = 'progress'; route(); const f = $(field); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); } };
-  $('gNew').onclick = () => go('nickNew');
-  $('gIn').onclick = () => go('nickIn');
+  $('gNew').onclick = () => goField('emIn');
+  $('gIn').onclick = () => goField('emIn');
 }
+
+function goField(field) {
+  location.hash = 'progress'; route();
+  const f = $(field); if (!f) return;
+  const d = f.closest('details'); if (d) d.open = true;
+  f.scrollIntoView({ block: 'center' }); f.focus();
+}
+const goNick = () => goField('nickPick');
 
 /* ---------- first visit to Practice: how to connect a controller (text from the toolkit card) ---------- */
 const PAIR_KEY = 'ptzTraining.pairShown';
@@ -1573,25 +1593,36 @@ document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { if (
 addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => { if (document.hidden) wtPause(); });
 
-/* ---------- accounts: a nickname and a secret training key, nothing else ----------
+/* ---------- accounts: sign in with Google or an email and password, then pick a nickname ----------
    Turned on by web/practice/firebase-config.js (window.PTZ_FIREBASE_CONFIG). Without it the
-   page keeps progress in this browser only. The key is the account's password; the account's
-   sign-in name is the nickname as handle@ptz-pad.invalid, an address that can't receive mail,
-   so no real email is ever asked for or stored. The key is also saved where only the volunteer
-   and leads can read it, so a lead can look up a lost one. Rules: accounts/firestore.rules. */
-const ACC = { ready: false, fb: null, user: null, me: null, signoff: null, newKey: '', queue: [], busy: false };
+   page keeps progress in this browser only. Sign-in (Google, or email and password with a
+   reset email) is Firebase Authentication's job: the email stays there and the course never
+   stores or shows it. The course stores a nickname the volunteer picks after signing in, and
+   their training results. Older accounts signed in with a nickname and a training key (the
+   password of a made-up nickname@ptz-pad.invalid sign-in). They still work, and they can add
+   Google or an email to the same account, so the account (uid) and its progress stay the same.
+   Their key is saved where only the volunteer and leads can read it, so a lead can look up a
+   lost one; it's deleted once the volunteer sets their own password. Rules: accounts/firestore.rules. */
+const ACC = { ready: false, fb: null, user: null, me: null, signoff: null, needNick: false, queue: [], busy: false };
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1';
-const WORDS = 'acorn amber anchor apple arrow aspen badge banjo basil beach beacon berry birch bison blaze bloom bluff boat bonfire brook bubble cabin cactus camel candle canoe canyon cargo cedar chalk cherry cider cliff clover cobalt comet coral cotton cove crane creek crisp crown daisy delta denim dove dune eagle ember fable falcon fern fiddle field flint forest fox frost garden geyser ginger glacier glow granite grove harbor hazel heron hickory honey horizon island ivory jasper juniper kayak kettle kite lagoon lantern lemon lilac linen lotus maple marble meadow mesa mint moose moss nectar noble north oak oasis ocean olive orbit orchard otter owl paddle panda pebble pepper pilot pine planet plum pond poppy prairie quail quartz quill rain raven reef ridge river robin rocket saddle sage salmon sandal sequoia shore sky slate snow sparrow spruce star stone summit sunny swift tango thistle thunder tiger timber topaz trail tulip tundra valley velvet violet walnut wave willow wind winter wren yarrow zebra'.split(' ');
 const handleOf = (nick) => nick.toLowerCase().replace(/[^a-z0-9]/g, '');
 const loginOf = (h) => h + '@ptz-pad.invalid';
-function makeKey() {
-  const r = new Uint32Array(5); crypto.getRandomValues(r);
-  return [0, 1, 2, 3].map((i) => WORDS[r[i] % WORDS.length]).join('-') + '-' + (10 + (r[4] % 90));
-}
 function acctMsg(t, bad) { ACC.msg = [t, bad]; const m = $('acctMsg'); if (m) { m.textContent = t; m.style.color = bad ? '#ff9b94' : ''; } }
-function authErr(e) {
+const isKeyLogin = (u) => !!(u && /@ptz-pad\.invalid$/i.test(u.email || ''));
+const hasProvider = (u, id) => !!(u && u.providerData.some((p) => p.providerId === id));
+function authErr(e, how) {
   const c = (e && e.code) || '';
-  if (c.includes('email-already-in-use')) return 'That nickname is taken. Add a number or an initial.';
+  if (c.includes('popup-closed-by-user') || c.includes('cancelled-popup-request') || c.includes('user-cancelled')) return 'Google sign-in was closed before it finished. Try again.';
+  if (c.includes('popup-blocked')) return 'The Google window was blocked. Allow pop-ups for this page and try again.';
+  if (c.includes('operation-not-allowed')) return 'That way of signing in isn\'t switched on yet. Ask a lead.';
+  if (c.includes('unauthorized-domain')) return 'Google sign-in isn\'t allowed on this web address yet. Ask a lead.';
+  if (c.includes('credential-already-in-use')) return 'That Google account already has its own training account. Pick a different Google account, or use your email instead.';
+  if (c.includes('account-exists-with-different-credential')) return 'That email already has an account with a password. Sign in with your email and password instead.';
+  if (c.includes('email-already-in-use')) return how === 'link' ? 'That email already has its own training account. Use a different email.' : 'That email already has an account. Tap Sign in, or Forgot password if you don\'t remember it.';
+  if (c.includes('weak-password')) return 'Use a password of at least 8 characters.';
+  if (c.includes('requires-recent-login')) return 'For safety, sign out and sign back in, then try that again.';
+  if (c.includes('missing-email') || (c.includes('invalid-email') && how !== 'key')) return 'Enter a full email address, like name@gmail.com.';
+  if (how === 'email' && (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found'))) return 'That email and password don\'t match. Try again, or tap Forgot password.';
   if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found') || c.includes('invalid-email')) return 'That nickname and key don\'t match. Check the key, dashes included.';
   if (c.includes('too-many-requests')) return 'Too many tries. Wait a few minutes and try again.';
   if (c.includes('network')) return 'No connection. Check the internet and try again.';
@@ -1617,7 +1648,13 @@ async function onUser(u) {
   ACC.user = u; ACC.me = null; ACC.signoff = null; ACC.authKnown = true;
   if (!u) { renderAcct(); route(); return; }
   let snap = await fs.getDoc(D('volunteers/' + u.uid));
-  if (!snap.exists()) { // first sign-in, or a lead cleared the record: (re)create it
+  if (!snap.exists() && !isKeyLogin(u)) { // signed in with Google or an email for the first time: pick a nickname first
+    ACC.needNick = true; renderAcct(); route();
+    if (/^#(lessons|quizzes)?$/.test(location.hash) || location.hash === '#progress') goNick();
+    return;
+  }
+  ACC.needNick = false;
+  if (!snap.exists()) { // a training-key account whose record a lead cleared: recreate it from its nickname
     const nick = u.displayName || u.email.split('@')[0];
     await fs.setDoc(D('volunteers/' + u.uid), { nickname: nick, handle: handleOf(nick), role: 'volunteer', approved: false, created: fs.serverTimestamp() });
     snap = await fs.getDoc(D('volunteers/' + u.uid));
@@ -1701,20 +1738,74 @@ async function loadBoard() {
   } catch (e) { msg('Couldn\'t load the leaderboard: ' + authErr(e)); }
 }
 function acctAfterGain(newEvent) { if (!ACC.user) return; if (newEvent) ACC.queue.push(newEvent); pushProgress(); }
-async function createAccount() {
-  const nick = $('nickNew').value.trim().replace(/\s+/g, ' '), h = handleOf(nick);
-  if (nick.length < 2 || nick.length > 24 || h.length < 3 || h.length > 20) { acctMsg('Use 3 to 20 letters or numbers, like Sam or SamR.', true); return; }
-  if (ACC.busy) return; ACC.busy = true; acctMsg('Creating your account…');
-  const { auth, au } = ACC.fb, key = makeKey();
-  ACC.pendingKey = key;
+async function pickNickname() {
+  const nick = $('nickPick').value.trim().replace(/\s+/g, ' '), h = handleOf(nick);
+  if (nick.length < 2 || nick.length > 24 || h.length < 3 || h.length > 20) { acctMsg('Use 3 to 20 letters or numbers, like Sam, SamR or CamKing7.', true); return; }
+  if (ACC.busy || !ACC.user) return; ACC.busy = true; acctMsg('Saving your nickname…');
+  const { fs } = ACC.fb;
   try {
-    const cred = await auth.createUserWithEmailAndPassword(au, loginOf(h), key);
-    await auth.updateProfile(cred.user, { displayName: nick });
-    ACC.newKey = key;
-    await onUser(cred.user);
-    acctMsg('');
+    await fs.setDoc(D('volunteers/' + ACC.user.uid), { nickname: nick, handle: h, role: 'volunteer', approved: false, created: fs.serverTimestamp() });
+    ACC.needNick = false; acctMsg('');
+    await onUser(ACC.user);
   } catch (e) { acctMsg(authErr(e), true); }
   ACC.busy = false; renderAcct();
+}
+const googleProvider = () => { const g = new ACC.fb.auth.GoogleAuthProvider(); g.setCustomParameters({ prompt: 'select_account' }); return g; };
+async function signInGoogle() {
+  if (ACC.busy) return; ACC.busy = true; acctMsg('Opening Google…');
+  try { await ACC.fb.auth.signInWithPopup(ACC.fb.au, googleProvider()); acctMsg(''); }
+  catch (e) { acctMsg(authErr(e), true); }
+  ACC.busy = false;
+}
+function emailFields() {
+  const email = $('emIn').value.trim(), pw = $('pwIn').value;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { acctMsg('Enter a full email address, like name@gmail.com.', true); return null; }
+  return { email, pw };
+}
+async function signInEmail(create) {
+  const f = emailFields(); if (!f) return;
+  if (f.pw.length < 8) { acctMsg(create ? 'Pick a password of at least 8 characters.' : 'Enter your password.', true); return; }
+  if (ACC.busy) return; ACC.busy = true; acctMsg(create ? 'Creating your account…' : 'Signing in…');
+  try {
+    if (create) await ACC.fb.auth.createUserWithEmailAndPassword(ACC.fb.au, f.email, f.pw);
+    else await ACC.fb.auth.signInWithEmailAndPassword(ACC.fb.au, f.email, f.pw);
+    acctMsg('');
+  } catch (e) { acctMsg(authErr(e, 'email'), true); }
+  ACC.busy = false;
+}
+async function forgotPassword() {
+  const email = $('emIn').value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { acctMsg('Type your email above, then tap Forgot password.', true); $('emIn').focus(); return; }
+  try { await ACC.fb.auth.sendPasswordResetEmail(ACC.fb.au, email); acctMsg('If that email has an account, a link to set a new password is on its way. Check your spam folder too.'); }
+  catch (e) { acctMsg(authErr(e, 'email'), true); }
+}
+// Older training-key accounts: add Google or an email to the SAME account, so nickname, XP and progress stay.
+async function linkGoogle() {
+  if (ACC.busy || !ACC.user) return; ACC.busy = true; acctMsg('Opening Google…');
+  try { await ACC.fb.auth.linkWithPopup(ACC.user, googleProvider()); await ACC.user.reload(); acctMsg('Google added. Next time, tap Sign in with Google. Your nickname and progress are unchanged.'); }
+  catch (e) { acctMsg(authErr(e, 'link'), true); }
+  ACC.busy = false; renderAcct();
+}
+async function linkEmail() {
+  const email = $('emLink').value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { acctMsg('Enter a full email address, like name@gmail.com.', true); return; }
+  if (ACC.busy || !ACC.user) return; ACC.busy = true; acctMsg('Sending…');
+  try {
+    await ACC.fb.auth.verifyBeforeUpdateEmail(ACC.user, email);
+    acctMsg('Check that inbox and tap the link in the email. After that, sign in with that email and your training key as the password, or tap Forgot password to choose your own.');
+  } catch (e) { acctMsg(authErr(e, 'link'), true); }
+  ACC.busy = false;
+}
+async function setPassword() {
+  const pw = $('pwNew').value;
+  if (pw.length < 8) { acctMsg('Use a password of at least 8 characters.', true); return; }
+  if (ACC.busy || !ACC.user) return; ACC.busy = true; acctMsg('Saving…');
+  try {
+    await ACC.fb.auth.updatePassword(ACC.user, pw);
+    try { await ACC.fb.fs.deleteDoc(D('keys/' + ACC.user.uid)); } catch (e) {}
+    $('pwNew').value = ''; acctMsg('Password changed. Your old training key no longer works.');
+  } catch (e) { acctMsg(authErr(e), true); }
+  ACC.busy = false;
 }
 async function signIn() {
   const h = handleOf($('nickIn').value), key = $('keyIn').value.trim().toLowerCase().replace(/\s+/g, '-');
@@ -1722,16 +1813,16 @@ async function signIn() {
   if (ACC.busy) return; ACC.busy = true; acctMsg('Signing in…');
   ACC.pendingKey = key;
   try { await ACC.fb.auth.signInWithEmailAndPassword(ACC.fb.au, loginOf(h), key); acctMsg(''); }
-  catch (e) { ACC.pendingKey = ''; acctMsg(authErr(e), true); }
+  catch (e) { ACC.pendingKey = ''; acctMsg(authErr(e, 'key') + ' If you added an email to your account, sign in with that instead.', true); }
   ACC.busy = false;
 }
 async function signOut() {
   // Save everything first. If it can't be saved, stay signed in so nothing earned here is lost.
   acctMsg('Saving your progress…');
-  const saved = await Promise.race([pushProgress(), new Promise((r) => setTimeout(() => r(false), 10000))]);
+  const saved = !ACC.me || await Promise.race([pushProgress(), new Promise((r) => setTimeout(() => r(false), 10000))]);
   if (!saved) { acctMsg('Couldn\'t reach your account, so you\'re still signed in and nothing was lost. Check the internet and try again.', true); return; }
   await ACC.fb.auth.signOut(ACC.fb.au);
-  G = blank(); save(); ACC.newKey = ''; renderAll(); renderAcct(); route();
+  G = blank(); save(); ACC.needNick = false; renderAll(); renderAcct(); route();
   acctMsg('Signed out. Your progress is safe in your account.');
 }
 function renderAcct() {
@@ -1746,19 +1837,32 @@ function renderAcctBox(box) {
     box.innerHTML = `<h3>Your account</h3><p class="note">${ACC.failed ? 'Accounts couldn\'t load here.' : 'Accounts aren\'t switched on for this copy of the page.'} Your progress is saved in this browser; use the progress code below to move it.</p><p id="acctMsg" class="note"></p>`;
     return;
   }
+  const out = '<button id="bOut" type="button">Sign out</button>';
+  if (ACC.user && !ACC.me && ACC.needNick) {
+    box.innerHTML = `<h3>Pick your nickname</h3>
+      <p class="note">This is the name leads and the leaderboard see: your first name or a gamer tag, 3 to 20 letters or numbers. Not your full name or email.</p>
+      <form id="fNick"><label for="nickPick" class="note">Nickname</label><input id="nickPick" maxlength="24" autocomplete="nickname" autocapitalize="words"><div class="bar"><button class="on">Save nickname</button>${out}</div></form><p id="acctMsg" class="note"></p>`;
+    $('fNick').onsubmit = (e) => { e.preventDefault(); pickNickname(); };
+    $('bOut').onclick = () => signOut();
+    return;
+  }
   if (ACC.user && ACC.me) {
+    const u = ACC.user, keyAcct = isKeyLogin(u), google = hasProvider(u, 'google.com'), ownPw = hasProvider(u, 'password') && !keyAcct;
+    const via = [google && 'Google', ownPw && 'your email and password', keyAcct && 'your nickname and training key'].filter(Boolean).join(', or ');
     box.innerHTML = `<h3>Signed in as <span id="acctNick"></span></h3>
       <p class="note">${ACC.me.role === 'lead' ? 'Lead account.' : ACC.me.approved ? 'Approved by a lead.' : 'Waiting for a lead to approve your account. Your progress saves either way.'}${ACC.signoff ? ' Signed off to run cameras.' : ''}</p>
-      ${ACC.newKey ? `<div class="keybox"><p><b>Your training key</b></p><p class="key" id="keyShow"></p><p class="note">Write it down or save it somewhere safe. You need it to sign in on another phone or computer. If you lose it, a lead can look it up for you.</p><div class="bar"><button id="bKeyCopy">Copy key</button><button id="bKeyDone" class="on">I've saved it</button></div></div>` : ''}
-      <div class="bar"><button id="bMyKey">Show my training key</button><button id="bOut">Sign out</button></div><p class="key" id="myKey" hidden></p><p id="acctMsg" class="note"></p>`;
+      <p class="note">You sign in with ${via}.</p>
+      ${keyAcct && !google ? `<div class="keybox"><p><b>Add Google or your email to this account</b></p>
+        <p class="note">Then you can sign in without your training key, and reset your password by email if you ever forget it. Your nickname, XP and progress stay exactly as they are.</p>
+        <div class="bar"><button id="bLinkG" class="on" type="button">Add Google</button></div>
+        <form id="fLinkEm"><label for="emLink" class="note">Or add your email</label><input id="emLink" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"><button>Send me a link</button></form></div>` : ''}
+      ${ownPw ? `<details><summary>Change password</summary><form id="fPw"><label for="pwNew" class="note">New password (at least 8 characters)</label><input id="pwNew" type="password" autocomplete="new-password"><button>Save password</button></form></details>` : ''}
+      <div class="bar">${keyAcct ? '<button id="bMyKey" type="button">Show my training key</button>' : ''}${out}</div><p class="key" id="myKey" hidden></p><p id="acctMsg" class="note"></p>`;
     $('acctNick').textContent = ACC.me.nickname;
-    if (ACC.newKey) {
-      $('keyShow').textContent = ACC.newKey;
-      $('bKeyCopy').onclick = async () => { try { await navigator.clipboard.writeText(ACC.newKey); acctMsg('Key copied.'); } catch (e) { acctMsg('Copy didn\'t work here. Write the key down instead.', true); } };
-      $('bKeyDone').onclick = () => { ACC.newKey = ''; renderAcct(); };
-    }
     $('bOut').onclick = () => signOut();
-    $('bMyKey').onclick = async () => {
+    if ($('bLinkG')) { $('bLinkG').onclick = () => linkGoogle(); $('fLinkEm').onsubmit = (e) => { e.preventDefault(); linkEmail(); }; }
+    if ($('fPw')) $('fPw').onsubmit = (e) => { e.preventDefault(); setPassword(); };
+    if ($('bMyKey')) $('bMyKey').onclick = async () => {
       const k = $('myKey');
       if (!k.hidden) { k.hidden = true; $('bMyKey').textContent = 'Show my training key'; return; }
       try { const d = await ACC.fb.fs.getDoc(D('keys/' + ACC.user.uid)); k.textContent = d.exists() ? d.data().key : 'Not saved. Ask a lead, or sign out and back in with your key to save it.'; }
@@ -1767,13 +1871,21 @@ function renderAcctBox(box) {
     };
     return;
   }
-  box.innerHTML = `<h3>Save your progress to an account</h3>
-    <p class="note">An account is just a nickname and a training key we make for you. No email, phone, last name or other details. Leads see your nickname, your training results and your key (so they can help if you lose it), nothing else.</p>
-    <div class="acctcols">
-      <form id="fNew"><b>New here</b><label for="nickNew" class="note">Nickname (your first name or something leads will recognize; not your full name)</label><input id="nickNew" maxlength="24" autocomplete="off" autocapitalize="words"><button class="on">Create account</button></form>
-      <form id="fIn"><b>Have an account</b><label for="nickIn" class="note">Nickname</label><input id="nickIn" maxlength="24" autocomplete="username"><label for="keyIn" class="note">Training key</label><input id="keyIn" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="word-word-word-word-00"><button>Sign in</button></form>
-    </div><p id="acctMsg" class="note"></p>`;
-  $('fNew').onsubmit = (e) => { e.preventDefault(); createAccount(); };
+  box.innerHTML = `<h3>Sign in to save your progress</h3>
+    <p class="note">Use Google or your own email and password, then pick a nickname. Leads and the leaderboard see only your nickname and training results. Your email is only for signing in and resetting your password; the course never shows it.</p>
+    <div class="bar"><button id="bGoogle" class="on big" type="button">Sign in with Google</button></div>
+    <form id="fEm" class="emform"><b>Or use your email</b>
+      <label for="emIn" class="note">Email</label><input id="emIn" type="email" autocomplete="email" autocapitalize="none" spellcheck="false">
+      <label for="pwIn" class="note">Password (at least 8 characters)</label><input id="pwIn" type="password" autocomplete="current-password">
+      <div class="bar"><button class="on">Sign in</button><button id="bEmNew" type="button">Create account</button><button id="bForgot" type="button">Forgot password?</button></div></form>
+    <details class="keyold"><summary>Have a training key? (accounts made before December 20)</summary>
+      <form id="fIn"><label for="nickIn" class="note">Nickname</label><input id="nickIn" maxlength="24" autocomplete="username"><label for="keyIn" class="note">Training key</label><input id="keyIn" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="word-word-word-word-00"><button>Sign in</button>
+      <p class="note">Lost your key? A lead can look it up. Once you're in, add Google or your email so you won't need the key again.</p></form></details>
+    <p id="acctMsg" class="note"></p>`;
+  $('bGoogle').onclick = () => signInGoogle();
+  $('fEm').onsubmit = (e) => { e.preventDefault(); signInEmail(false); };
+  $('bEmNew').onclick = () => signInEmail(true);
+  $('bForgot').onclick = () => forgotPassword();
   $('fIn').onsubmit = (e) => { e.preventDefault(); signIn(); };
 }
 
@@ -1818,7 +1930,7 @@ async function rosterAction(btn, r, a) {
   const { fs } = ACC.fb;
   if ((a === 'remove' || (a === 'signoff' && r.signoff)) && !btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Tap again to confirm'; setTimeout(() => renderRoster(), 4000); return; }
   if (a === 'key') {
-    try { const d = await fs.getDoc(D('keys/' + r.uid)); btn.textContent = d.exists() ? d.data().key : 'No key saved yet'; btn.classList.add('keyshow'); btn.onclick = null; }
+    try { const d = await fs.getDoc(D('keys/' + r.uid)); btn.textContent = d.exists() ? d.data().key : 'No key (Google or email sign-in, or not saved yet)'; btn.classList.add('keyshow'); btn.onclick = null; }
     catch (e) { $('rosterMsg').textContent = authErr(e); }
     return;
   }

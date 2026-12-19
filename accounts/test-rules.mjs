@@ -58,6 +58,8 @@ await t('a volunteer cannot write someone else\'s key', () => assertFails(setDoc
 await t('a key holds nothing else', () => assertFails(setDoc(doc(as('b'), 'keys/b'), { key: 'noble-pebble-oasis-yarrow-96', email: 'x@example.com' })));
 await t('a lead reads a key', () => assertSucceeds(getDoc(doc(as('lead1'), 'keys/b'))));
 await t('signed-out visitors cannot read keys', () => assertFails(getDoc(doc(anon, 'keys/b'))));
+await t('a volunteer cannot delete someone else\'s key', () => assertFails(deleteDoc(doc(as('a'), 'keys/b'))));
+await t('a volunteer deletes their own key after setting a password', () => assertSucceeds(deleteDoc(doc(as('b'), 'keys/b'))));
 const entry = (nickname, xp) => ({ nickname, xp, updated: serverTimestamp() });
 await t('an approved volunteer posts to the leaderboard', () => assertSucceeds(setDoc(doc(as('a'), 'board/a'), entry('Sam', 500))));
 await t('the leaderboard uses the account nickname', () => assertFails(setDoc(doc(as('a'), 'board/a'), entry('Someone else', 500))));
