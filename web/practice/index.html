@@ -209,8 +209,14 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:#20242b;border:1px
   .opts button{min-height:52px;font-size:16px}
   .lesson p,.lesson li{font-size:17px}
   .tk{grid-template-columns:minmax(0,1fr)}
+  .welcome{padding:14px 0 20px}.welcome h2{font-size:28px}
   .card{padding:12px}
 }
+.welcome{max-width:640px;margin:0 auto;padding:40px 0 30px}
+.welcome h2{font-size:34px}
+.welcome p{font-size:17px;line-height:1.55}
+.wbtns{display:grid;gap:10px;margin:18px 0}
+button.big{min-height:56px;font-size:18px;border-radius:12px}
 .practicecta{display:flex;align-items:center;gap:14px;margin:4px 0 18px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#3a1d1b,#2b2615);border:1px solid #6a3a2c;color:var(--ink);text-decoration:none;max-width:760px}
 .practicecta b{display:block;font:700 22px "Barlow Condensed",sans-serif}
 .practicecta small{display:block;color:var(--dim);font-size:15px;line-height:1.4}
@@ -250,6 +256,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
 </nav></header>
 
 <main class="wrap">
+ <div id="gate" hidden></div>
  <div id="t-lessons" class="tab">
   <section style="padding-top:18px" id="lHome">
     <h2>Lessons</h2>
@@ -1144,7 +1151,7 @@ function renderQuizList() {
 // A quiz takes over the Quizzes tab: the list is hidden while it runs, so the page never
 // jumps to show other quiz cards when a question is shorter (no picture) than the last one.
 function startQuiz(id) {
-  if (!quizOpen(id)) return;
+  if (!quizOpen(id) || gateState()) return;
   const z = QUIZZES.find((q) => q.id === id);
   QZ = { z, i: 0, right: 0, answered: false };
   $('t-quizzes').classList.add('quizzing'); $('qBox').hidden = false; showQ();
@@ -1412,11 +1419,41 @@ function route() {
   if (t === 'leads' && !route.rosterShown) { route.rosterShown = true; loadRoster(); }
   if (t !== 'leads') route.rosterShown = false;
   if (t === 'board') loadBoard();
-  for (const n of TABS) { $('t-' + n).hidden = n !== t; const b = document.querySelector(`[data-tab="${n}"]`); b.setAttribute('aria-selected', n === t); }
+  const gate = gateState(), gated = gate && (t === 'lessons' || t === 'quizzes');
+  $('gate').hidden = !gated; if (gated) renderGate(gate);
+  for (const n of TABS) { $('t-' + n).hidden = n !== t || gated; const b = document.querySelector(`[data-tab="${n}"]`); b.setAttribute('aria-selected', n === t); }
   if (t !== 'quizzes') endQuiz();
   if (t === 'practice') pairFirstTime();
   document.body.dataset.tab = t;
 }
+/* ---------- welcome: an account comes first ----------
+   Lessons and Quizzes need an account (Micah's rule), so results always save to it.
+   Practice, Toolkit and the leaderboard stay open. Nothing is cleared here: anything earned
+   signed out in this browser joins the account when the volunteer creates one or signs in.
+   If accounts aren't switched on or can't load, the course stays open rather than locked. */
+function gateState() {
+  if (!window.PTZ_FIREBASE_CONFIG || !ACC.ready || ACC.failed) return '';
+  if (!ACC.authKnown) return 'checking';
+  return ACC.user && ACC.me ? '' : ACC.user ? 'checking' : 'welcome';
+}
+function renderGate(state) {
+  const g = $('gate');
+  if (state === 'checking') { g.innerHTML = '<section class="welcome"><p class="note">Checking your account…</p></section>'; return; }
+  if (g.dataset.done) return;
+  g.dataset.done = '1';
+  g.innerHTML = `<section class="welcome">
+    <h2>Welcome to camera training</h2>
+    <p>The course for Living Word's camera volunteers: lessons, quizzes, a practice camera you can drive with an Xbox controller, XP and a booth toolkit.</p>
+    <div class="wbtns"><button id="gNew" class="on big" type="button">Create an account to begin</button><button id="gIn" class="big" type="button">I have an account: sign in</button></div>
+    <p>An account is just a nickname and a training key we make for you. No email, phone or last name. Your XP, scores and progress save to it, so you can pick up on any phone or computer.</p>
+    <p class="note">Already tried things on this device? Anything you earned here joins your account when you create it or sign in.</p>
+    <p class="note">Want a look first? The <a href="#practice">Practice camera</a> and the <a href="#toolkit">Toolkit</a> are open to everyone.</p>
+  </section>`;
+  const go = (field) => { location.hash = 'progress'; route(); const f = $(field); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); } };
+  $('gNew').onclick = () => go('nickNew');
+  $('gIn').onclick = () => go('nickIn');
+}
+
 /* ---------- first visit to Practice: how to connect a controller (text from the toolkit card) ---------- */
 const PAIR_KEY = 'ptzTraining.pairShown';
 function pairCard() { return TOOLKIT.find((c) => c.id === 'connect-controller'); }
@@ -1477,8 +1514,8 @@ async function acctInit() {
 const D = (path) => ACC.fb.fs.doc(ACC.fb.db, path);
 async function onUser(u) {
   const { fs } = ACC.fb;
-  ACC.user = u; ACC.me = null; ACC.signoff = null;
-  if (!u) { renderAcct(); return; }
+  ACC.user = u; ACC.me = null; ACC.signoff = null; ACC.authKnown = true;
+  if (!u) { renderAcct(); route(); return; }
   let snap = await fs.getDoc(D('volunteers/' + u.uid));
   if (!snap.exists()) { // first sign-in, or a lead cleared the record: (re)create it
     const nick = u.displayName || u.email.split('@')[0];
@@ -1522,7 +1559,7 @@ function migrateIds(g) {
 }
 const cleanProgress = (g) => ({ quiz: g.quiz || {}, drills: g.drills || {} });
 async function pushProgress() {
-  if (!ACC.user || !ACC.me) return;
+  if (!ACC.user || !ACC.me) return false;
   const { fs } = ACC.fb;
   try {
     // Another device may have saved since this page loaded: fold its results in before writing.
@@ -1537,7 +1574,8 @@ async function pushProgress() {
     }
     acctMsg('');
     pushBoard();
-  } catch (e) { acctMsg('Couldn\'t save to your account just now. It\'s kept here and will save next time.', true); }
+    return true;
+  } catch (e) { acctMsg('Couldn\'t save to your account just now. It\'s kept here and will save next time.', true); return false; }
 }
 // Leaderboard entry: nickname and XP only, written by approved volunteers for themselves.
 async function pushBoard() {
@@ -1588,6 +1626,10 @@ async function signIn() {
   ACC.busy = false;
 }
 async function signOut() {
+  // Save everything first. If it can't be saved, stay signed in so nothing earned here is lost.
+  acctMsg('Saving your progress…');
+  const saved = await Promise.race([pushProgress(), new Promise((r) => setTimeout(() => r(false), 10000))]);
+  if (!saved) { acctMsg('Couldn\'t reach your account, so you\'re still signed in and nothing was lost. Check the internet and try again.', true); return; }
   await ACC.fb.auth.signOut(ACC.fb.au);
   G = blank(); save(); ACC.newKey = ''; renderAll(); renderAcct(); route();
   acctMsg('Signed out. Your progress is safe in your account.');
