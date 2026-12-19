@@ -109,6 +109,7 @@ A labeled screenshot will be added from the booth walkthrough.`
 - **Program** = live. **Preview** = lined up next.
 - Camera operators don't need to touch the TriCaster: LW Broadcaster shows its tally.
 - The director can switch from LW Broadcaster (LB + D-pad) or the TriCaster itself.
+- **DSK 2 (director):** a picture-in-picture box in the **bottom right-hand corner** of program, used for scripture words or the preacher's PowerPoint slides. The director turns it on and off with the DSK 2 button in LW Broadcaster (Xbox button or LB + RB). Camera operators: when it's on, keep faces and hands out of that corner.
 - **The stream (director):** click **STREAM** at the top of the TriCaster screen to start; it turns **blue** with a running timer. Click it again to stop at the end. The gear next to it is stream setup, for leads.
 - **Leads only:** everything else on the TriCaster.
 
@@ -172,7 +173,7 @@ A labeled screenshot will be added from the booth walkthrough.`
 - **D-pad left / right onto controller 2's camera (setup 4):** take it over; controller 2 pauses until the director moves on
 - **Hold View + LB + RB (setup 4):** make this controller the director
 
-**DSK 2 (director):** Xbox button, or LB + RB: downstream key 2 on / off.
+**DSK 2 (director):** Xbox button, or LB + RB: downstream key 2 on / off. DSK 2 is the bottom-right picture-in-picture for scripture words or the preacher's slides.
 
 **No controller:** W A S D move, E / Q zoom, 1 to 8 presets, H home, [ ] switch camera.`
   },
