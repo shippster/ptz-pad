@@ -1,5 +1,5 @@
 // Camera volunteer course: lesson text for the training page's Lessons tab.
-// Matches LW Broadcaster 1.23.0. Owned by the course thread; the page code only reads it.
+// Matches LW Broadcaster 1.24.0. Owned by the course thread; the page code only reads it.
 // Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
 window.PTZ_LESSONS = [
   {
@@ -245,7 +245,7 @@ Both are made by Vaddio, so they look and move alike. At full zoom even a tiny s
       },
       {
         title: 'Nine sources, five cameras',
-        body: `Across the top of LW Broadcaster is a row of **sources**: everything the director can put on screen. There are nine, but only five are cameras you drive.
+        body: `Across the top of LW Broadcaster is a row of **sources**: everything the director can put on screen. There are nine, but only five are cameras you drive, and one of them (8) is a key.
 
 **Cameras (yours to move):**
 
@@ -256,7 +256,7 @@ Both are made by Vaddio, so they look and move alike. At full zoom even a tiny s
 
 - **6 - WordStation**: song words and slides on a background
 - **7 - Pulpit**: a director's source
-- **8 - Singing Words**: a director's source for song words
+- **8 - DSK 2**: not a picture but the TriCaster's **key 2**: the bottom-right picture-in-picture for scripture words or the preacher's slides. The director selects it like a camera and presses **Menu** to turn it on or off (Module 6).
 - **9th source**: other media from the director's station (ask your director what each one shows)
 
 The director picks these from the TC1 deck, just like a camera. They show the same red (live) and green (preview) tally, so you'll sometimes see one of them on program instead of your camera.
@@ -265,7 +265,7 @@ What this means for you:
 
 - When a director's source is live, **no camera is on program**. That's a great moment to reset or reframe your shot.
 - Pressing D-pad left or right steps through **your cameras**. Don't try to move or reframe the director's sources; they aren't cameras.
-- The dashed **DSK 2** button at the end of the row isn't a camera. It turns the TriCaster's **downstream key 2** (graphics over the program picture) on or off. It's the director's button (Xbox button or LB + RB), covered in Module 6.`
+- **8 - DSK 2** has a dashed border because it isn't a camera: the sticks don't move anything while it's selected.`
       },
       {
         title: 'The four setups',
@@ -382,8 +382,13 @@ Saving a preset is **hold View + a preset button**. On controller 1 (presets 1 t
 Note: **A** on its own starts auto-tracking, not preset 1. You'll use it in Module 8.`
       },
       {
-        title: 'The DSK button and keyboard backup',
-        body: `- **Xbox button** (or **LB + RB together**): turns **DSK 2**, the TriCaster's downstream key 2, on or off with a fade. It puts graphics over (or takes them off) the live program, so it's the **director's** button: only press it when the director, or your lead, wants the key. On a camera operator's controller it just buzzes. On Windows the Xbox button sometimes opens Game Bar instead; use LB + RB.
+        title: 'DSK 2, the key, and keyboard backup',
+        body: `**DSK 2** is source **8** in the row. It isn't a camera: it's the TriCaster's downstream **key 2**, which lays a box over the live picture.
+
+- **What it shows:** at Living Word, DSK 2 is a **picture-in-picture box in the bottom right-hand corner** of the live picture, for things like the **words of a scripture reading** or the **PowerPoint slides** the preacher is using, so viewers can read along while still seeing the camera shot behind it.
+- **Turning it on and off (director):** select DSK 2 **just like a camera** (D-pad left / right, or click it), then press **Menu** (Go live). It fades on; press Menu again and it fades off. The sticks do nothing while it's selected, so step back to a camera to move one.
+- **Shortcut:** the **Xbox button** (or **LB + RB together**) turns DSK 2 on or off from any camera. On Windows the Xbox button sometimes opens Game Bar instead; use LB + RB.
+- **Camera operators:** it's the director's key. On a camera operator's controller, Menu and the Xbox button just buzz.
 
 **No controller?** LW Broadcaster works from the keyboard too: **W A S D** or arrows to move (Shift for full speed), **E / Q** to zoom, **1 to 8** for presets, **H** for home, **[ ]** to switch camera.`
       },
@@ -492,6 +497,7 @@ What this means for you:
 - A steady, well-framed shot on preview is the most useful thing you can give the director.
 - The director also adds **overlays** on top of the live picture from the lit-up TC1 deck: the logo, song words and sermon slides. Each one can fill the whole screen or sit in a smaller box over your shot (picture-in-picture).
 - During songs, the **lyrics box covers the lower-right corner** of the live picture. Keep faces and instruments out of that corner when lyrics are on.
+- During the sermon, the director may turn on **DSK 2** (source 8): a picture-in-picture box in the **bottom right-hand corner** showing the scripture words or the preacher's slides. When it's on, frame the preacher so their face and hands stay clear of that corner (a little left of center works well).
 - If a box appears over your shot, that's the director's overlay, not a problem with your camera. You don't control it; keep your shot steady and frame around it.
 - When the director calls your camera ("ready Camera 3"), freeze your shot and let them take it.`
       },
