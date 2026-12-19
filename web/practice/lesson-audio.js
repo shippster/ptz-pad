@@ -9,7 +9,7 @@ window.PTZ_WALK_AUDIO = {
   "Each lesson starts with a short video like this one. The videos introduce the ideas, but they don't cover everything.": "audio/welcome/06.mp3",
   "So read the whole lesson below the video. The quiz asks about all of it.": "audio/welcome/07.mp3",
   "After a lesson, take its quiz. Score 80 percent to open the next lesson. You can retake a quiz any time.": "audio/welcome/08.mp3",
-  "Some lessons also have a drill on the practice camera. Earn at least a bronze medal to keep going.": "audio/welcome/09.mp3",
+  "Practice is required. Some lessons have a drill on the practice camera, and you need at least a bronze medal to keep going.": "audio/welcome/09.mp3",
   "Quizzes and drills earn XP. You level up from Trainee toward Broadcast pro, and the leaderboard shows everyone's nickname, level and XP.": "audio/welcome/10.mp3",
   "Your progress is saved to your account, so you can pick up on any device.": "audio/welcome/11.mp3",
   "When you finish, the Toolkit tab stays with you in the booth. Ready? Open lesson one.": "audio/welcome/12.mp3"

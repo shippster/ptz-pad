@@ -51,7 +51,7 @@ window.PTZ_WALKTHROUGHS = {
       { say: 'Each lesson starts with a short video like this one. The videos introduce the ideas, but they don\'t cover everything.', hold: 6 },
       { say: 'So read the whole lesson below the video. The quiz asks about all of it.', hold: 5 },
       { say: 'After a lesson, take its quiz. Score 80 percent to open the next lesson. You can retake a quiz any time.', hold: 6 },
-      { say: 'Some lessons also have a drill on the practice camera. Earn at least a bronze medal to keep going.', aim: { ratio: 0.6, fx: 0.5, room: 0.12 }, rt: 0.6, show: ['thirds'] },
+      { say: 'Practice is required. Some lessons have a drill on the practice camera, and you need at least a bronze medal to keep going.', aim: { ratio: 0.6, fx: 0.5, room: 0.12 }, rt: 0.6, show: ['thirds'] },
       { say: 'Quizzes and drills earn XP. You level up from Trainee toward Broadcast pro, and the leaderboard shows everyone\'s nickname, level and XP.', hold: 7 },
       { say: 'Your progress is saved to your account, so you can pick up on any device.', hold: 4.5 },
       { say: 'When you finish, the Toolkit tab stays with you in the booth. Ready? Open lesson one.', glide: { pan: 0, tilt: 0, zoom: 1 }, hold: 5 },
