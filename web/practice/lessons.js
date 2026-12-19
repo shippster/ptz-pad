@@ -430,10 +430,11 @@ The Pre-stream and shutdown checklist card has the full list.`
         title: 'Two controllers at once',
         body: `In setups 3 and 4, two people drive two cameras at the same time.
 
-- **D-pad left / right** picks your camera and skips the one the other controller has.
+- **D-pad left / right** picks your camera and skips the one the other controller has. The one exception is the director in setup 4 (next point).
 - If the controllers are the wrong way round, a lead clicks **Swap 1 and 2** in the Controller 2 bar. Each person's presets, Invert tilt and max speed move with their controller.
 - In setup 4, the wrong controller is the director? Click **Make controller 2 the director** in the Controller 2 bar, or on the controller that should direct, hold **View** and press **LB + RB** (it buzzes long to confirm). Only the roles change: each person keeps the camera they were driving.
-- In setup 4, the director can preview your camera with **LB + D-pad left**, then cut to it.`
+- In setup 4, the director can preview your camera with **LB + D-pad left**, then cut to it.
+- In setup 4, the director can also **take over your camera**: their D-pad goes onto it and they get control. Your controller buzzes, your sticks and buttons pause, and the Controller 2 bar says **Director has it**. Let go and leave it to them. When the director picks another camera, it's yours again with nothing to press. If you need to keep working, press **D-pad left / right** to move to a different camera.`
       },
       {
         title: 'Your own presets as the second operator',
