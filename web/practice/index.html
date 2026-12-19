@@ -238,6 +238,13 @@ button.big{min-height:56px;font-size:18px;border-radius:12px}
 .pairbody p,.pairbody li{font-size:16px;line-height:1.5;margin:0 0 8px}
 .pairbody ul{padding-left:20px;margin:0 0 10px}
 .pairbody .bar{position:sticky;bottom:-16px;background:var(--panel);padding:10px 0 16px;margin-bottom:-16px}
+.welcomecta{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:14px 0 0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.welcomecta b{display:block;font-size:18px}.welcomecta small{display:block;color:var(--dim);font-size:14px;margin-top:2px}
+.welcomecta .pc-ico{font-size:30px}.welcomecta .pc-go{margin-left:auto;font-size:26px;color:var(--dim)}
+.wsteps{counter-reset:ws;list-style:none;padding:0;margin:10px 0}
+.wsteps li{counter-increment:ws;position:relative;padding:10px 12px 10px 52px;margin:8px 0;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.wsteps li::before{content:counter(ws);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1a1a1a;font-weight:700;display:grid;place-items:center}
+.wsteps li b{display:block}
 .acctcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:10px}
 .acctcols form{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .acctcols input{min-width:0;flex:none}
@@ -324,6 +331,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
   <section style="padding-top:18px" id="lHome">
     <h2>Lessons</h2>
     <p>The course, one module at a time, about 3 hours in all. Read a module, try its drills on the Practice camera tab, then pass its quiz to open the next one. Finished modules stay open, so come back to them any time.</p>
+    <button class="welcomecta" id="lWelcome" type="button"><span class="pc-ico" aria-hidden="true">🧭</span><span><b>How this course works</b><small>Start here: the videos, the reading, the quizzes, practice with a controller, XP and the leaderboard.</small></span><span class="pc-go" aria-hidden="true">›</span></button>
     <a class="practicecta" href="#practice"><span class="pc-ico" aria-hidden="true">🎮</span><span><b>Practice camera</b><small>Drive a virtual PTZ camera with an Xbox controller, phone or keyboard. Every drill earns XP.</small></span><span class="pc-go" aria-hidden="true">›</span></a>
     <div id="lNews" class="card news" hidden></div>
     <div id="lList"></div>
@@ -1308,7 +1316,7 @@ function finishQuiz() {
 const LESSONS = (Array.isArray(window.PTZ_LESSONS) ? window.PTZ_LESSONS : []).map((l, i) => ({ ...l, part: l.part || (i < 4 ? 'Part 1: Camera craft' : 'Part 2: LW Broadcaster and the Xbox controllers') }));
 // Drills on the Practice camera tab that go with each module. A lesson can list its own as drills: [...].
 const LESSON_DRILLS = { m2: ['headroom'], m3: ['headroom', 'thirds'], m4: ['follow', 'push'], m6: ['free', 'cross', 'preset'] };
-let lessonOpen = null;
+let lessonOpen = null, welcomeOpen = false;
 function mdText(t) { // the lessons' small format: escape first, then paragraphs, "- " bullets and **bold**
   const bold = (x) => x.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
     .replace(/\[([^\]]+)\]\((https:\/\/[^\s)"<>]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>'); // [text](https://…) links only
@@ -1391,7 +1399,53 @@ function openLesson(i, keepScroll) {
   $('lBox').querySelectorAll('[data-drill]').forEach((b) => (b.onclick = () => { location.hash = 'practice'; route(); startDrill(DRILLS.find((d) => d.id === b.dataset.drill)); scrollTo(0, 0); }));
   if (!keepScroll) { scrollTo(0, 0); $('lBack').focus({ preventScroll: true }); }
 }
-function closeLesson() { wtStop(); lessonOpen = null; $('lBox').hidden = true; $('lHome').hidden = false; renderLessons(); }
+function closeLesson() { wtStop(); lessonOpen = null; welcomeOpen = false; $('lBox').hidden = true; $('lHome').hidden = false; renderLessons(); }
+
+/* ---------- course overview: shown once after signing in on each device, and from "How this course works" ----------
+   The overview video is the 'overview' entry in walkthroughs.js, when it exists. Nothing here
+   touches progress: whether it was seen is kept only in this browser (WELCOME_KEY). */
+const WELCOME_KEY = 'ptzTraining.welcomeSeen';
+function welcomeSeen(uid) { try { return (JSON.parse(localStorage.getItem(WELCOME_KEY) || '[]')).includes(uid); } catch (e) { return false; } }
+function markWelcome(uid) { try { const a = JSON.parse(localStorage.getItem(WELCOME_KEY) || '[]'); if (!a.includes(uid)) { a.push(uid); localStorage.setItem(WELCOME_KEY, JSON.stringify(a.slice(-20))); } } catch (e) {} }
+function nextLessonIndex() { const i = LESSONS.findIndex((l, k) => lessonUnlocked(k) && !(G.quiz[l.id] && G.quiz[l.id].passed)); return i < 0 ? 0 : i; }
+function openWelcome() {
+  wtStop(); lessonOpen = null; welcomeOpen = true;
+  if (ACC.user) markWelcome(ACC.user.uid);
+  const nick = ACC.me ? ACC.me.nickname : '', ni = nextLessonIndex(), started = Object.keys(G.quiz).length > 0, nl = LESSONS[ni];
+  $('lBox').innerHTML = `<button id="lBack">← All lessons</button>
+    <h3 style="margin-top:14px">${nick ? 'Welcome, <span id="wNick"></span>!' : 'Welcome to camera training'}</h3>
+    <p>This course gets you ready to run a camera on Living Word's live stream. It takes about 3 hours in all, at your own pace, and everything you earn saves to your account.</p>
+    ${wtHtml('overview')}
+    <h4>Two parts, eight modules</h4>
+    <p><b>Part 1, camera craft:</b> shot sizes, framing and headroom, the rule of thirds, and smooth moves and zooms. <b>Part 2, running cameras:</b> LW Broadcaster, the Xbox controller, and working with the director during a live YouTube stream.</p>
+    <h4>How each module works</h4>
+    <ol class="wsteps">
+      <li><b>Watch the video</b>A short introduction to the module. The videos don't cover everything, so don't stop there.</li>
+      <li><b>Read the whole lesson</b>The reading is the real lesson. The quiz asks about all of it, so read every part before you take the quiz.</li>
+      <li><b>Practice the drills</b>On the Practice camera tab. You can read up to two modules ahead, but then you'll need at least a bronze medal on the drills you skipped.</li>
+      <li><b>Pass the quiz</b>Score 80% to open the next module. You can retake a quiz as often as you like.</li>
+    </ol>
+    <h4>Practice with an Xbox controller</h4>
+    <p>The Practice camera is a pretend PTZ camera in a drawn sanctuary. Connect an Xbox controller to your phone or computer (Bluetooth or a cable) and it moves just like the cameras in the booth, with the same buttons as LW Broadcaster. No controller? Use the on-screen touch controls or the keyboard. Practice never connects to the real cameras or the live stream.</p>
+    <h4>XP, levels and the leaderboard</h4>
+    <p>Passing a quiz earns 50 XP, plus 25 for passing on your first try and 25 for a perfect score. Drill medals earn 50 for bronze, 100 for silver and 200 for gold. XP moves you up from Trainee to Broadcast pro. Tap the trophy button to see the leaderboard: once a lead approves your account, you're on it with your nickname, level and XP, nothing else.</p>
+    <h4>When you're done</h4>
+    <p>The Toolkit tab keeps quick cards for the booth, with a box where you can ask questions in plain words. After the course, a lead watches you run a camera at three services and signs you off.</p>
+    <div class="bar"><button id="wGo" class="on">${started && nl ? 'Continue: ' + esc(nl.title) : 'Start Module 1'}</button><button id="wPractice">Try the Practice camera</button></div>`;
+  if ($('wNick')) $('wNick').textContent = nick;
+  $('lHome').hidden = true; $('lBox').hidden = false;
+  if ($('wt')) wtMount('overview');
+  $('lBack').onclick = closeLesson;
+  $('wGo').onclick = () => { closeLesson(); if (LESSONS[ni]) openLesson(ni); };
+  $('wPractice').onclick = () => { closeLesson(); location.hash = 'practice'; route(); scrollTo(0, 0); };
+  scrollTo(0, 0);
+}
+// Right after signing in (or picking a nickname): show the overview once per account on this device.
+function welcomeAfterSignIn() {
+  if (!ACC.user || !ACC.me || welcomeSeen(ACC.user.uid) || gateState()) return;
+  if (!/^#(lessons|progress)?$/.test(location.hash)) return;
+  location.hash = 'lessons'; route(); openWelcome();
+}
 
 /* ---------- toolkit tab: cards from toolkit.js (window.PTZ_TOOLKIT) and "Ask the toolkit" ----------
    The search runs in the browser and only quotes the cards and lessons: it never makes up an answer. */
@@ -1589,8 +1643,9 @@ function pairFirstTime() {
 $('bPair').onclick = openPair;
 $('pairGo').onclick = closePair;
 $('pairLater').onclick = () => { closePair(); if (!$('touch').classList.contains('show') && matchMedia('(pointer: coarse)').matches) $('bTouch').click(); };
-document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { if (b.dataset.tab === 'lessons' && lessonOpen !== null) closeLesson(); if (b.dataset.tab === 'quizzes') endQuiz(); if (location.hash !== '#' + b.dataset.tab) location.hash = b.dataset.tab; route(); }));
+document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { if (b.dataset.tab === 'lessons' && (lessonOpen !== null || welcomeOpen)) closeLesson(); if (b.dataset.tab === 'quizzes') endQuiz(); if (location.hash !== '#' + b.dataset.tab) location.hash = b.dataset.tab; route(); }));
 addEventListener('hashchange', route);
+$('lWelcome').onclick = () => openWelcome();
 document.addEventListener('visibilitychange', () => { if (document.hidden) wtPause(); });
 
 /* ---------- accounts: sign in with Google or an email and password, then pick a nickname ----------
@@ -1676,6 +1731,7 @@ async function onUser(u) {
   if (ACC.pendingKey) { try { await fs.setDoc(D('keys/' + u.uid), { key: ACC.pendingKey }); } catch (e) {} ACC.pendingKey = ''; }
   pushBoard();
   renderAcct(); route();
+  welcomeAfterSignIn();
 }
 // Keeps the best of both: results only ever go up when two copies meet.
 function mergeInto(dst, src) {
