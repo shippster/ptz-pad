@@ -1,5 +1,5 @@
 // Camera volunteer course: lesson text for the training page's Lessons tab.
-// Matches LW Broadcaster 1.19.0. Owned by the course thread; the page code only reads it.
+// Matches LW Broadcaster 1.21.0. Owned by the course thread; the page code only reads it.
 // Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
 window.PTZ_LESSONS = [
   {
@@ -218,11 +218,54 @@ As a camera operator, LW Broadcaster and your controller are your main tools. Th
 Along the top of LW Broadcaster are three status lights. Before every service, all three should be green: **controller connected**, **TriCaster connected** and **bridge ready**. If one isn't, tell your lead.`
       },
       {
+        title: 'Our cameras: VISCA and NDI',
+        body: `LW Broadcaster talks to our cameras in two different "languages". You'll see them in the camera list under each camera's name.
+
+- **VISCA** is a command language for PTZ cameras, first made by Sony and now used by many brands. It only carries **instructions**: pan left, zoom in, go to preset 3. **VISCA over IP** means those instructions travel over the network. The camera's picture travels separately, on its own video cable to the TriCaster.
+- **NDI** (Network Device Interface) is a way to send **video, audio and camera control together** over the network, made by NewTek, now part of Vizrt (the TriCaster company). One network cable carries the picture to the TriCaster and the commands from LW Broadcaster.
+
+Why it matters to you: the cameras move the same either way. But when something goes wrong, the fix is different, so tell your lead which kind of camera it is.
+
+- **VISCA camera:** picture is fine but the camera won't move? The command link has a problem.
+- **NDI camera:** picture and control usually drop together, because they share one connection.
+
+**Our two camera models**
+
+- **Cameras 1 and 2: Vaddio RoboSHOT 40 UHD** (VISCA over IP). A 4K camera with a 20x optical zoom that reaches 30x at 4K and 40x at HD. That long reach is why Camera 1 can cover the whole stage and still get a tight shot of the preacher from the back of the room.
+- **Cameras 3, 4 and 5: Vaddio RoboSHOT 30E NDI** (NDI). An HD camera (1080p at 60 frames a second) with a 20x optical zoom plus 10x more from image processing.
+
+Both are made by Vaddio, so they look and move alike. At full zoom even a tiny stick push is a big move, so use precision mode (hold RB) whenever you're zoomed in tight.`
+      },
+      {
         title: 'Opening LW Broadcaster',
         body: `- Open LW Broadcaster from its icon on the booth computer.
 - If Windows or macOS asks about network access, a lead will have already allowed it; if you see the question, ask a lead.
 - Check every camera in the camera list answers. If one shows a problem, tell a lead before the service.
 - Press any button on your Xbox controller so LW Broadcaster picks it up.`
+      },
+      {
+        title: 'Nine sources, five cameras',
+        body: `Across the top of LW Broadcaster is a row of **sources**: everything the director can put on screen. There are nine, but only five are cameras you drive.
+
+**Cameras (yours to move):**
+
+- **1 - Camera 1** and **2 - Camera 2**: VISCA over IP
+- **3 - Camera 3**, **4 - Camera 4** and **5 - Camera 5**: NDI PTZ
+
+**Director's sources (not cameras):**
+
+- **6 - WordStation**: song words and slides on a background
+- **7 - Pulpit**: a director's source
+- **8 - Singing Words**: a director's source for song words
+- **9th source**: other media from the director's station (ask your director what each one shows)
+
+The director picks these from the TC1 deck, just like a camera. They show the same red (live) and green (preview) tally, so you'll sometimes see one of them on program instead of your camera.
+
+What this means for you:
+
+- When a director's source is live, **no camera is on program**. That's a great moment to reset or reframe your shot.
+- Pressing D-pad left or right steps through **your cameras**. Don't try to move or reframe the director's sources; they aren't cameras.
+- The dashed **Camera 6** button at the end of the row is the **pop-up camera** (Xbox button or LB + RB), covered in Module 6. It isn't a sixth stage camera.`
       },
       {
         title: 'The four setups',
@@ -239,6 +282,7 @@ Your lead will tell you which setup we're using for your role. LW Broadcaster re
         title: 'Reading the screen',
         body: `- **Camera buttons and tally:** red is live on program, green is on preview. The camera you're controlling has an ON AIR frame when it's live.
 - **Presets panel:** the saved shots for the selected camera.
+- **Controller 2 bar** (setups 3 and 4): shows which presets controller 2 uses and whether its tilt is inverted.
 - **Lens and position:** where the camera is pointed and how far it's zoomed.
 - **Auto-tracking panel:** used in Module 8.
 - **Command log:** what LW Broadcaster has been sending. Useful when something isn't working.
@@ -268,7 +312,7 @@ How to use it:
 - Camera settings (addresses, protocols, video for auto-tracking).
 - **Feel and connection** and **Tracking PID control**.
 - **TriCaster setup**.
-- Saving presets (View + a preset button). Recalling presets is fine; saving overwrites the lead's shot.
+- Saving presets 1 to 8 (View + a preset button). Recalling them is fine; saving overwrites the lead's shot. The one exception: as **controller 2** in a two-controller setup, you save your own presets 9 to 16 (Module 7).
 - **Update now** in the update notice. Updates are done by a lead outside of services.`
       }
     ],
@@ -280,6 +324,30 @@ How to use it:
     title: 'Driving with the Xbox controller',
     minutes: 30,
     parts: [
+      {
+        title: 'Connect a controller to practice',
+        body: `Practice works best with a real Xbox controller, just like in the booth. Connect it before you start. No controller? You can still practice with the on-screen controls or the keyboard.
+
+**Phone or tablet: Bluetooth (recommended)**
+
+- Turn the controller on with the **Xbox button**.
+- Hold the small **pair button** on top (next to the charging port) until the Xbox light flashes fast.
+- On your phone, open **Settings, then Bluetooth**, and tap the controller when it appears.
+- iPhone or iPad: [Apple's guide](https://support.apple.com/111101)
+- Android: [Android's Bluetooth guide](https://support.google.com/android/answer/9075925)
+
+**Phone or tablet: USB-C cable**
+
+- Plug the controller into your phone's USB-C port with a USB-C cable (or a USB-C adapter for an older cable).
+- Many Android phones pick it up right away. iPhones and iPads might not: Microsoft and Apple only officially support **Bluetooth** for Xbox controllers on phones and tablets ([Xbox support](https://support.xbox.com/en-US/help/hardware-network/accessories/xbox-controller-functionality-operating-systems)). If the cable doesn't work, use Bluetooth.
+
+**Laptop**
+
+- **USB cable:** plug it in. Windows laptops support this officially.
+- **Bluetooth:** pair it the same way as a phone, in your laptop's Bluetooth settings.
+
+**Check it works:** open the Practice camera and push the left stick. If the camera moves, you're ready. If not, press any button on the controller, then reload the page.`
+      },
       {
         title: 'Moving and zooming',
         body: `- **Left stick:** pan and tilt. A harder push moves faster.
@@ -309,7 +377,7 @@ Always check which camera is highlighted in LW Broadcaster **before** you move t
 - **Hold View + Menu:** send the camera to its home position.
 - **Left stick click:** switch between auto and manual focus.
 
-Saving a preset is **View + a preset button**. That's for leads only.
+Saving a preset is **hold View + a preset button**. On controller 1 (presets 1 to 8) that's for leads only. As controller 2 with two operators, you get your own set to save (Module 7).
 
 Note: **A** on its own starts auto-tracking, not preset 1. You'll use it in Module 8.`
       },
@@ -334,7 +402,7 @@ Note: **A** on its own starts auto-tracking, not preset 1. You'll use it in Modu
   {
     id: 'm7',
     title: 'Running cameras on a live YouTube stream',
-    minutes: 25,
+    minutes: 28,
     parts: [
       {
         title: 'Before the stream',
@@ -346,6 +414,7 @@ Note: **A** on its own starts auto-tracking, not preset 1. You'll use it in Modu
 - Move each of your cameras a little and recall a preset to check it answers.
 - Check tally: the live camera shows red and preview shows green.
 - Recall the starting preset for your camera.
+- Controller 2 with two operators: check your own presets (9 to 16) are saved on each camera you'll use.
 
 The Pre-stream and shutdown checklist card has the full list.`
       },
@@ -362,9 +431,29 @@ The Pre-stream and shutdown checklist card has the full list.`
         body: `In setups 3 and 4, two people drive two cameras at the same time.
 
 - **D-pad left / right** picks your camera and skips the one the other controller has.
-- If the controllers are the wrong way round, a lead clicks **Swap 1 and 2** in the Controller 2 bar.
+- If the controllers are the wrong way round, a lead clicks **Swap 1 and 2** in the Controller 2 bar. Each person's presets, Invert tilt and max speed move with their controller.
 - In setup 4, the wrong controller is the director? Click **Make controller 2 the director** in the Controller 2 bar, or on the controller that should direct, hold **View** and press **LB + RB** (it buzzes long to confirm). Only the roles change: each person keeps the camera they were driving.
 - In setup 4, the director can preview your camera with **LB + D-pad left**, then cut to it.`
+      },
+      {
+        title: 'Your own presets as the second operator',
+        body: `With two controllers (setups 3 and 4), each controller has **its own presets**, so one operator can never save over the other's shots.
+
+- **Controller 1** uses presets **1 to 8**: the lead's shared shots.
+- **Controller 2** uses presets **9 to 16**, on every camera. The buttons are the same (B, X, Y, RB + A, LB + A / B / X / Y); LW Broadcaster quietly uses 9 to 16 for you.
+
+**What you're allowed to do as controller 2:**
+
+- **Save your own shots.** Frame the shot, then **hold View and press a preset button**. This only changes your set; controller 1's presets can't be touched.
+- **Build your set before the service.** Controller 2 starts empty. At rehearsal, on each camera you'll use, save the shots you'll need, off program. A simple pattern: **B** wide, **X** medium, **Y** close.
+- **Fix a shot that drifted.** If one of your presets is a bit off, reframe and save over it. It's yours.
+- **Ask for your own tilt.** Each controller has its own **Invert tilt**, so you can push up to tilt down while the other operator doesn't. A lead sets it under Feel and connection, **Each controller's own settings**.
+
+**Still not yours:**
+
+- Presets 1 to 8, and anything in the settings panels.
+- If a lead sets Controller 2's **Presets** to **Set 1**, you're sharing controller 1's shots. Then saving would overwrite the lead's presets, so recall only.
+- Swapping controllers or changing who directs takes your presets, Invert tilt and max speed with you, so you never lose your set.`
       },
       {
         title: 'When your camera is live',
@@ -413,6 +502,8 @@ What this means for you:
 - **Hold LB + D-pad down:** cut to it.
 - **Hold LB + D-pad right:** auto transition (a short fade).
 - **Menu:** go live with the selected camera.
+
+**Starting and stopping the stream:** on the TriCaster's screen, click the **STREAM** button at the top (between EXPORT and RECORD / REPLAY) once to go live on YouTube. It turns **blue** and a timer runs under it while we're streaming. Click it once more at the end of the service to stop. Leave the gear icon next to it alone; that's stream setup, for leads.
 
 Use mostly cuts, especially during music. Keep fades short. Know the service plan and think one shot ahead. When in doubt, go to the wide safe shot.`
       },

@@ -86,7 +86,7 @@ window.PTZ_WALKTHROUGHS = {
       { say: 'Camera 2. Not red, so it\'s safe to move. Press B to recall preset 2, a shot a lead saved.', press: ['B'], does: 'recall preset 2', glide: { ratio: 0.6, fx: 0.5, room: 0.12 } },
       { say: 'D-pad right again picks Camera 3.', cam: 2, press: ['D-pad right'], does: 'next camera', camera: { pan: -26, tilt: 0, zoom: 1.2 }, hold: 4 },
       { say: 'Press X for preset 3. Recalling presets is fine for everyone.', press: ['X'], does: 'recall preset 3', glide: { who: 'leader', ratio: 0.65, fx: 0.5, room: 0.12 } },
-      { say: 'Saving one is View plus a preset button. That overwrites the lead\'s shot, so leave saving to leads.', press: ['View', 'B'], does: 'save preset 2 (leads only)', hold: 5.5 },
+      { say: 'Saving one is View plus a preset button. On controller 1 that overwrites the lead\'s shot, so leave it to leads. As a second operator you\'ll get your own set in Module 7.', press: ['View', 'B'], does: 'save preset 2 (controller 1: leads only)', hold: 7 },
     ],
   },
   m6: {

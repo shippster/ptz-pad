@@ -212,8 +212,26 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:#20242b;border:1px
   .opts button{min-height:52px;font-size:16px}
   .lesson p,.lesson li{font-size:17px}
   .tk{grid-template-columns:minmax(0,1fr)}
+  .welcome{padding:14px 0 20px}.welcome h2{font-size:28px}
   .card{padding:12px}
 }
+.welcome{max-width:640px;margin:0 auto;padding:40px 0 30px}
+.welcome h2{font-size:34px}
+.welcome p{font-size:17px;line-height:1.55}
+.wbtns{display:grid;gap:10px;margin:18px 0}
+button.big{min-height:56px;font-size:18px;border-radius:12px}
+.practicecta{display:flex;align-items:center;gap:14px;margin:4px 0 18px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#3a1d1b,#2b2615);border:1px solid #6a3a2c;color:var(--ink);text-decoration:none;max-width:760px}
+.practicecta b{display:block;font:700 22px "Barlow Condensed",sans-serif}
+.practicecta small{display:block;color:var(--dim);font-size:15px;line-height:1.4}
+.pc-ico{font-size:34px;flex:none}.pc-go{margin-left:auto;font-size:34px;color:var(--red);flex:none}
+.chiprow{gap:8px;flex-wrap:wrap}
+.pairbtn{min-height:40px}
+#pairDlg{max-width:620px;width:calc(100% - 24px);max-height:calc(100% - 24px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
+#pairDlg::backdrop{background:rgba(0,0,0,.7)}
+.pairbody{padding:18px 18px 16px}
+.pairbody p,.pairbody li{font-size:16px;line-height:1.5;margin:0 0 8px}
+.pairbody ul{padding-left:20px;margin:0 0 10px}
+.pairbody .bar{position:sticky;bottom:-16px;background:var(--panel);padding:10px 0 16px;margin-bottom:-16px}
 .acctcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:10px}
 .acctcols form{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .acctcols input{min-width:0;flex:none}
@@ -289,17 +307,19 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
 </nav></header>
 
 <main class="wrap">
+ <div id="gate" hidden></div>
  <div id="t-lessons" class="tab">
   <section style="padding-top:18px" id="lHome">
     <h2>Lessons</h2>
     <p>The course, one module at a time, about 3 hours in all. Read a module, try its drills on the Practice camera tab, then pass its quiz to open the next one. Finished modules stay open, so come back to them any time.</p>
+    <a class="practicecta" href="#practice"><span class="pc-ico" aria-hidden="true">🎮</span><span><b>Practice camera</b><small>Drive a virtual PTZ camera with an Xbox controller, phone or keyboard. Every drill earns XP.</small></span><span class="pc-go" aria-hidden="true">›</span></a>
     <div id="lList"></div>
   </section>
   <article id="lBox" class="lesson" hidden></article>
  </div>
  <div id="t-practice" class="tab" hidden>
   <p class="safe"><b>Practice only.</b> This page never connects to the church's cameras, the TriCaster or YouTube, so nothing you do here reaches the live stream. One catch: LW Broadcaster listens to the same Xbox controller, so don't practice on the booth computer while LW Broadcaster is open.</p>
-  <div class="chiprow"><div id="chip"><i></i><span id="chipText">No controller yet. Press any button on it.</span></div></div>
+  <div class="chiprow"><button id="bPair" type="button" class="pairbtn">🎮 Connect a controller</button><div id="chip"><i></i><span id="chipText">No controller yet. Press any button on it.</span></div></div>
   <p class="protip"><b>Pro tip:</b> hold the <b>precision bumper (RB)</b> for slower, more accurate moves. It drops the camera to 30% speed, so small framing fixes look smooth on the stream. On a phone, hold <b>Precision</b> in Touch controls.</p>
   <div class="stage">
     <div>
@@ -483,6 +503,8 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
  </div>
 </main>
 <div id="xpPop" aria-hidden="true"></div>
+<dialog id="pairDlg" aria-labelledby="pairTitle"><div class="pairbody"><h2 id="pairTitle">Connect your controller</h2><div id="pairText"></div>
+  <div class="bar"><button id="pairGo" class="on" type="button">I'm ready: start practicing</button><button id="pairLater" type="button">Use touch or keyboard</button></div></div></dialog>
 <footer class="wrap">
   <p>The camera's speeds, zoom range and the sanctuary are made up for practice; the stick feel (dead zone 12%, response curve 1.7, slowest speed 1/24, precision 30%) matches LW Broadcaster's defaults. On Sunday the real cameras may move a little faster or slower than this.</p>
 </footer>
@@ -977,10 +999,19 @@ function drillTick(m, c, dt) {
    Saved in this browser under one key. XP is worked out from the best result per quiz and
    drill, so retakes never count twice. The event log follows the course's shape:
    {source, kind, module|drill, score, attempt, xp, ts}. */
+/* Progress must survive course updates. Rules for anyone changing this page:
+   - Keep STORE as it is. If it ever has to change, add the old key to LEGACY_STORES: it's read and merged.
+   - Renaming a quiz (module) or drill id? Add old -> new to ID_ALIASES. Old results move to the new id
+     on every device and on the account. Ids the page doesn't know are kept (not counted for XP), so
+     nothing earned is ever deleted. */
 const STORE = 'ptzTraining.v1';
+const LEGACY_STORES = [];
+const ID_ALIASES = { quiz: {}, drills: {} };
 const blank = () => ({ v: 1, quiz: {}, drills: {}, log: [] });
 let G = blank();
 try { const raw = localStorage.getItem(STORE); if (raw) G = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
+try { for (const k of LEGACY_STORES) { const raw = localStorage.getItem(k); if (raw) mergeInto(G, JSON.parse(raw)); } } catch (e) {}
+migrateIds(G);
 try { // the first version of this page kept passed drills under another key: count them as bronze
   for (const id of JSON.parse(localStorage.getItem('ptzPractice.done') || '[]')) if (id !== 'free' && !G.drills[id]) G.drills[id] = { tier: 1 };
 } catch (e) {}
@@ -1024,8 +1055,8 @@ const tierOf = (id) => (G.drills[id] ? G.drills[id].tier : 0);
 const quizXp = (r) => (r && r.passed ? 50 + (r.firstTry ? 25 : 0) + (r.perfect ? 25 : 0) : 0);
 function totalXp() {
   let xp = 0;
-  for (const id in G.quiz) xp += quizXp(G.quiz[id]);
-  for (const id in G.drills) xp += DRILL_XP[G.drills[id].tier] || 0;
+  for (const id in G.quiz) if (QUIZZES.some((q) => q.id === id)) xp += quizXp(G.quiz[id]);
+  for (const id in G.drills) if (TIERS[id]) xp += DRILL_XP[G.drills[id].tier] || 0;
   if (G.signoff) xp += 300;
   return xp;
 }
@@ -1099,6 +1130,7 @@ const QUIZZES = [
     { q: 'Which of these belongs to leads, not volunteers?', o: ['The Presets panel', 'Feel and connection', 'The camera list', 'The Command log'], a: 1, why: 'Camera settings, Feel and connection, TriCaster setup and Tracking PID control belong to leads.' },
     { q: 'How are our five cameras connected?', o: ['All five over NDI', '2 VISCA and 3 NDI', '3 VISCA and 2 NDI', 'All five over USB'], a: 1, why: 'Two VISCA cameras and three NDI cameras feed the TriCaster TC1.' },
     { q: 'On the TC1 multiview, which window shows what\'s live on YouTube?', o: ['Top right, red: PROGRAM', 'Top left, green: PREVIEW', 'Your own camera\'s box', 'Whichever box is biggest'], a: 0, why: 'Program (red, top right) is the live output. Preview (green, top left) is the next shot.' },
+    { q: 'Which kind of camera sends picture, sound and control over one network connection?', o: ['NDI (Cameras 3 to 5)', 'VISCA over IP (Cameras 1 and 2)', 'Both', 'Neither: picture always needs its own cable'], a: 0, why: 'NDI carries picture, sound and control on one network cable. VISCA over IP sends only the control commands; the picture travels on a separate cable.' },
   ] },
   { id: 'm6', name: 'Driving with the Xbox controller', qs: [
     { q: 'How do you zoom in?', o: ['RT', 'LT', 'RB', 'Y'], a: 0, why: 'RT zooms in and LT zooms out; trigger pressure sets the speed.' },
@@ -1120,6 +1152,9 @@ const QUIZZES = [
     { q: 'What do you do after the stream?', o: ['Home the cameras, close LW Broadcaster, put controllers on chargers, note problems', 'Leave everything for next week', 'Unplug the cameras', 'Delete the presets'], a: 0, why: 'That leaves the booth ready for the next person.' },
     { q: 'During a song with lyrics on screen, which part of your frame should you keep clear?', o: ['The lower-right corner', 'The top third', 'The center', 'The left edge'], a: 0, why: 'The lyrics box covers the lower-right corner of program, so keep faces and instruments out of it.' },
     { q: 'Your camera starts moving and you are not touching the stick. What do you do?', o: ['Let go and don\'t fight it: the director may be driving it', 'Push the stick the other way to hold it', 'Restart LW Broadcaster', 'Recall a preset right away'], a: 0, why: 'The director can drive any camera from the joystick. Let go, then reframe off program once you have it back.' },
+    { q: 'How can you tell the stream is live on the TriCaster?', o: ['The STREAM button is blue with a running timer', 'The gear next to STREAM is lit', 'RECORD is red', 'Program has a red border'], a: 0, why: 'The director clicks STREAM once to go live; it turns blue and a timer runs. Leave the gear beside it alone.' },
+    { q: 'With two controllers, which presets does controller 2 use?', o: ['Its own presets 9 to 16 on every camera', 'The same presets 1 to 8 as controller 1', 'No presets at all', 'Only preset 1'], a: 0, why: 'Controller 2 has its own set, 9 to 16, on every camera, so it never overwrites the shots controller 1 uses.' },
+    { q: 'You are controller 2. Can you save a preset?', o: ['Yes, your own (hold View + a preset button), never presets 1 to 8', 'No, only leads can save', 'Yes, any preset including 1 to 8', 'Only by asking the director to save it'], a: 0, why: 'Hold View and press a preset button to save to your own set (9 to 16). Presets 1 to 8 belong to controller 1 and the leads; you recall those only if a lead set your Presets to Set 1.' },
   ] },
   { id: 'm8', name: 'Auto-tracking and problems', qs: [
     { q: 'What does the first press of A do?', o: ['Starts a tracking preview; the camera stays still', 'Recalls preset 1', 'Starts following straight away', 'Goes live'], a: 0, why: 'You see the green comfort zone and a red box on the person it will follow.' },
@@ -1169,7 +1204,7 @@ function renderQuizList() {
 // A quiz takes over the Quizzes tab: the list is hidden while it runs, so the page never
 // jumps to show other quiz cards when a question is shorter (no picture) than the last one.
 function startQuiz(id) {
-  if (!quizOpen(id)) return;
+  if (!quizOpen(id) || gateState()) return;
   const z = QUIZZES.find((q) => q.id === id);
   QZ = { z, i: 0, right: 0, answered: false };
   $('t-quizzes').classList.add('quizzing'); $('qBox').hidden = false; showQ();
@@ -1232,7 +1267,8 @@ const LESSONS = (Array.isArray(window.PTZ_LESSONS) ? window.PTZ_LESSONS : []).ma
 const LESSON_DRILLS = { m2: ['headroom'], m3: ['headroom', 'thirds'], m4: ['follow', 'push'], m6: ['free', 'cross', 'preset'] };
 let lessonOpen = null;
 function mdText(t) { // the lessons' small format: escape first, then paragraphs, "- " bullets and **bold**
-  const bold = (x) => x.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const bold = (x) => x.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)"<>]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>'); // [text](https://…) links only
   return String(t || '').split(/\n\s*\n/).map((block) => {
     let html = '', para = [], list = [];
     const flush = () => { if (para.length) html += `<p>${bold(para.join('<br>'))}</p>`; if (list.length) html += `<ul>${list.map((l) => `<li>${bold(l)}</li>`).join('')}</ul>`; para = []; list = []; };
@@ -1439,11 +1475,58 @@ function route() {
   if (t === 'leads' && !route.rosterShown) { route.rosterShown = true; loadRoster(); }
   if (t !== 'leads') route.rosterShown = false;
   if (t === 'board') loadBoard();
-  for (const n of TABS) { $('t-' + n).hidden = n !== t; const b = document.querySelector(`[data-tab="${n}"]`); b.setAttribute('aria-selected', n === t); }
+  const gate = gateState(), gated = gate && (t === 'lessons' || t === 'quizzes');
+  $('gate').hidden = !gated; if (gated) renderGate(gate);
+  for (const n of TABS) { $('t-' + n).hidden = n !== t || gated; const b = document.querySelector(`[data-tab="${n}"]`); b.setAttribute('aria-selected', n === t); }
   if (t !== 'quizzes') endQuiz();
-  if (t !== 'lessons') wtPause();
+  if (t === 'practice') pairFirstTime();
+  if (t !== 'lessons' || gated) wtPause();
   document.body.dataset.tab = t;
 }
+/* ---------- welcome: an account comes first ----------
+   Lessons and Quizzes need an account (Micah's rule), so results always save to it.
+   Practice, Toolkit and the leaderboard stay open. Nothing is cleared here: anything earned
+   signed out in this browser joins the account when the volunteer creates one or signs in.
+   If accounts aren't switched on or can't load, the course stays open rather than locked. */
+function gateState() {
+  if (!window.PTZ_FIREBASE_CONFIG || !ACC.ready || ACC.failed) return '';
+  if (!ACC.authKnown) return 'checking';
+  return ACC.user && ACC.me ? '' : ACC.user ? 'checking' : 'welcome';
+}
+function renderGate(state) {
+  const g = $('gate');
+  if (state === 'checking') { g.innerHTML = '<section class="welcome"><p class="note">Checking your account…</p></section>'; return; }
+  if (g.dataset.done) return;
+  g.dataset.done = '1';
+  g.innerHTML = `<section class="welcome">
+    <h2>Welcome to camera training</h2>
+    <p>The course for Living Word's camera volunteers: lessons, quizzes, a practice camera you can drive with an Xbox controller, XP and a booth toolkit.</p>
+    <div class="wbtns"><button id="gNew" class="on big" type="button">Create an account to begin</button><button id="gIn" class="big" type="button">I have an account: sign in</button></div>
+    <p>An account is just a nickname and a training key we make for you. No email, phone or last name. Your XP, scores and progress save to it, so you can pick up on any phone or computer.</p>
+    <p class="note">Already tried things on this device? Anything you earned here joins your account when you create it or sign in.</p>
+    <p class="note">Want a look first? The <a href="#practice">Practice camera</a> and the <a href="#toolkit">Toolkit</a> are open to everyone.</p>
+  </section>`;
+  const go = (field) => { location.hash = 'progress'; route(); const f = $(field); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); } };
+  $('gNew').onclick = () => go('nickNew');
+  $('gIn').onclick = () => go('nickIn');
+}
+
+/* ---------- first visit to Practice: how to connect a controller (text from the toolkit card) ---------- */
+const PAIR_KEY = 'ptzTraining.pairShown';
+function pairCard() { return TOOLKIT.find((c) => c.id === 'connect-controller'); }
+function openPair() {
+  const c = pairCard(), d = $('pairDlg'); if (!c || !d || d.open) return;
+  $('pairText').innerHTML = mdText(c.body);
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+function closePair() { const d = $('pairDlg'); if (d.close) d.close(); else d.removeAttribute('open'); }
+function pairFirstTime() {
+  let shown = false; try { shown = localStorage.getItem(PAIR_KEY) === '1'; localStorage.setItem(PAIR_KEY, '1'); } catch (e) {}
+  if (!shown && !getPad()) openPair();
+}
+$('bPair').onclick = openPair;
+$('pairGo').onclick = closePair;
+$('pairLater').onclick = () => { closePair(); if (!$('touch').classList.contains('show') && matchMedia('(pointer: coarse)').matches) $('bTouch').click(); };
 document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { if (b.dataset.tab === 'lessons' && lessonOpen !== null) closeLesson(); if (b.dataset.tab === 'quizzes') endQuiz(); if (location.hash !== '#' + b.dataset.tab) location.hash = b.dataset.tab; route(); }));
 addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => { if (document.hidden) wtPause(); });
@@ -1489,8 +1572,8 @@ async function acctInit() {
 const D = (path) => ACC.fb.fs.doc(ACC.fb.db, path);
 async function onUser(u) {
   const { fs } = ACC.fb;
-  ACC.user = u; ACC.me = null; ACC.signoff = null;
-  if (!u) { renderAcct(); return; }
+  ACC.user = u; ACC.me = null; ACC.signoff = null; ACC.authKnown = true;
+  if (!u) { renderAcct(); route(); return; }
   let snap = await fs.getDoc(D('volunteers/' + u.uid));
   if (!snap.exists()) { // first sign-in, or a lead cleared the record: (re)create it
     const nick = u.displayName || u.email.split('@')[0];
@@ -1500,7 +1583,7 @@ async function onUser(u) {
   ACC.me = snap.data();
   const [ps, ss] = await Promise.all([fs.getDoc(D('progress/' + u.uid)), fs.getDoc(D('signoffs/' + u.uid))]);
   ACC.signoff = ss.exists() ? ss.data() : null;
-  const remote = ps.exists() ? ps.data() : { quiz: {}, drills: {} };
+  const remote = migrateIds(ps.exists() ? ps.data() : { quiz: {}, drills: {} });
   // This browser's progress joins the account only if it was earned signed out here,
   // never if it belongs to someone else who used this device.
   const local = !G.owner || G.owner === u.uid ? G : blank();
@@ -1515,15 +1598,31 @@ async function onUser(u) {
   pushBoard();
   renderAcct(); route();
 }
+// Keeps the best of both: results only ever go up when two copies meet.
 function mergeInto(dst, src) {
+  dst.quiz = dst.quiz || {}; dst.drills = dst.drills || {};
   for (const id in src.quiz || {}) { const a = dst.quiz[id] || {}, b = src.quiz[id] || {}; dst.quiz[id] = { attempts: Math.max(a.attempts || 0, b.attempts || 0), best: Math.max(a.best || 0, b.best || 0), passed: !!(a.passed || b.passed), firstTry: !!(a.firstTry || b.firstTry), perfect: !!(a.perfect || b.perfect) }; }
-  for (const id in src.drills || {}) { if (!TIERS[id]) continue; const a = dst.drills[id] || {}, b = src.drills[id] || {}; dst.drills[id] = { tier: clamp(Math.max(a.tier || 0, +b.tier || 0), 0, 3), attempts: Math.max(a.attempts || 0, b.attempts || 0) }; }
+  for (const id in src.drills || {}) { const a = dst.drills[id] || {}, b = src.drills[id] || {}; dst.drills[id] = { tier: clamp(Math.max(a.tier || 0, +b.tier || 0), 0, 3), attempts: Math.max(a.attempts || 0, b.attempts || 0) }; }
+}
+// Moves results saved under an old id to its new id (see ID_ALIASES), keeping the better result.
+function migrateIds(g) {
+  for (const kind of ['quiz', 'drills']) {
+    for (const [from, to] of Object.entries(ID_ALIASES[kind] || {})) {
+      if (!g[kind] || !g[kind][from] || from === to) continue;
+      const moved = { quiz: {}, drills: {} }; moved[kind][to] = g[kind][from];
+      delete g[kind][from]; mergeInto(g, moved);
+    }
+  }
+  return g;
 }
 const cleanProgress = (g) => ({ quiz: g.quiz || {}, drills: g.drills || {} });
 async function pushProgress() {
-  if (!ACC.user || !ACC.me) return;
+  if (!ACC.user || !ACC.me) return false;
   const { fs } = ACC.fb;
   try {
+    // Another device may have saved since this page loaded: fold its results in before writing.
+    const ps = await fs.getDoc(D('progress/' + ACC.user.uid));
+    if (ps.exists()) { const before = totalXp(); mergeInto(G, migrateIds(ps.data())); save(); if (totalXp() !== before) renderAll(); }
     await fs.setDoc(D('progress/' + ACC.user.uid), { ...cleanProgress(G), updated: fs.serverTimestamp() });
     while (ACC.queue.length) {
       const e = ACC.queue[0], ev = { source: e.source, kind: e.kind, score: e.score, attempt: e.attempt, xp: e.xp, ts: fs.serverTimestamp() };
@@ -1533,7 +1632,8 @@ async function pushProgress() {
     }
     acctMsg('');
     pushBoard();
-  } catch (e) { acctMsg('Couldn\'t save to your account just now. It\'s kept here and will save next time.', true); }
+    return true;
+  } catch (e) { acctMsg('Couldn\'t save to your account just now. It\'s kept here and will save next time.', true); return false; }
 }
 // Leaderboard entry: nickname and XP only, written by approved volunteers for themselves.
 async function pushBoard() {
@@ -1584,6 +1684,10 @@ async function signIn() {
   ACC.busy = false;
 }
 async function signOut() {
+  // Save everything first. If it can't be saved, stay signed in so nothing earned here is lost.
+  acctMsg('Saving your progress…');
+  const saved = await Promise.race([pushProgress(), new Promise((r) => setTimeout(() => r(false), 10000))]);
+  if (!saved) { acctMsg('Couldn\'t reach your account, so you\'re still signed in and nothing was lost. Check the internet and try again.', true); return; }
   await ACC.fb.auth.signOut(ACC.fb.au);
   G = blank(); save(); ACC.newKey = ''; renderAll(); renderAcct(); route();
   acctMsg('Signed out. Your progress is safe in your account.');
