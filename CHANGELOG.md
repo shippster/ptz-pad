@@ -3,6 +3,15 @@
 Each version's notes appear in the app's update notice and on the GitHub release.
 Write them for the people running the cameras: what changed and what they need to do.
 
+## 1.24.0 (2026-12-19)
+
+- **Source 8 is now the key, DSK 2.** "Singing Words" in slot 8 is replaced by **DSK 2**, the TriCaster's downstream key 2 (the bottom-right picture-in-picture for scripture and sermon slides). It sits in the row like a camera, and you select it like a camera: D-pad left / right, or click it.
+- **Turn it on or off with Go live.** With DSK 2 selected, press **Menu** (or **GO LIVE**) to fade the key on or off. TriCaster setup picks a fade or a cut. Director only: camera operators' controllers buzz.
+- **The dashed DSK button from 1.23 is gone.** The **Xbox button** (or LB + RB) still turns DSK 2 on or off from any camera, as a shortcut.
+- **Add more keys like a camera.** Add camera, then pick **TriCaster key (DSK)**: choose DSK 1 to 4 and its number in the row.
+- **Nothing lost.** The old Singing Words settings are kept inside DSK 2's entry. If there was no Singing Words entry, DSK 2 is added at 8 (or the next free number).
+- **To update:** click **Update now** in the update notice (or install this version over the old one).
+
 ## 1.23.0 (2026-12-19)
 
 - **New DSK 2 button.** The camera row ends with a **DSK 2** button where the pop-up camera was. Click it, or press the **Xbox button** (or **LB + RB together**, or **G**), to turn the TriCaster's downstream key 2 on or off, with the same fade as the DSK's Auto button on the TC1. It's for the director (setups 1 and 4); camera operators' controllers buzz instead.

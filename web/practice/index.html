@@ -1054,6 +1054,9 @@ const COURSE_UPDATES = [
   { id: 'u20261217-m8', module: 'm8', date: 'Dec 17', title: 'What you see while auto-tracking, and the last-resort restart' },
   { id: 'u20261219-m7', module: 'm7', date: 'Dec 19', title: 'Your own presets as the second operator, and when the director takes over your camera (LW Broadcaster 1.21 and 1.22)' },
   { id: 'u20261219-m6', module: 'm6', date: 'Dec 19', title: 'The Xbox button is now the director\'s DSK 2 button; the pop-up camera is gone (LW Broadcaster 1.23)' },
+  { id: 'u20261219c-m5', module: 'm5', date: 'Dec 19', title: 'Source 8 is now DSK 2, the key (it replaces Singing Words)' },
+  { id: 'u20261219c-m6', module: 'm6', date: 'Dec 19', title: 'DSK 2: select it like a camera and press Menu to turn it on or off (LW Broadcaster 1.24)' },
+  { id: 'u20261219b-m7', module: 'm7', date: 'Dec 19', title: 'DSK 2: the bottom-right picture-in-picture for scripture and sermon slides, and how to frame around it' },
 ].concat(Array.isArray(window.PTZ_UPDATES) ? window.PTZ_UPDATES : []);
 // Updates a learner still has to catch up on: modules they passed before the update came out.
 function pendingUpdates(moduleId) {
@@ -1167,6 +1170,7 @@ const QUIZZES = [
     { q: 'How do you move to the next camera?', o: ['D-pad right', 'D-pad up', 'Right stick', 'Menu'], a: 0, why: 'D-pad left and right step through the cameras. Check the highlighted camera before you move.' },
     { q: 'How do you raise the max speed?', o: ['D-pad up', 'Hold RB', 'Push the stick harder', 'Y'], a: 0, why: 'D-pad up and down raise and lower max speed.' },
     { q: 'How do you send a camera home?', o: ['Hold View + Menu', 'Menu', 'Left stick click', 'Hold LB + RB'], a: 0, why: 'View + Menu is Home. Menu alone is Go live in Director mode.' },
+    { q: 'As the director, how do you turn DSK 2 on?', o: ['Select source 8 (DSK 2) like a camera, then press Menu', 'Push the left stick up', 'Hold View + Menu', 'D-pad up'], a: 0, why: 'DSK 2 sits in the row as source 8. Select it, then Menu turns the key on or off. The Xbox button is a shortcut from any camera.' },
     { q: 'The Xbox button opens Game Bar instead of turning DSK 2 on or off. What do you press?', o: ['LB + RB together', 'View + Menu', 'Right stick click', 'Hold RB + A'], a: 0, why: 'LB and RB pressed at the same moment do the same as the Xbox button: DSK 2 on or off.' },
   ] },
   { id: 'm7', name: 'Running cameras live', qs: [
@@ -1181,6 +1185,7 @@ const QUIZZES = [
     { q: 'Your camera starts moving and you are not touching the stick. What do you do?', o: ['Let go and don\'t fight it: the director may be driving it', 'Push the stick the other way to hold it', 'Restart LW Broadcaster', 'Recall a preset right away'], a: 0, why: 'The director can drive any camera from the joystick. Let go, then reframe off program once you have it back.' },
     { q: 'How can you tell the stream is live on the TriCaster?', o: ['The STREAM button is blue with a running timer', 'The gear next to STREAM is lit', 'RECORD is red', 'Program has a red border'], a: 0, why: 'The director clicks STREAM once to go live; it turns blue and a timer runs. Leave the gear beside it alone.' },
     { q: 'With two controllers, which presets does controller 2 use?', o: ['Its own presets 9 to 16 on every camera', 'The same presets 1 to 8 as controller 1', 'No presets at all', 'Only preset 1'], a: 0, why: 'Controller 2 has its own set, 9 to 16, on every camera, so it never overwrites the shots controller 1 uses.' },
+    { q: 'During the sermon, the director turns on DSK 2. What appears, and what do you do?', o: ['A picture-in-picture box bottom right with scripture or slides; keep the preacher\'s face out of that corner', 'A full-screen slide; stop moving your camera', 'The logo top left; zoom out', 'Nothing on program; it only changes preview'], a: 0, why: 'DSK 2 is our bottom-right picture-in-picture for scripture words or the preacher\'s slides. Frame the preacher a little left of center so it doesn\'t cover them.' },
     { q: 'You are controller 2. Can you save a preset?', o: ['Yes, your own (hold View + a preset button), never presets 1 to 8', 'No, only leads can save', 'Yes, any preset including 1 to 8', 'Only by asking the director to save it'], a: 0, why: 'Hold View and press a preset button to save to your own set (9 to 16). Presets 1 to 8 belong to controller 1 and the leads; you recall those only if a lead set your Presets to Set 1.' },
   ] },
   { id: 'm8', name: 'Auto-tracking and problems', qs: [

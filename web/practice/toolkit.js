@@ -1,5 +1,5 @@
 // Camera volunteer toolkit: quick-reference cards for the booth.
-// Matches LW Broadcaster 1.23.0. Owned by the course thread; the page code only reads it.
+// Matches LW Broadcaster 1.24.0. Owned by the course thread; the page code only reads it.
 // Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
 window.PTZ_TOOLKIT = [
   {
@@ -44,7 +44,7 @@ window.PTZ_TOOLKIT = [
 
 - **6 - WordStation:** song words and slides.
 - **7 - Pulpit:** a director's source.
-- **8 - Singing Words:** a director's source for song words.
+- **8 - DSK 2:** the TriCaster's key 2, the bottom-right picture-in-picture for scripture words or sermon slides. Selected like a camera; **Menu** turns it on or off.
 - **9th source:** other media from the director's station.
 
 Ask your director what each director's source shows on a given Sunday.
@@ -109,6 +109,7 @@ A labeled screenshot will be added from the booth walkthrough.`
 - **Program** = live. **Preview** = lined up next.
 - Camera operators don't need to touch the TriCaster: LW Broadcaster shows its tally.
 - The director can switch from LW Broadcaster (LB + D-pad) or the TriCaster itself.
+- **DSK 2 (director):** source 8 in LW Broadcaster: a picture-in-picture box in the **bottom right-hand corner** of program, used for scripture words or the preacher's PowerPoint slides. Select it like a camera and press **Menu** to turn it on or off. Camera operators: when it's on, keep faces and hands out of that corner.
 - **The stream (director):** click **STREAM** at the top of the TriCaster screen to start; it turns **blue** with a running timer. Click it again to stop at the end. The gear next to it is stream setup, for leads.
 - **Leads only:** everything else on the TriCaster.
 
@@ -172,7 +173,7 @@ A labeled screenshot will be added from the booth walkthrough.`
 - **D-pad left / right onto controller 2's camera (setup 4):** take it over; controller 2 pauses until the director moves on
 - **Hold View + LB + RB (setup 4):** make this controller the director
 
-**DSK 2 (director):** Xbox button, or LB + RB: downstream key 2 on / off.
+**DSK 2 (director):** source 8. Select it like a camera, then **Menu** turns key 2 on / off. Shortcut from any camera: Xbox button, or LB + RB. It's the bottom-right picture-in-picture for scripture words or the preacher's slides.
 
 **No controller:** W A S D move, E / Q zoom, 1 to 8 presets, H home, [ ] switch camera.`
   },

@@ -358,6 +358,8 @@ summary{cursor:pointer;font-weight:600}
 .cam.dskbtn .meta{padding:4px 12px 4px 8px}
 .cam.dskbtn.off{opacity:.55}
 .cam.dskbtn.fired{animation:dskfire .5s ease-out}
+.cam.key{border-style:dashed}
+.cam.key.fired{animation:dskfire .5s ease-out}
 @keyframes dskfire{from{box-shadow:0 0 0 3px var(--amber)}to{box-shadow:0 0 0 0 transparent}}
 .deck{grid-template-columns:minmax(0,1fr) 300px;gap:10px;margin-bottom:10px;align-items:start}
 /* the side column is as tall as the live view and scrolls inside itself */
@@ -682,6 +684,10 @@ h2{font-size:16px;margin:0}
         <div id="tplFields"></div>
       </fieldset>
       <label class="f" id="tcInputBox"><span>TriCaster input</span><select id="fTcInput"></select></label>
+      <div id="dskBox" hidden>
+        <label class="f"><span>Key on the TriCaster</span><select id="fDsk"><option value="1">DSK 1</option><option value="2">DSK 2</option><option value="3">DSK 3</option><option value="4">DSK 4</option></select></label>
+        <label class="f"><span>Number in the row (its D-pad place and number key)</span><input type="number" id="fSlot" min="1" max="32" step="1"></label>
+      </div>
       <label class="check"><input type="checkbox" id="fInvPan"> Reverse pan on this camera</label>
       <label class="check"><input type="checkbox" id="fInvTilt"> Reverse tilt on this camera</label>
       <p class="hint" style="margin:0 0 6px">These change the controller only; auto-tracking isn’t affected by them (it finds the right direction itself). Ceiling-mounted camera? Most reverse their own controls when you turn on their Image Flip setting; if yours doesn’t, tick both.</p>
@@ -747,7 +753,8 @@ h2{font-size:16px;margin:0}
       <tr><td>Hold View + Menu</td><td>Home position</td></tr>
       <tr><td>Left stick click</td><td>Toggle auto / manual focus</td></tr>
       <tr><td>Right stick click</td><td>Auto-tracking off (or straight on, skipping the preview)</td></tr>
-      <tr class="dironly"><td>Xbox button (or LB + RB together)</td><td><b>DSK 2</b>: turn the TriCaster’s downstream key 2 on or off (a fade; TriCaster setup picks the key, and fade or cut). Same as the DSK 2 button in the camera row.</td></tr>
+      <tr class="dironly"><td>Key in the row (8: DSK 2)</td><td>Select it like a camera (D-pad left / right, or click it), then <b>Menu</b> turns the key on or off on the TriCaster (a fade, or a cut: TriCaster setup)</td></tr>
+      <tr class="dironly"><td>Xbox button (or LB + RB together)</td><td>Shortcut: DSK 2 on or off from any camera (TriCaster setup picks the key)</td></tr>
     </table>
     <h2 style="margin-top:16px">Two camera operators</h2>
     <table class="map">
@@ -875,7 +882,7 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 const MIN_MOVE = 1 / 24;
 const mapSpeed = (v, top) => (!v || top <= 0 ? 0 : Math.sign(v) * (Math.min(MIN_MOVE, top) + Math.max(0, top - MIN_MOVE) * Math.min(1, Math.abs(v))));
 const uid = () => Math.random().toString(36).slice(2, 9);
-const APP_VERSION = '1.23.0'; // keep in step with package.json "version"
+const APP_VERSION = '1.24.0'; // keep in step with package.json "version"
 document.getElementById('appVersion').textContent = 'v' + APP_VERSION;
 document.title = `LW Broadcaster ${APP_VERSION}`;
 // Present when running inside the LW Broadcaster desktop app (built-in bridge).
@@ -917,6 +924,8 @@ const PROTOCOLS = {
     note: 'LW Broadcaster can\u2019t move a Mevo: its pan and zoom are digital, inside the Mevo app. Use it for its picture: Mevo Start and Mevo Core send NDI|HX (turn it on in the Mevo app), older Mevo send SRT. Or plug any Mevo in over USB in wired webcam mode (720p) and choose USB, USB-C or built-in camera instead.' },
   'video':          { label: 'Other camera, picture only', port: null, kind: 'video',
     note: 'Shows a camera\u2019s picture from NDI, RTSP or SRT without sending it any commands.' },
+  'dsk':            { label: 'TriCaster key (DSK)', port: null, kind: 'dsk',
+    note: 'Not a camera: a TriCaster downstream key, in the row like a camera. Select it (D-pad, click or its number), then press Menu or GO LIVE to turn the key on or off on the TriCaster. Director only.' },
 };
 if (VIA_HELPER) for (const p of Object.values(PROTOCOLS)) {
   p.note = p.note.replace(' Needs the bridge.', '').replace('so send through the bridge with a username and password', 'so fill in the username and password below');
@@ -1045,7 +1054,7 @@ const USBD = {
 // Picture-only cameras: nothing to send.
 const NONE = { interval: 1000, pt: (c, p, t) => ({ key: `${p},${t}`, stop: !p && !t, reqs: [] }), zoom: (c, z) => ({ key: 'z' + z, stop: !z, reqs: [] }),
   focus: (c, f) => ({ key: 'f' + f, stop: !f, reqs: [] }), preset: () => [], home: () => [], af: () => [] };
-const DRIVERS = { usb: USBD, mevo: NONE, video: NONE, 'visca-sony': VISCA, 'visca-udp': VISCA, 'visca-tcp': VISCA, 'http-ptzoptics': PTZO, panasonic: PANA, axis: AXIS, custom: CUSTOM, ndi: NDI };
+const DRIVERS = { usb: USBD, mevo: NONE, video: NONE, dsk: NONE, 'visca-sony': VISCA, 'visca-udp': VISCA, 'visca-tcp': VISCA, 'http-ptzoptics': PTZO, panasonic: PANA, axis: AXIS, custom: CUSTOM, ndi: NDI };
 
 /* ================= state ================= */
 const MODES = ['director', 'operator', 'two', 'dirop'];
@@ -1102,6 +1111,7 @@ for (const c of state.cams) {
    camera strip, and by default it is TriCaster input 3. Cameras without a number
    follow the numbered ones, in the order they were added. */
 function camNum(c) {
+  if (c && c.protocol === 'dsk') return Number(c.slot) || 0; // a key's place in the row ("DSK 2" is not camera 2)
   const m = /(\d+)\s*$/.exec((c && c.name) || '') || /(\d+)/.exec((c && c.name) || '');
   return m ? Number(m[1]) : 0;
 }
@@ -1138,6 +1148,26 @@ if (!state.settings.popupRetired) {
   state.settings.popupAdded = 1; state.settings.popupRetired = 1;
   persist();
 }
+/* 1.24: the key is a source in the row, selected like a camera. Slot 8 ("Singing Words") becomes
+   DSK 2 (Micah, 2026-12-19). The old entry's settings are kept under `before` in case it's wanted back.
+   With no Singing Words entry, DSK 2 is added at 8 (or the next free number). */
+if (!state.settings.dskSource) {
+  if (!state.cams.some((c) => c.protocol === 'dsk')) {
+    const sw = state.cams.find((c) => /singing\s*words?/i.test(c.name || ''));
+    if (sw) {
+      const before = { ...sw }; delete before.before;
+      const slot = camNum(sw) || 8;
+      Object.assign(sw, { before, name: 'DSK 2', protocol: 'dsk', dsk: 2, slot, tcInput: 0 });
+    } else {
+      const taken = new Set(state.cams.map(camNum));
+      state.cams.push({ id: Math.random().toString(36).slice(2, 10), name: 'DSK 2', protocol: 'dsk', dsk: 2, slot: taken.has(8) ? nextCamNum() : 8, tcInput: 0 });
+    }
+    sortCams();
+  }
+  state.settings.dskSource = 1;
+  persist();
+}
+const isKey = (c) => !!c && c.protocol === 'dsk';
 const popCam = () => null;
 const stripCams = () => state.cams;
 const activeCam = () => state.cams.find((c) => c.id === state.activeId) || null;
@@ -1150,7 +1180,7 @@ let editingId = state.activeId;
 const OP2 = { padIndex: null, prev: [], seen: null, prec: false, view: null, sent: null, shown: '' };
 const op2Set = () => state.settings.op2;
 // The camera controller 2 has picked (it may not have a controller yet).
-const op2Chosen = () => state.cams.find((c) => c.id === op2Set().camId && !c.popup) || null;
+const op2Chosen = () => state.cams.find((c) => c.id === op2Set().camId && c.protocol !== 'dsk') || null;
 // Controller 2's camera while a second controller is connected and in use.
 /* Four ways to use the dashboard:
    director: one controller and every feature, including preview, take and go live.
@@ -1568,6 +1598,7 @@ function presetFor(cam, n, save, fromUser, set = 0, who = '') {
   const btn = fromUser && document.querySelector(`.pbtn[data-n="${n}"]`);
   if (btn) { btn.classList.remove('flash', 'saved'); void btn.offsetWidth; btn.classList.add(save ? 'saved' : 'flash'); }
   if (!cam) return log('Add a camera first.', 'err');
+  if (isKey(cam)) return log(`${cam.name} is a key, not a camera: no presets. Press Menu to turn it on or off.`);
   const slot = presetSlot(n, set);
   dispatch(cam, DRIVERS[cam.protocol].preset(cam, slot, save));
   log(`${who ? who + ', ' : ''}${cam.name}: ${save ? 'saved' : 'recalled'} preset ${n}${slot !== n ? ` (camera preset ${slot})` : ''}`);
@@ -1601,7 +1632,8 @@ function selectCam(id) {
     rumble(0.35, 80);
     const gp2 = getPad2(); try { gp2?.vibrationActuator?.playEffect?.('dual-rumble', { duration: 300, strongMagnitude: 0.6, weakMagnitude: 0.4 }); } catch (e) {}
     renderOp2();
-  } else if (c) { log(`Now controlling ${c.name}`); rumble(0.35, 80); }
+  } else if (isKey(c)) { log(`${c.name} selected: press Menu (GO LIVE) to turn the key on or off.`); rumble(0.35, 80); }
+  else if (c) { log(`Now controlling ${c.name}`); rumble(0.35, 80); }
   if (prev && prev !== c && appMode() === 'dirop' && heldBy2(prev)) { log(`Controller 2 has ${prev.name} again.`); renderOp2(); }
 }
 function stepCam(d) {
@@ -1653,7 +1685,7 @@ function takePad2(gp) {
   // Give controller 2 a camera: the one it had, if controller 1 isn't on it, else the next free one.
   const cur = op2Chosen();
   if (!cur || cur.id === state.activeId) {
-    const free = stripCams().find((c) => c.id !== state.activeId);
+    const free = stripCams().find((c) => c.id !== state.activeId && !isKey(c));
     op2Set().camId = free ? free.id : (cur ? cur.id : null);
     persist();
   }
@@ -1832,7 +1864,7 @@ function selectCam2(id, quiet) {
   }
 }
 function stepCam2(d) {
-  const list = stripCams().filter((c) => c.id !== state.activeId || c.id === op2Set().camId);
+  const list = stripCams().filter((c) => !isKey(c) && (c.id !== state.activeId || c.id === op2Set().camId));
   if (!list.length) return;
   const i = list.findIndex((c) => c.id === op2Set().camId);
   selectCam2(list[(i < 0 ? (d > 0 ? -1 : 0) : i + d + list.length) % list.length].id);
@@ -2096,7 +2128,7 @@ async function tcPoll(force) {
 // A camera's TriCaster input number: set in its settings, 0 for none, or by default its
 // position in LW Broadcaster (camera 1 = Input 1). Also reads the Oct 9 build's "input2" text.
 function tcIn(c) {
-  if (!c) return 0;
+  if (!c || isKey(c)) return 0;
   const v = c.tcInput;
   if (v === undefined || v === null) return state.cams.indexOf(c) + 1;
   if (v === '' || v === 0) return 0;
@@ -2191,6 +2223,7 @@ async function tcPreviewActive(cam) {
   if (!canSwitch()) return noSwitch(cam);
   const c = cam || activeCam();
   if (!c) return log('Add a camera first.', 'err');
+  if (isKey(c)) return log(`${c.name} is a key: it has no preview. Press Menu (GO LIVE) to turn it on or off.`);
   if (!tcIn(c)) { log(`Pick ${c.name}\u2019s TriCaster input in its settings first.`, 'err'); editingId = c.id; loadForm(); openPanel('setupPanel'); $('fTcInput').focus(); return; }
   if (await tcShortcut('main_b_row_named_input', `input${tcIn(c)}`)) log(`TriCaster: ${c.name} on preview`);
 }
@@ -2199,6 +2232,7 @@ function glDisarm() { if (GL.armedId) { GL.armedId = null; clearTimeout(GL.timer
 async function goLive(cam) {
   if (!canSwitch()) return noSwitch(cam);
   const c = cam || activeCam(), T = state.settings.tc;
+  if (isKey(c)) return dskToggle(c); // the key: Go live turns it on or off
   if (!tcOn()) { log('Set up the TriCaster first: open TriCaster setup in the TriCaster panel.', 'err'); $('tcSetup').open = true; $('tcSetup').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
   if (!c) return log('Select a camera first.', 'err');
   const n = tcIn(c);
@@ -2231,18 +2265,19 @@ async function tcTake(kind) {
    (fades) or main_dsk<N>_take (cuts). Key 2 by default; TriCaster setup picks the key and fade or cut. */
 const dskNum = () => clamp(Number(state.settings.tc.dsk) || 2, 1, 4);
 const DSK = { busy: false };
-async function dskToggle() {
+async function dskToggle(key) {
   if (!canSwitch()) return noSwitch();
-  const n = dskNum(), T = state.settings.tc;
+  const n = key ? clamp(Number(key.dsk) || 2, 1, 4) : dskNum(), T = state.settings.tc;
   if (!tcOn()) { log(`DSK ${n} needs the TriCaster: open TriCaster setup in the TriCaster panel.`, 'err'); return; }
   if (DSK.busy) return;
   DSK.busy = true;
-  const tile = document.querySelector('.cam.dskbtn');
+  const tile = key ? document.querySelector(`.cam[data-id="${key.id}"]`) : null;
   try {
     const fade = T.dskMode !== 'take';
     if (await tcShortcut(`main_dsk${n}_${fade ? 'auto' : 'take'}`)) {
       log(`TriCaster: DSK ${n} ${fade ? 'faded' : 'cut'} on / off`, 'ok');
       rumble(0.5, 120);
+      if (key) { const btn = $('goLiveBtn'); btn.classList.remove('fired'); void btn.offsetWidth; btn.classList.add('fired'); }
       if (tile) { tile.classList.remove('fired'); void tile.offsetWidth; tile.classList.add('fired'); }
     } else rumble(1, 90);
   } finally { DSK.busy = false; }
@@ -2926,8 +2961,8 @@ function renderTracking() {
   const tr = c && trackers.get(c.id);
   const tk = tr && !tr.viewOnly && !tr.staged;
   $('trackBtn').classList.toggle('on', !!tk);
-  $('trackBtn').textContent = tr && tr.staged ? 'Start tracking' : tk ? 'Auto-tracking on' : c && PROTOCOLS[c.protocol].kind === 'video' ? 'Picture only' : 'Auto-track';
-  $('trackBtn').disabled = !!(c && PROTOCOLS[c.protocol].kind === 'video');
+  $('trackBtn').textContent = tr && tr.staged ? 'Start tracking' : tk ? 'Auto-tracking on' : isKey(c) ? 'Key, not a camera' : c && PROTOCOLS[c.protocol].kind === 'video' ? 'Picture only' : 'Auto-track';
+  $('trackBtn').disabled = !!(c && (PROTOCOLS[c.protocol].kind === 'video' || isKey(c)));
   // The tracking video plays right in the main monitor, under the pan and tilt pad.
   $('monitor').classList.toggle('tracking', !!tr);
   $('trackStatus').hidden = !tr;
@@ -3060,7 +3095,7 @@ function renderTarget() {
   const c = activeCam();
   $('rTarget').className = '';
   const t0 = c && trackers.get(c.id);
-  $('rTarget').textContent = c ? `${PROTOCOLS[c.protocol].kind === 'video' ? 'Showing' : 'Controlling'} ${c.name}${t0 && !t0.viewOnly ? (t0.staged ? ', tracking preview' : ', auto-tracking') : ''}` : 'No camera selected';
+  $('rTarget').textContent = c ? `${isKey(c) ? 'Key selected (Menu turns it on / off):' : PROTOCOLS[c.protocol].kind === 'video' ? 'Showing' : 'Controlling'} ${c.name}${t0 && !t0.viewOnly ? (t0.staged ? ', tracking preview' : ', auto-tracking') : ''}` : 'No camera selected';
 }
 function renderAf() {
   const c = activeCam();
@@ -3079,22 +3114,14 @@ function renderCams() {
     const tags = (two && c.id === state.activeId ? '<span class="optag" title="Controller 1">C1</span>' : '') + (by2 ? '<span class="optag c2" title="Controller 2">C2</span>' : '');
     b.innerHTML = `<span class="num">${camNum(c) || i + 1}</span><span class="meta"><span class="name"></span><span class="proto">${tags}<i class="dot ${c._status || ''}"></i><span class="pl"></span>${trackers.has(c.id) && !trackers.get(c.id).viewOnly ? `<span class="trk">${trackers.get(c.id).staged ? 'Track preview' : 'Tracking'}</span>` : ''}${air ? `<span class="air">${air === 'pgm' ? 'LIVE' : 'PVW'}</span>` : ''}</span></span>`;
     b.querySelector('.name').textContent = c.name;
-    b.querySelector('.pl').textContent = PROTOCOLS[c.protocol].label.replace(/\s*\(.*\)$/, '');
+    b.querySelector('.pl').textContent = isKey(c) ? `Key ${c.dsk || 2} \u00b7 Menu: on / off` : PROTOCOLS[c.protocol].label.replace(/\s*\(.*\)$/, '');
+    if (isKey(c)) b.classList.add('key');
     b.onclick = () => { if (c.id === state.activeId) { editingId = c.id; loadForm(); openPanel('setupPanel'); } else selectCam(c.id); };
     strip.append(b);
   });
   const add = document.createElement('button');
   add.type = 'button'; add.className = 'cam add'; add.textContent = '+ Add camera';
   add.onclick = () => { editingId = null; loadForm(); openPanel('setupPanel'); $('fName').focus(); };
-  { // DSK button: sits in the camera row like a camera, but turns the TriCaster's downstream key on / off.
-    const n = dskNum(), kb = document.createElement('button');
-    kb.type = 'button'; kb.className = 'cam dskbtn' + (canSwitch() && tcOn() ? '' : ' off');
-    kb.innerHTML = `<span class="num">K${n}</span><span class="meta"><span class="name">DSK ${n}</span><span class="proto">${canSwitch() ? `Key ${n} on / off \u00b7 Xbox button` : 'Director only'}</span></span>`;
-    kb.title = canSwitch() ? `Turn DSK ${n} on or off on the TriCaster (Xbox button, LB + RB, or G)` : 'The DSK button is for the director (setup 1 or 4)';
-    kb.setAttribute('aria-label', `DSK ${n}: turn key ${n} on or off on the TriCaster`);
-    kb.onclick = () => dskToggle();
-    strip.append(kb);
-  }
   strip.append(add);
   renderAf();
   if (typeof renderTc === 'function') renderTc();
@@ -3119,7 +3146,7 @@ function renderOp2() {
     : `${(pad.id || '').replace(/\s*\(.*$/, '') || 'Controller'}${c ? `, driving ${c.name}` : ''} · presets ${S.presetSet ? '9–16' : '1–8'}${S.invertTilt ? ' · tilt inverted' : ''}`;
   const box = $('op2Cams');
   box.textContent = '';
-  for (const k of stripCams()) {
+  for (const k of stripCams().filter((x) => !isKey(x))) {
     const b = document.createElement('button');
     b.type = 'button';
     const mine = c && k.id === c.id, c1 = k.id === state.activeId;
@@ -3214,6 +3241,9 @@ for (const [k, label, ph] of TPL_FIELDS) {
 }
 function syncFormVisibility(prevProto) {
   const p = PROTOCOLS[fProto.value];
+  const isDsk = p.kind === 'dsk';
+  $('dskBox').hidden = !isDsk; $('tcInputBox').hidden = isDsk;
+  if (isDsk && prevProto && /^camera\s*\d*$/i.test($('fName').value.trim())) $('fName').value = `DSK ${$('fDsk').value}`;
   const isUsb = p.kind === 'usb', isVid = p.kind === 'video';
   $('fNote').textContent = p.note;
   $('fNote').classList.toggle('bridge', p.kind === 'visca');
@@ -3223,18 +3253,19 @@ function syncFormVisibility(prevProto) {
   const isNdi = p.kind === 'ndi';
   $('ndiBox').hidden = !isNdi;
   $('usbBox').hidden = !isUsb;
-  $('ipRow').hidden = isUsb || isVid;
-  $('fIp').disabled = isUsb || isVid;
+  $('ipRow').hidden = isUsb || isVid || isDsk;
+  $('fIp').disabled = isUsb || isVid || isDsk;
   $('portLabel').hidden = isNdi;
   $('ipRow').style.gridTemplateColumns = isNdi ? '1fr' : '';
   $('ipLabel').textContent = isNdi ? 'Camera IP (optional, helps find it on another subnet)' : 'IP address or hostname';
-  $('fIp').required = !isNdi;
+  $('fIp').required = !isNdi && !isDsk;
   if (isNdi) $('fPort').value = '';
   $('baseBox').hidden = !(p.kind === 'visca' || isNdi || fProto.value === 'custom');
+  $('authBox').hidden = $('authBox').hidden || isDsk;
   if (isVid && $('fTrackKind').value === 'usb') $('fTrackKind').value = 'ndi';
   if (prevProto && !$('fTrackKind').dataset.touched && !$('fTrack').value && !$('fStream').value) $('fTrackKind').value = isNdi ? 'ndi' : 'stream';
   const kind = $('fTrackKind').value;
-  $('trackBox').hidden = !canTrack() || isUsb; // a USB camera tracks from its own picture
+  $('trackBox').hidden = !canTrack() || isUsb || isDsk; // a USB camera tracks from its own picture
   $('trackBox').querySelector('legend').textContent = isVid ? 'Picture' : 'Video for auto-tracking';
   $('trackUsbBox').hidden = kind !== 'usb';
   $('fTrackKind').querySelector('option[value="usb"]').hidden = isVid;
@@ -3280,6 +3311,7 @@ function loadForm() {
   fillUsb($('fUsb'), c?.usbDevice, c?.usbLabel); fillUsb($('fTrackUsb'), c?.trackUsb, c?.trackUsbLabel);
   $('usbMsg').textContent = '';
   $('fInvPan').checked = !!c?.invertPan; $('fInvTilt').checked = !!c?.invertTilt;
+  $('fDsk').value = String(c?.dsk || 2); $('fSlot').value = isKey(c) ? String(c.slot || '') : String(nextCamNum());
   tplBox.querySelectorAll('[data-tpl]').forEach((i) => { i.value = c?.tpl?.[i.dataset.tpl] || ''; });
   lastProto = fProto.value;
   syncFormVisibility();
@@ -3318,6 +3350,7 @@ $('camForm').onsubmit = (e) => {
     presetBase: Number($('fBase').value),
     invertPan: $('fInvPan').checked,
     invertTilt: $('fInvTilt').checked,
+    ...(fProto.value === 'dsk' ? { dsk: Number($('fDsk').value) || 2, slot: Number($('fSlot').value) || nextCamNum(), tcInput: 0 } : {}),
     tpl: Object.fromEntries([...tplBox.querySelectorAll('[data-tpl]')].map((i) => [i.dataset.tpl, i.value.trim()])),
   });
   if (!existing) state.cams.push(c);
@@ -3475,6 +3508,7 @@ function cleanCam(raw, i) {
     route: raw.route === 'bridge' ? 'bridge' : 'direct', user: str(raw.user), pass: raw.pass == null ? '' : String(raw.pass),
     usbDevice: str(raw.usbDevice), usbLabel: str(raw.usbLabel), trackUsb: str(raw.trackUsb), trackUsbLabel: str(raw.trackUsbLabel),
     trackUdp: bool(raw.trackUdp), invertPan: bool(raw.invertPan), invertTilt: bool(raw.invertTilt),
+    ...(protocol === 'dsk' ? { dsk: clamp(Number(raw.dsk) || 2, 1, 4), slot: Number(raw.slot) || 0 } : {}),
   });
   const P = PROTOCOLS[cam.protocol];
   const port = raw.port == null || raw.port === '' ? null : Number(raw.port);
@@ -3634,6 +3668,7 @@ function resetTrackMotion(tr) { // start moving from rest; what it has learned a
 async function trackA(camArg) {
   const cam = camArg || activeCam();
   if (!cam) return log('Add a camera first.', 'err');
+  if (isKey(cam)) return log(`${cam.name} is a key, not a camera. Press Menu to turn it on or off.`);
   if (PROTOCOLS[cam.protocol].kind === 'video') return log(`${cam.name} is picture only, so it can\u2019t track.`);
   const tr = trackers.get(cam.id);
   if (tr && tr.viewOnly) return log(`${cam.name} can\u2019t pan or tilt, so it can\u2019t track.`);
@@ -3672,7 +3707,7 @@ function tidyStaged() {
 async function toggleLock(camArg) {
   const cam = camArg || activeCam();
   if (!cam) return log('Add a camera first.', 'err');
-  if (PROTOCOLS[cam.protocol].kind === 'video') return log(`${cam.name} is picture only, so there’s nothing to lock.`);
+  if (PROTOCOLS[cam.protocol].kind === 'video' || isKey(cam)) return log(`${cam.name} is ${isKey(cam) ? 'a key' : 'picture only'}, so there’s nothing to lock.`);
   if (!canHold()) return log('Locking on a speaker needs LW Broadcaster 1.8 or later. Install the latest version.', 'err');
   let tr = trackers.get(cam.id);
   if (tr && tr.viewOnly) return log(`${cam.name} can’t pan or tilt, so it can’t lock on a speaker.`);
@@ -3697,7 +3732,7 @@ function renderLock() {
   lockShown = key;
   $('lockBtn').textContent = locked || pending ? 'Unlock' : 'Lock';
   $('lockBtn').classList.toggle('on', locked || pending);
-  $('lockBtn').disabled = !c || PROTOCOLS[c.protocol].kind === 'video' || !!(tr && tr.viewOnly);
+  $('lockBtn').disabled = !c || PROTOCOLS[c.protocol].kind === 'video' || isKey(c) || !!(tr && tr.viewOnly);
   $('lockSwatch').classList.toggle('on', locked);
   $('rLock').hidden = !(locked || pending);
   $('rLock').querySelector('span').textContent = locked ? (found ? 'LOCKED ON PERSON' : crossing ? 'LOCKED \u00b7 HOLDING' : 'LOCKED \u00b7 WAITING') : 'LOCKING\u2026';

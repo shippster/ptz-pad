@@ -120,9 +120,9 @@ The three choices at the top of the dashboard set how the controllers are used. 
 
 A controller keeps its slot until it disconnects, and the camera it was moving stops.
 
-## DSK button (Xbox button)
+## Keys (DSK) in the row
 
-The camera row ends with a dashed **DSK 2** button. Click it, press the **Xbox button** (or **LB and RB at the same moment**, or **G** on the keyboard) to turn the TriCaster's downstream key 2 on or off, like the DSK's Auto button on the TC1. It sends the TriCaster shortcut `main_dsk2_auto` (or `main_dsk2_take` for a cut). TriCaster setup picks the key (DSK 1 to 4) and fade or cut. It's for the director (Director and Director + camera operator); camera operators' controllers buzz instead. Until 1.23 this button opened a pop-up camera (Camera 6); that is retired, and a pop-up camera that was set up became a normal camera.
+A TriCaster downstream key can sit in the camera row like a camera: **Add camera**, choose **TriCaster key (DSK)**, pick the key (DSK 1 to 4) and its number in the row. Slot **8 is DSK 2** (it replaced "Singing Words" in 1.24; the old entry's settings are kept in the key's entry). Select the key like a camera (D-pad left / right or a click), then **Menu** or **GO LIVE** turns it on or off with the TriCaster shortcut `main_dsk2_auto` (fade) or `main_dsk2_take` (cut, set in TriCaster setup). The sticks do nothing while a key is selected; controller 2 never lands on a key. The **Xbox button** (or **LB and RB at the same moment**, or **G**) is a shortcut that turns the key chosen in TriCaster setup (DSK 2) on or off from any camera. Keys are for the director (Director and Director + camera operator); camera operators' controllers buzz. There's no on-air light for a key yet.
 
 Windows often keeps the Xbox button for its own Game Bar, so if the button does nothing, use LB + RB, or turn off the Xbox button shortcut in Windows Game Bar settings.
 
