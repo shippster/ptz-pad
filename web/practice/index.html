@@ -2337,6 +2337,7 @@ startDrill(DRILLS[0]);
 renderAll(); route(); acctInit();
 chip(null);
 requestAnimationFrame(frame);
+window.ptzWalkthrough = { html: wtHtml, mount: wtMount, stop: wtStop }; // for other parts of the page, e.g. the welcome page: el.innerHTML = html('welcome'); mount('welcome')
 window.__ptzPractice = { get G() { return G; }, ACC, QUIZZES, totalXp, startQuiz, CAMS, people, measure, cam, S, P, startDrill: (id) => startDrill(DRILLS.find((d) => d.id === id)), get VO() { return VO; }, wtSeek: (s) => { if (WT) { WT.f = clamp(s * WT_FPS, 0, WT.frames.length - 1); wtDraw(); } }, get wtChapters() { return WT && WT.chapters.map((f) => f / WT_FPS); } };
 }
 </script>
