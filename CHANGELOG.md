@@ -3,6 +3,13 @@
 Each version's notes appear in the app's update notice and on the GitHub release.
 Write them for the people running the cameras: what changed and what they need to do.
 
+## 1.23.0 (2026-12-19)
+
+- **New DSK 2 button.** The camera row ends with a **DSK 2** button where the pop-up camera was. Click it, or press the **Xbox button** (or **LB + RB together**, or **G**), to turn the TriCaster's downstream key 2 on or off, with the same fade as the DSK's Auto button on the TC1. It's for the director (setups 1 and 4); camera operators' controllers buzz instead.
+- **Pick the key, fade or cut.** TriCaster setup has **DSK button** (DSK 1 to 4, starts on DSK 2) and **turns the key on / off with** (a fade or a cut).
+- **The pop-up camera is gone.** The empty Camera 6 pop-up that LW Broadcaster added for you is removed. If you had set it up with a camera, it stays, with all its settings, as a normal camera in the row.
+- **To update:** click **Update now** in the update notice (or install this version over the old one). Your cameras, presets and settings carry over. The TriCaster has to be set up in LW Broadcaster for the DSK button to work.
+
 ## 1.22.0 (2026-12-19)
 
 - **The director can take over the camera operator's camera.** In **4. Director + camera operator**, the director's D-pad left / right (or a click on the camera strip) no longer skips controller 2's camera. Go onto it and the director has control of it.

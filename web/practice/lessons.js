@@ -265,7 +265,7 @@ What this means for you:
 
 - When a director's source is live, **no camera is on program**. That's a great moment to reset or reframe your shot.
 - Pressing D-pad left or right steps through **your cameras**. Don't try to move or reframe the director's sources; they aren't cameras.
-- The dashed **Camera 6** button at the end of the row is the **pop-up camera** (Xbox button or LB + RB), covered in Module 6. It isn't a sixth stage camera.`
+- The dashed **DSK 2** button at the end of the row isn't a camera. It turns the TriCaster's **downstream key 2** (graphics over the program picture) on or off. It's the director's button (Xbox button or LB + RB), covered in Module 6.`
       },
       {
         title: 'The four setups',
@@ -382,8 +382,8 @@ Saving a preset is **hold View + a preset button**. On controller 1 (presets 1 t
 Note: **A** on its own starts auto-tracking, not preset 1. You'll use it in Module 8.`
       },
       {
-        title: 'The pop-up camera and keyboard backup',
-        body: `- **Xbox button** (or **LB + RB together**): opens the pop-up camera, Camera 6, over the screen. On Windows the Xbox button sometimes opens Game Bar instead; use LB + RB.
+        title: 'The DSK button and keyboard backup',
+        body: `- **Xbox button** (or **LB + RB together**): turns **DSK 2**, the TriCaster's downstream key 2, on or off with a fade. It puts graphics over (or takes them off) the live program, so it's the **director's** button: only press it when the director, or your lead, wants the key. On a camera operator's controller it just buzzes. On Windows the Xbox button sometimes opens Game Bar instead; use LB + RB.
 
 **No controller?** LW Broadcaster works from the keyboard too: **W A S D** or arrows to move (Shift for full speed), **E / Q** to zoom, **1 to 8** for presets, **H** for home, **[ ]** to switch camera.`
       },

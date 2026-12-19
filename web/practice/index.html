@@ -417,7 +417,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
       <h3>Good to know</h3>
       <ul>
         <li><b>Press a button first.</b> Browsers hide a controller from a page until you press a button on it while the page is open.</li>
-        <li><b>The Xbox button belongs to the phone.</b> On iPhone and Android the system keeps it, so use <b>LB and RB together</b> for the pop-up camera, as you can in LW Broadcaster on Windows.</li>
+        <li><b>The Xbox button belongs to the phone.</b> On iPhone and Android the system keeps it, so use <b>LB and RB together</b> for DSK 2, as you can in LW Broadcaster on Windows.</li>
         <li><b>Use your own controller at home.</b> An Xbox controller remembers one Bluetooth device, so a church controller paired to your phone has to be paired with the church computer again before Sunday.</li>
         <li><b>Nothing happens?</b> If the chip at the top says the controller is blocked, this viewer isn't passing the controller to the page. Use touch controls or the keyboard here.</li>
         <li>No rumble here. LW Broadcaster buzzes the controller; phones and this page don't.</li>
@@ -443,7 +443,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
       <tr><td>Menu</td><td>Go live. Here it only lights ON AIR; in LW Broadcaster it puts the camera on the TriCaster program.</td></tr>
       <tr><td>Left stick click</td><td>Auto / manual focus (shown only).</td></tr>
       <tr><td>A, right stick click</td><td>Auto-tracking in LW Broadcaster. Not in the practice camera.</td></tr>
-      <tr><td>LB + RB, Xbox button</td><td>Pop-up camera in LW Broadcaster. Not in the practice camera.</td></tr>
+      <tr><td>LB + RB, Xbox button</td><td>DSK 2 on / off in LW Broadcaster (director only). Not in the practice camera.</td></tr>
       <tr><td>Hold LB + D-pad</td><td>TriCaster preview, cut and auto in LW Broadcaster. Not in the practice camera.</td></tr>
     </table>
     <p class="keys note" style="margin-top:12px">No controller? Keyboard: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to move (<kbd>Shift</kbd> for full speed), <kbd>E</kbd>/<kbd>Q</kbd> zoom, <kbd>1</kbd>–<kbd>8</kbd> presets (<kbd>Alt</kbd> to save), <kbd>H</kbd> home, <kbd>[</kbd> <kbd>]</kbd> camera, <kbd>Enter</kbd> go live. On a phone, use Touch controls.</p>
@@ -781,7 +781,7 @@ function handleButtons(gp) {
   if (edge(4)) bumpAt.lb = tnow;
   if (edge(5)) bumpAt.rb = tnow;
   const bumpers = (edge(4) || edge(5)) && b[4] && b[5] && Math.abs(bumpAt.lb - bumpAt.rb) < 150;
-  if (edge(16) || bumpers) { toast('In LW Broadcaster this opens the pop-up camera (Camera 6).'); prev = b; return; }
+  if (edge(16) || bumpers) { toast('In LW Broadcaster this turns DSK 2 on or off (director only).'); prev = b; return; }
   const save = b[8], bank = b[4] ? 4 : 0;
   if (edge(0)) { if (b[4]) preset(5, save); else if (b[5]) preset(1, save); else if (!save) toast('In LW Broadcaster, A starts the auto-tracking preview. Not in practice mode.'); }
   [1, 2, 3].forEach((i) => { if (edge(i)) preset(i + 1 + bank, save); });
@@ -1141,7 +1141,7 @@ const QUIZZES = [
     { q: 'How do you move to the next camera?', o: ['D-pad right', 'D-pad up', 'Right stick', 'Menu'], a: 0, why: 'D-pad left and right step through the cameras. Check the highlighted camera before you move.' },
     { q: 'How do you raise the max speed?', o: ['D-pad up', 'Hold RB', 'Push the stick harder', 'Y'], a: 0, why: 'D-pad up and down raise and lower max speed.' },
     { q: 'How do you send a camera home?', o: ['Hold View + Menu', 'Menu', 'Left stick click', 'Hold LB + RB'], a: 0, why: 'View + Menu is Home. Menu alone is Go live in Director mode.' },
-    { q: 'The Xbox button opens Game Bar instead of the pop-up camera. What do you press?', o: ['LB + RB together', 'View + Menu', 'Right stick click', 'Hold RB + A'], a: 0, why: 'LB and RB pressed at the same moment open the pop-up camera.' },
+    { q: 'The Xbox button opens Game Bar instead of turning DSK 2 on or off. What do you press?', o: ['LB + RB together', 'View + Menu', 'Right stick click', 'Hold RB + A'], a: 0, why: 'LB and RB pressed at the same moment do the same as the Xbox button: DSK 2 on or off.' },
   ] },
   { id: 'm7', name: 'Running cameras live', qs: [
     { q: 'You\'re in camera operator mode and press Menu. What happens?', o: ['Your camera goes live', 'The controller buzzes and nothing goes live', 'The camera goes home', 'The TriCaster cuts to wide'], a: 1, why: 'In camera operator mode, preview, cut and Go live are off, and the controller buzzes.' },
@@ -1159,7 +1159,7 @@ const QUIZZES = [
   ] },
   { id: 'm8', name: 'Auto-tracking and problems', qs: [
     { q: 'What does the first press of A do?', o: ['Starts a tracking preview; the camera stays still', 'Recalls preset 1', 'Starts following straight away', 'Goes live'], a: 0, why: 'You see the green comfort zone and a red box on the person it will follow.' },
-    { q: 'What does the second press of A do?', o: ['Goes live and locks on the person in the red box', 'Stops tracking', 'Saves a preset', 'Opens the pop-up camera'], a: 0, why: 'Press A again to go back to the preview.' },
+    { q: 'What does the second press of A do?', o: ['Goes live and locks on the person in the red box', 'Stops tracking', 'Saves a preset', 'Turns DSK 2 on'], a: 0, why: 'Press A again to go back to the preview.' },
     { q: 'Tracking is on and you need to fix the shot. What do you do?', o: ['Move the left stick or triggers; let go and tracking resumes', 'Turn tracking off first', 'Press A twice', 'Recall a preset'], a: 0, why: 'Your sticks always win, and tracking picks up again when you let go.' },
     { q: 'How do you turn auto-tracking off?', o: ['Right stick click', 'Left stick click', 'B', 'View + Menu'], a: 0, why: 'Right stick click turns tracking off.' },
     { q: 'Tracking is following the wrong person. What do you do?', o: ['Click the right person in the main monitor, or press L to unlock', 'Restart LW Broadcaster', 'Zoom out all the way', 'Unplug the camera'], a: 0, why: 'A click picks a new person; L unlocks.' },

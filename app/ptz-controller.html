@@ -354,6 +354,11 @@ summary{cursor:pointer;font-weight:600}
 .cam .proto{font-size:11.5px}
 .cam.popbtn{min-width:auto;border-style:dashed;background:transparent}
 .cam.popbtn .meta{padding:4px 12px 4px 8px}
+.cam.dskbtn{min-width:auto;border-style:dashed;background:transparent}
+.cam.dskbtn .meta{padding:4px 12px 4px 8px}
+.cam.dskbtn.off{opacity:.55}
+.cam.dskbtn.fired{animation:dskfire .5s ease-out}
+@keyframes dskfire{from{box-shadow:0 0 0 3px var(--amber)}to{box-shadow:0 0 0 0 transparent}}
 .deck{grid-template-columns:minmax(0,1fr) 300px;gap:10px;margin-bottom:10px;align-items:start}
 /* the side column is as tall as the live view and scrolls inside itself */
 @media (min-width:1101px){.side{height:0;min-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}}
@@ -585,6 +590,8 @@ h2{font-size:16px;margin:0}
         </div>
         <div class="row" style="margin:0 0 10px"><button class="btn" type="button" id="tcTest">Test connection</button><span class="hint" id="tcMsg" style="margin:0"></span></div>
         <label class="f"><span>GO LIVE</span><select id="tcMode"><option value="take">Cuts to the camera (Take)</option><option value="auto">Transitions to the camera (Auto)</option></select></label>
+        <label class="f"><span>DSK button (Xbox button, LB + RB, or G)</span><select id="tcDsk"><option value="1">DSK 1</option><option value="2">DSK 2</option><option value="3">DSK 3</option><option value="4">DSK 4</option></select></label>
+        <label class="f"><span>DSK button turns the key on / off with</span><select id="tcDskMode"><option value="auto">A fade (Auto)</option><option value="take">A cut (Take)</option></select></label>
         <label class="check"><input type="checkbox" id="tcConfirm"> Press GO LIVE twice to go live (safety)</label>
         <label class="check"><input type="checkbox" id="tcPick"> Put the camera I pick in LW Broadcaster on TriCaster preview</label>
         <label class="f"><span>When the TriCaster changes cameras</span>
@@ -675,7 +682,6 @@ h2{font-size:16px;margin:0}
         <div id="tplFields"></div>
       </fieldset>
       <label class="f" id="tcInputBox"><span>TriCaster input</span><select id="fTcInput"></select></label>
-      <label class="check"><input type="checkbox" id="fPopup"> Pop-up camera: opens with the Xbox button, not in the camera list</label>
       <label class="check"><input type="checkbox" id="fInvPan"> Reverse pan on this camera</label>
       <label class="check"><input type="checkbox" id="fInvTilt"> Reverse tilt on this camera</label>
       <p class="hint" style="margin:0 0 6px">These change the controller only; auto-tracking isn’t affected by them (it finds the right direction itself). Ceiling-mounted camera? Most reverse their own controls when you turn on their Image Flip setting; if yours doesn’t, tick both.</p>
@@ -741,7 +747,7 @@ h2{font-size:16px;margin:0}
       <tr><td>Hold View + Menu</td><td>Home position</td></tr>
       <tr><td>Left stick click</td><td>Toggle auto / manual focus</td></tr>
       <tr><td>Right stick click</td><td>Auto-tracking off (or straight on, skipping the preview)</td></tr>
-      <tr><td>Xbox button (or LB + RB together)</td><td>Open / close the pop-up camera (Camera 6); in it, right stick picks a person, A or right stick click follows them</td></tr>
+      <tr class="dironly"><td>Xbox button (or LB + RB together)</td><td><b>DSK 2</b>: turn the TriCaster’s downstream key 2 on or off (a fade; TriCaster setup picks the key, and fade or cut). Same as the DSK 2 button in the camera row.</td></tr>
     </table>
     <h2 style="margin-top:16px">Two camera operators</h2>
     <table class="map">
@@ -749,13 +755,13 @@ h2{font-size:16px;margin:0}
       <tr><td>Same layout</td><td>Sticks, triggers, presets, precision (RB), speed (D-pad up / down), focus, auto-track and lock work the same on each controller’s camera. Preview, cut, auto and Go live are off.</td></tr>
       <tr><td>Own presets and Invert tilt</td><td>Each controller has its own 8 presets (controller 1 uses camera presets 1 to 8, controller 2 uses 9 to 16) and its own Invert tilt. Change them in Feel and connection, <b>Each controller’s own settings</b>.</td></tr>
       <tr><td>D-pad left / right</td><td>Picks that controller’s camera. It skips the camera the other controller has.</td></tr>
-      <tr><td>Xbox button</td><td>Does nothing on controller 2. The pop-up camera belongs to controller 1.</td></tr>
+      <tr><td>Xbox button</td><td>Does nothing on controller 2. The DSK button belongs to the director.</td></tr>
       <tr><td>Wrong controller?</td><td>Click <b>Swap 1 and 2</b> in the Controller 2 bar. <b>Buzz it</b> rumbles controller 2.</td></tr>
     </table>
     <h2 style="margin-top:16px">Director + camera operator</h2>
     <table class="map">
       <tr><td>Turn it on</td><td>Choose <b>4. Director + camera operator</b> at the top, then press any button on each controller. The first one pressed is controller 1, the director.</td></tr>
-      <tr><td>Controller 1 (director)</td><td>Everything in Director mode: move its camera, <b>LB + D-pad up</b> preview, <b>LB + D-pad down / right</b> cut / auto, <b>Menu</b> go live, and the pop-up camera. The dashboard’s Preview, Cut and Go live buttons work too.</td></tr>
+      <tr><td>Controller 1 (director)</td><td>Everything in Director mode: move its camera, <b>LB + D-pad up</b> preview, <b>LB + D-pad down / right</b> cut / auto, <b>Menu</b> go live, and the DSK button (Xbox button). The dashboard’s Preview, Cut and Go live buttons work too.</td></tr>
       <tr><td>Hold LB + D-pad left</td><td>Director: put <b>controller 2’s camera</b> on preview, then LB + D-pad down (cut) or right (auto) to take it.</td></tr>
       <tr><td>Controller 2 (camera operator)</td><td>Moves its own camera with the same layout. Preview, cut, auto and Go live are off on it; it buzzes if pressed.</td></tr>
       <tr><td>Director takes a camera</td><td>The director’s D-pad left / right (or a click on the camera strip) can go onto <b>controller 2’s camera</b>. The director takes it over: controller 2 buzzes and pauses on that camera until the director picks another one, then has it back. Controller 2 can press D-pad left / right to move to a different camera meanwhile. To share instead, see Feel and connection, <b>Each controller’s own settings</b>.</td></tr>
@@ -869,7 +875,7 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 const MIN_MOVE = 1 / 24;
 const mapSpeed = (v, top) => (!v || top <= 0 ? 0 : Math.sign(v) * (Math.min(MIN_MOVE, top) + Math.max(0, top - MIN_MOVE) * Math.min(1, Math.abs(v))));
 const uid = () => Math.random().toString(36).slice(2, 9);
-const APP_VERSION = '1.22.0'; // keep in step with package.json "version"
+const APP_VERSION = '1.23.0'; // keep in step with package.json "version"
 document.getElementById('appVersion').textContent = 'v' + APP_VERSION;
 document.title = `LW Broadcaster ${APP_VERSION}`;
 // Present when running inside the LW Broadcaster desktop app (built-in bridge).
@@ -1044,7 +1050,7 @@ const DRIVERS = { usb: USBD, mevo: NONE, video: NONE, 'visca-sony': VISCA, 'visc
 /* ================= state ================= */
 const MODES = ['director', 'operator', 'two', 'dirop'];
 const DEFAULT_SETTINGS = { deadzone: 0.12, triggerDz: 0.08,
-  tc: { on: false, ip: '', user: '', pass: '', follow: 'preview', protectDir: 'normal', protectOp: 'slow', mode: 'take', confirm: false, pick: true },
+  tc: { on: false, ip: '', user: '', pass: '', follow: 'preview', protectDir: 'normal', protectOp: 'slow', mode: 'take', confirm: false, pick: true, dsk: 2, dskMode: 'auto' },
   track: { v: 2, framing: 'medium', shots: {}, fps: 20, autoZoom: true, speed: 0.3, smooth: 0.6, zone: 0.1, lost: 'hold', search: 'zoom', lostPreset: 1, lostAfter: 5, tune: 0, precision: 'rb', missFrames: 10, holdMatch: 0.6,
     pid: { manual: false, kp: 1.1, ki: 0, kd: 0.33, settle: 0.5, brake: 3, maxPan: 0.19, maxTilt: 0.15, accel: 0.36, delay: 300, easeIn: 1.2, easeOut: 1 } }, expo: 1.7, precision: 0.3, maxSpeed: 0.7, invertTilt: false, invertFocus: false, presetSet: 0, dirTakeover: 'take', rumble: true, bridge: 'http://localhost:8787' };
 const state = { cams: [], activeId: null, settings: { ...DEFAULT_SETTINGS } };
@@ -1121,18 +1127,19 @@ if (!state.settings.camOrder) {
   state.settings.camOrder = 1;
   persist();
 }
-// 1.6: Camera 6 is a pop-up camera, opened with the Xbox button. Add it once, ready to set up.
-if (!state.settings.popupAdded) {
-  if (!state.cams.some((c) => c.popup)) {
-    const six = state.cams.find((c) => camNum(c) === 6);
-    if (six) six.popup = true;
-    else state.cams.push({ id: Math.random().toString(36).slice(2, 10), name: 'Camera 6', protocol: 'ndi', ip: '', ndiSource: '', tcInput: 6, popup: true });
-  }
-  state.settings.popupAdded = 1;
+/* 1.23: the pop-up camera is retired; the Xbox button is now the DSK button (see dskToggle).
+   The pop-up camera that 1.6 added by itself (never set up: no address, no NDI source) is removed.
+   A pop-up camera someone did set up keeps all its settings and joins the camera list. */
+if (!state.settings.popupRetired) {
+  const blank = (c) => !String(c.ip || '').trim() && !String(c.host || '').trim() && !String(c.ndiSource || '').trim() && !c.usbDevice && !c.usbLabel;
+  state.cams = state.cams.filter((c) => !(c.popup && blank(c)));
+  for (const c of state.cams) delete c.popup;
+  if (!state.cams.some((c) => c.id === state.activeId)) state.activeId = state.cams[0]?.id || null;
+  state.settings.popupAdded = 1; state.settings.popupRetired = 1;
   persist();
 }
-const popCam = () => state.cams.find((c) => c.popup) || null;
-const stripCams = () => state.cams.filter((c) => !c.popup);
+const popCam = () => null;
+const stripCams = () => state.cams;
 const activeCam = () => state.cams.find((c) => c.id === state.activeId) || null;
 let editingId = state.activeId;
 
@@ -1756,9 +1763,8 @@ addEventListener('keydown', (e) => {
   if (d) { preset(+d[1], e.altKey || saveMode); e.preventDefault(); }
   else if (e.code === 'KeyH') home();
   else if (e.code === 'KeyT') toggleTracking();
-  else if (e.code === 'KeyG') togglePopup();
+  else if (e.code === 'KeyG') dskToggle();
   else if (e.code === 'KeyL') toggleLock();
-  else if (e.code === 'Escape' && POP.open) closePopup();
   else if (e.code === 'Enter' || e.code === 'NumpadEnter') { const btn = e.target.closest('button'); if (!btn || btn.closest('#camStrip')) { goLive(); e.preventDefault(); } }
   else if (e.code === 'Minus') setTune((state.settings.track.tune || 0) - 0.1);
   else if (e.code === 'Equal') setTune((state.settings.track.tune || 0) + 0.1);
@@ -1779,22 +1785,15 @@ const bumpAt = { lb: -1e9, rb: -1e9 };
 function handleButtons(gp) {
   const b = gp.buttons.map((x) => !!x.pressed);
   const edge = (i) => b[i] && !prevBtn[i];
-  // Xbox (guide) button opens and closes the pop-up camera. Windows often keeps that button
-  // for itself, so pressing LB and RB at the same moment does the same. (Holding RB for
+  // Xbox (guide) button: DSK on / off on the TriCaster (director only). Windows often keeps that
+  // button for itself, so pressing LB and RB at the same moment does the same. (Holding RB for
   // precision and then pressing LB for presets 5 to 8 doesn't count.)
   const tnow = performance.now();
   if (edge(4)) bumpAt.lb = tnow;
   if (edge(5)) bumpAt.rb = tnow;
   const bumpers = (edge(4) || edge(5)) && b[4] && b[5] && Math.abs(bumpAt.lb - bumpAt.rb) < 150;
   if (bumpers && b[8] && appMode() === 'dirop') { log('Controller 1 is already the director.'); rumble(0.6, 250); prevBtn = b; return; }
-  if (edge(16) || bumpers) { togglePopup(); prevBtn = b; return; }
-  if (POP.open) {
-    if (edge(1)) closePopup();
-    else if (edge(0) || edge(11)) popFollow();
-    else if (edge(2)) popStop();
-    prevBtn = b;
-    return;
-  }
+  if (edge(16) || bumpers) { dskToggle(); prevBtn = b; return; }
   const save = b[8] || saveMode;
   const bank = b[4] ? 4 : 0;
   if (edge(0)) { // A: tracking preview, then live tracking (see trackA). With LB it's preset 5, with RB preset 1.
@@ -1844,7 +1843,7 @@ function handleButtons2(gp, cam) {
   const prev = OP2.prev;
   const edge = (i) => b[i] && !prev[i];
   OP2.prev = b;
-  if (edge(16)) return; // the Xbox button and the pop-up camera belong to controller 1
+  if (edge(16)) { if (appMode() === 'dirop') noSwitch(cam, 2); return; } // the DSK button belongs to controller 1, the director
   // Director + camera operator: hold View and press LB + RB to make this controller the director.
   if (appMode() === 'dirop' && b[8] && b[4] && b[5] && (edge(4) || edge(5))) { makeDirector2(); return; }
   if (!cam) { if (edge(14)) stepCam2(-1); if (edge(15)) stepCam2(1); return; }
@@ -2226,6 +2225,27 @@ async function goLive(cam) {
 async function tcTake(kind) {
   if (!canSwitch()) return noSwitch();
   if (await tcShortcut(kind === 'auto' ? 'main_auto' : 'main_take')) log(`TriCaster: ${kind === 'auto' ? 'auto transition' : 'cut'}`);
+}
+/* DSK button (1.23, replaces the pop-up camera): turns a TriCaster downstream key on or off,
+   like the DSK button's Take / Auto on the TC1. Uses the TriCaster shortcuts main_dsk<N>_auto
+   (fades) or main_dsk<N>_take (cuts). Key 2 by default; TriCaster setup picks the key and fade or cut. */
+const dskNum = () => clamp(Number(state.settings.tc.dsk) || 2, 1, 4);
+const DSK = { busy: false };
+async function dskToggle() {
+  if (!canSwitch()) return noSwitch();
+  const n = dskNum(), T = state.settings.tc;
+  if (!tcOn()) { log(`DSK ${n} needs the TriCaster: open TriCaster setup in the TriCaster panel.`, 'err'); return; }
+  if (DSK.busy) return;
+  DSK.busy = true;
+  const tile = document.querySelector('.cam.dskbtn');
+  try {
+    const fade = T.dskMode !== 'take';
+    if (await tcShortcut(`main_dsk${n}_${fade ? 'auto' : 'take'}`)) {
+      log(`TriCaster: DSK ${n} ${fade ? 'faded' : 'cut'} on / off`, 'ok');
+      rumble(0.5, 120);
+      if (tile) { tile.classList.remove('fired'); void tile.offsetWidth; tile.classList.add('fired'); }
+    } else rumble(1, 90);
+  } finally { DSK.busy = false; }
 }
 function renderTcInputs() {
   const sel = $('fTcInput'), cur = sel.value || String(tcIn(state.cams.find((x) => x.id === editingId)) || '');
@@ -3066,15 +3086,14 @@ function renderCams() {
   const add = document.createElement('button');
   add.type = 'button'; add.className = 'cam add'; add.textContent = '+ Add camera';
   add.onclick = () => { editingId = null; loadForm(); openPanel('setupPanel'); $('fName').focus(); };
-  const pc = popCam();
-  if (pc) {
-    const pb = document.createElement('button');
-    pb.type = 'button'; pb.className = 'cam popbtn' + (POP.open ? ' sel' : '');
-    pb.innerHTML = `<span class="num">${camNum(pc) || '\u29c9'}</span><span class="meta"><span class="name"></span><span class="proto">Pop-up \u00b7 Xbox button${trackers.has(pc.id) ? ' <span class="trk">Tracking</span>' : ''}</span></span>`;
-    pb.querySelector('.name').textContent = pc.name;
-    pb.title = 'Open the pop-up camera (Xbox button, LB + RB, or G)';
-    pb.onclick = () => togglePopup();
-    strip.append(pb);
+  { // DSK button: sits in the camera row like a camera, but turns the TriCaster's downstream key on / off.
+    const n = dskNum(), kb = document.createElement('button');
+    kb.type = 'button'; kb.className = 'cam dskbtn' + (canSwitch() && tcOn() ? '' : ' off');
+    kb.innerHTML = `<span class="num">K${n}</span><span class="meta"><span class="name">DSK ${n}</span><span class="proto">${canSwitch() ? `Key ${n} on / off \u00b7 Xbox button` : 'Director only'}</span></span>`;
+    kb.title = canSwitch() ? `Turn DSK ${n} on or off on the TriCaster (Xbox button, LB + RB, or G)` : 'The DSK button is for the director (setup 1 or 4)';
+    kb.setAttribute('aria-label', `DSK ${n}: turn key ${n} on or off on the TriCaster`);
+    kb.onclick = () => dskToggle();
+    strip.append(kb);
   }
   strip.append(add);
   renderAf();
@@ -3258,7 +3277,6 @@ function loadForm() {
   $('fRoute').value = c?.route || 'direct';
   $('fUser').value = c?.user || ''; $('fPass').value = c?.pass || '';
   $('fBase').value = String(c?.presetBase ?? PROTOCOLS[fProto.value].base ?? 1);
-  $('fPopup').checked = !!c?.popup;
   fillUsb($('fUsb'), c?.usbDevice, c?.usbLabel); fillUsb($('fTrackUsb'), c?.trackUsb, c?.trackUsbLabel);
   $('usbMsg').textContent = '';
   $('fInvPan').checked = !!c?.invertPan; $('fInvTilt').checked = !!c?.invertTilt;
@@ -3299,7 +3317,6 @@ $('camForm').onsubmit = (e) => {
     pass: $('fPass').value,
     presetBase: Number($('fBase').value),
     invertPan: $('fInvPan').checked,
-    popup: $('fPopup').checked,
     invertTilt: $('fInvTilt').checked,
     tpl: Object.fromEntries([...tplBox.querySelectorAll('[data-tpl]')].map((i) => [i.dataset.tpl, i.value.trim()])),
   });
@@ -3457,7 +3474,7 @@ function cleanCam(raw, i) {
     ip: str(raw.ip ?? raw.host), ndiSource: str(raw.ndiSource), trackSource: str(raw.trackSource), trackUrl: str(raw.trackUrl),
     route: raw.route === 'bridge' ? 'bridge' : 'direct', user: str(raw.user), pass: raw.pass == null ? '' : String(raw.pass),
     usbDevice: str(raw.usbDevice), usbLabel: str(raw.usbLabel), trackUsb: str(raw.trackUsb), trackUsbLabel: str(raw.trackUsbLabel),
-    trackUdp: bool(raw.trackUdp), popup: bool(raw.popup), invertPan: bool(raw.invertPan), invertTilt: bool(raw.invertTilt),
+    trackUdp: bool(raw.trackUdp), invertPan: bool(raw.invertPan), invertTilt: bool(raw.invertTilt),
   });
   const P = PROTOCOLS[cam.protocol];
   const port = raw.port == null || raw.port === '' ? null : Number(raw.port);
@@ -3531,9 +3548,6 @@ async function importCamFile(file) {
   const used = new Set(state.cams.map((c) => c.id));
   for (const a of added) { let id; do id = uid(); while (used.has(id)); used.add(id); a.id = id; }
   state.cams = [...state.cams.filter((c) => !removed.includes(c)), ...added];
-  // Only one pop-up camera: the first one keeps it.
-  const pops = state.cams.filter((c) => c.popup);
-  if (pops.length > 1) { pops.slice(1).forEach((c) => { c.popup = false; }); warnings.push(`Only one camera can be the pop-up camera; ${pops[0].name} is, the others are in the camera list.`); }
   sortCams();
   if (!state.cams.some((c) => c.id === state.activeId && !c.popup)) state.activeId = stripCams()[0]?.id || null;
   if (state.settings.op2.camId && !state.cams.some((c) => c.id === state.settings.op2.camId)) state.settings.op2.camId = null;
@@ -3916,6 +3930,8 @@ function renderPidLive(now) {
       save(); TC.ok = false; TC.err = ''; renderTc(); renderCams(); if (tcOn()) tcPoll();
     };
   }
+  $('tcDsk').value = String(dskNum()); $('tcDsk').onchange = () => { state.settings.tc.dsk = Number($('tcDsk').value); persist(); renderCams(); };
+  $('tcDskMode').value = state.settings.tc.dskMode === 'take' ? 'take' : 'auto'; $('tcDskMode').onchange = () => { state.settings.tc.dskMode = $('tcDskMode').value; persist(); };
   for (const [id, key] of [['tcFollow', 'follow'], ['tcProtectDir', 'protectDir'], ['tcProtectOp', 'protectOp'], ['tcMode', 'mode']]) {
     $(id).value = T[key]; $(id).onchange = () => { T[key] = $(id).value; save(); renderTc(); };
   }
