@@ -1,5 +1,5 @@
 // Camera volunteer toolkit: quick-reference cards for the booth.
-// Matches LW Broadcaster 1.22.0. Owned by the course thread; the page code only reads it.
+// Matches LW Broadcaster 1.23.0. Owned by the course thread; the page code only reads it.
 // Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
 window.PTZ_TOOLKIT = [
   {
@@ -172,7 +172,7 @@ A labeled screenshot will be added from the booth walkthrough.`
 - **D-pad left / right onto controller 2's camera (setup 4):** take it over; controller 2 pauses until the director moves on
 - **Hold View + LB + RB (setup 4):** make this controller the director
 
-**Pop-up camera:** Xbox button, or LB + RB.
+**DSK 2 (director):** Xbox button, or LB + RB: downstream key 2 on / off.
 
 **No controller:** W A S D move, E / Q zoom, 1 to 8 presets, H home, [ ] switch camera.`
   },
@@ -226,7 +226,7 @@ Steps specific to our booth will be added from the walkthrough.`
 - **Moved the wrong camera:** stop, check the selected camera, recall its preset.
 - **Tracking on the wrong person:** click the right person in the monitor, or press L to unlock.
 - **Shot drifted or soft while live:** tell the director first, then fix it.
-- **Xbox button opens Game Bar:** use LB + RB for the pop-up camera.
+- **Xbox button opens Game Bar:** use LB + RB for DSK 2.
 - **Wrong controller is the director (setup 4):** click **Make controller 2 the director**, or hold **View** + press **LB + RB** on the controller that should direct (long buzz). Cameras stay put.
 - **Camera moving on its own:** the director may be driving it from the Vaddio joystick. Let go, don't fight it, and ask.
 - **Not sure:** ask the director for the wide safe shot.
