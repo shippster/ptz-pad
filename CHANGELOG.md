@@ -3,6 +3,15 @@
 Each version's notes appear in the app's update notice and on the GitHub release.
 Write them for the people running the cameras: what changed and what they need to do.
 
+## 1.21.0 (2026-12-19)
+
+- **Each controller has its own presets.** With two controllers, controller 1 saves and recalls camera presets 1 to 8 and controller 2 uses camera presets 9 to 16, so one operator can no longer save over the other's shots. The buttons are the same on both (B, X, Y, RB + A, LB + A/B/X/Y; hold View to save).
+- **Controller 2 needs its shots saved once.** Controller 1's presets are untouched. Controller 2 starts with an empty set: on each camera it uses, frame each shot and hold **View** + the preset button to save it. To keep sharing controller 1's presets instead, set Controller 2's **Presets** to Set 1.
+- **Each controller has its own Invert tilt.** One operator can push up to tilt down while the other doesn't. Both start the way Invert tilt was set before, so nothing changes until you change it.
+- **Where:** Feel and connection, **Each controller's own settings**. The Controller 2 bar shows which presets it uses and whether its tilt is inverted.
+- **They follow the person.** **Swap 1 and 2** and **Make controller 2 the director** move each person's presets, Invert tilt and max speed along with their controller.
+- **To update:** click **Update now** in the update notice (or install this version over the old one). Your cameras, presets and settings carry over.
+
 ## 1.20.0 (2026-12-17)
 
 - **PTZ Pad is now LW Broadcaster.** Same app, new name on the window, the installer and the shortcuts. Your cameras, presets and settings carry over: nothing to set up again.

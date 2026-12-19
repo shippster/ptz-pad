@@ -292,6 +292,11 @@ input[type=range]{width:100%;accent-color:var(--amber)}
 .half{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .check{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
 .check input{accent-color:var(--amber);width:16px;height:16px}
+.ctlprefs{border:1px solid var(--line, #333);border-radius:8px;padding:8px 10px;margin:8px 0}
+.ctlprefs legend{font-size:13px;padding:0 4px}
+.ctlrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:4px 0}
+.ctlrow > b{min-width:90px;font-size:14px}
+.ctlrow .f{margin:0}
 .note{font-size:13px;color:var(--muted);background:var(--well);border-left:3px solid var(--line);padding:8px 10px;border-radius:0 6px 6px 0;margin:-2px 0 12px}
 .note.bridge{border-left-color:var(--amber)}
 fieldset{border:1px solid var(--line-soft);border-radius:8px;padding:10px 12px 4px;margin:4px 0 12px}
@@ -742,6 +747,7 @@ h2{font-size:16px;margin:0}
     <table class="map">
       <tr><td>Turn it on</td><td>Choose <b>3. Two camera operators</b> at the top, then press any button on each controller. Each drives <b>its own camera</b> at the same moment; neither waits for the other.</td></tr>
       <tr><td>Same layout</td><td>Sticks, triggers, presets, precision (RB), speed (D-pad up / down), focus, auto-track and lock work the same on each controller’s camera. Preview, cut, auto and Go live are off.</td></tr>
+      <tr><td>Own presets and Invert tilt</td><td>Each controller has its own 8 presets (controller 1 uses camera presets 1 to 8, controller 2 uses 9 to 16) and its own Invert tilt. Change them in Feel and connection, <b>Each controller’s own settings</b>.</td></tr>
       <tr><td>D-pad left / right</td><td>Picks that controller’s camera. It skips the camera the other controller has.</td></tr>
       <tr><td>Xbox button</td><td>Does nothing on controller 2. The pop-up camera belongs to controller 1.</td></tr>
       <tr><td>Wrong controller?</td><td>Click <b>Swap 1 and 2</b> in the Controller 2 bar. <b>Buzz it</b> rumbles controller 2.</td></tr>
@@ -800,7 +806,18 @@ h2{font-size:16px;margin:0}
       <div class="row" style="margin:2px 0 8px"><button class="btn" type="button" id="pidReset">Back to automatic values</button></div>
       <div class="pidlive" id="pidLive">Start auto-tracking to see the live values.</div>
     </fieldset>
-    <label class="check"><input type="checkbox" id="sInvTilt"> Invert tilt (push up to tilt down; controller only)</label>
+    <fieldset class="ctlprefs" id="ctlPrefs">
+      <legend>Each controller’s own settings</legend>
+      <div class="ctlrow"><b>Controller 1</b>
+        <label class="check"><input type="checkbox" id="sInvTilt"> Invert tilt (push up to tilt down)</label>
+        <label class="f"><span>Presets</span><select id="sPresets1"><option value="0">Set 1: camera presets 1 to 8</option><option value="1">Set 2: camera presets 9 to 16</option></select></label>
+      </div>
+      <div class="ctlrow" id="ctlRow2"><b>Controller 2</b>
+        <label class="check"><input type="checkbox" id="sInvTilt2"> Invert tilt (push up to tilt down)</label>
+        <label class="f"><span>Presets</span><select id="sPresets2"><option value="0">Set 1: camera presets 1 to 8</option><option value="1">Set 2: camera presets 9 to 16</option></select></label>
+      </div>
+      <p class="hint" id="ctlPrefsHint" style="margin:4px 0 0">Each controller saves and recalls its own 8 presets on every camera. Pick the same set on both to share them. These follow the person: <b>Swap 1 and 2</b> and <b>Make controller 2 the director</b> move them with the controller.</p>
+    </fieldset>
     <label class="check"><input type="checkbox" id="sInvFocus"> Swap focus direction</label>
     <label class="check"><input type="checkbox" id="sRumble"> Rumble on preset save and camera switch</label>
     <label class="f" id="bridgeField" style="margin-top:10px"><span>Bridge address</span><input type="url" id="sBridge" placeholder="http://localhost:8787"></label>
@@ -850,7 +867,7 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 const MIN_MOVE = 1 / 24;
 const mapSpeed = (v, top) => (!v || top <= 0 ? 0 : Math.sign(v) * (Math.min(MIN_MOVE, top) + Math.max(0, top - MIN_MOVE) * Math.min(1, Math.abs(v))));
 const uid = () => Math.random().toString(36).slice(2, 9);
-const APP_VERSION = '1.20.0'; // keep in step with package.json "version"
+const APP_VERSION = '1.21.0'; // keep in step with package.json "version"
 document.getElementById('appVersion').textContent = 'v' + APP_VERSION;
 document.title = `LW Broadcaster ${APP_VERSION}`;
 // Present when running inside the LW Broadcaster desktop app (built-in bridge).
@@ -1027,7 +1044,7 @@ const MODES = ['director', 'operator', 'two', 'dirop'];
 const DEFAULT_SETTINGS = { deadzone: 0.12, triggerDz: 0.08,
   tc: { on: false, ip: '', user: '', pass: '', follow: 'preview', protectDir: 'normal', protectOp: 'slow', mode: 'take', confirm: false, pick: true },
   track: { v: 2, framing: 'medium', shots: {}, fps: 20, autoZoom: true, speed: 0.3, smooth: 0.6, zone: 0.1, lost: 'hold', search: 'zoom', lostPreset: 1, lostAfter: 5, tune: 0, precision: 'rb', missFrames: 10, holdMatch: 0.6,
-    pid: { manual: false, kp: 1.1, ki: 0, kd: 0.33, settle: 0.5, brake: 3, maxPan: 0.19, maxTilt: 0.15, accel: 0.36, delay: 300, easeIn: 1.2, easeOut: 1 } }, expo: 1.7, precision: 0.3, maxSpeed: 0.7, invertTilt: false, invertFocus: false, rumble: true, bridge: 'http://localhost:8787' };
+    pid: { manual: false, kp: 1.1, ki: 0, kd: 0.33, settle: 0.5, brake: 3, maxPan: 0.19, maxTilt: 0.15, accel: 0.36, delay: 300, easeIn: 1.2, easeOut: 1 } }, expo: 1.7, precision: 0.3, maxSpeed: 0.7, invertTilt: false, invertFocus: false, presetSet: 0, rumble: true, bridge: 'http://localhost:8787' };
 const state = { cams: [], activeId: null, settings: { ...DEFAULT_SETTINGS } };
 const STORE_KEY = 'ptzpad.v1';
 try {
@@ -1054,6 +1071,13 @@ try {
   // 1.9: a second controller drives its own camera at the same time as the first.
   if (!MODES.includes(state.settings.mode)) state.settings.mode = 'director';
   state.settings.op2 = { camId: null, maxSpeed: state.settings.maxSpeed ?? 0.7, ...(state.settings.op2 || {}) };
+  // 1.21: each controller has its own Invert tilt and its own preset set. Controller 2 starts with
+  // the invert choice both shared before (so nothing changes until someone changes it) and with
+  // set 2 (camera presets 9 to 16), so it no longer saves over controller 1's presets 1 to 8.
+  const o2 = state.settings.op2;
+  if (o2.invertTilt == null) o2.invertTilt = !!state.settings.invertTilt;
+  if (o2.presetSet !== 0 && o2.presetSet !== 1) o2.presetSet = 1;
+  if (state.settings.presetSet !== 0 && state.settings.presetSet !== 1) state.settings.presetSet = 0;
 }
 if (location.protocol.startsWith('http') && location.port === '8787' && !localStorage.getItem(STORE_KEY)) state.settings.bridge = location.origin;
 function persist() {
@@ -1519,13 +1543,20 @@ function rumble(strong = 0.5, ms = 120, cam = null, force = false) {
   const gp = cam && heldBy2(cam) && cam.id !== state.activeId ? getPad2() : getPad();
   try { gp?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: strong * 0.6 }); } catch (e) {}
 }
-function preset(n, save) { presetFor(activeCam(), n, save, true); }
-function presetFor(cam, n, save, fromUser) {
+/* Preset sets: each controller recalls and saves its own 8 presets. Set 1 is camera presets 1 to 8,
+   set 2 is camera presets 9 to 16. Controller 1 starts on set 1 and controller 2 on set 2; picking the
+   same set for both shares them. `n` is the button's number (1 to 8); `set` picks the camera slots. */
+const PRESETS_PER_SET = 8;
+const presetSlot = (n, set) => n + PRESETS_PER_SET * (set ? 1 : 0);
+const setLabel = (set) => (set ? 'set 2 (camera presets 9 to 16)' : 'set 1 (camera presets 1 to 8)');
+function preset(n, save) { presetFor(activeCam(), n, save, true, state.settings.presetSet, twoOps() ? 'Controller 1' : ''); }
+function presetFor(cam, n, save, fromUser, set = 0, who = '') {
   const btn = fromUser && document.querySelector(`.pbtn[data-n="${n}"]`);
   if (btn) { btn.classList.remove('flash', 'saved'); void btn.offsetWidth; btn.classList.add(save ? 'saved' : 'flash'); }
   if (!cam) return log('Add a camera first.', 'err');
-  dispatch(cam, DRIVERS[cam.protocol].preset(cam, n, save));
-  log(`${cam.name}: ${save ? 'saved' : 'recalled'} preset ${n}`);
+  const slot = presetSlot(n, set);
+  dispatch(cam, DRIVERS[cam.protocol].preset(cam, slot, save));
+  log(`${who ? who + ', ' : ''}${cam.name}: ${save ? 'saved' : 'recalled'} preset ${n}${slot !== n ? ` (camera preset ${slot})` : ''}`);
   if (save) { rumble(0.7, 180, cam); if (saveMode && fromUser) toggleSave(false); }
 }
 function home(cam) { const c = cam || activeCam(); if (c) { dispatch(c, DRIVERS[c.protocol].home(c)); log(`${c.name}: home`); } }
@@ -1633,6 +1664,15 @@ addEventListener('gamepaddisconnected', (e) => {
     log('Controller 1 disconnected. Camera stopped.', 'err');
   } else if (e.gamepad.index === OP2.padIndex) dropPad2('disconnected');
 });
+/* Personal choices (Invert tilt, preset set, max speed) belong to the person holding the controller,
+   so when the physical controllers trade numbers they trade these too. */
+const PERSONAL = ['invertTilt', 'presetSet', 'maxSpeed'];
+function tradePrefs() {
+  const s = state.settings, o = op2Set();
+  for (const k of PERSONAL) [s[k], o[k]] = [o[k], s[k]];
+  persist();
+  renderCtlPrefs();
+}
 function swapPads() {
   const pads = allPads();
   if (padIndex == null && OP2.padIndex == null) return log('Connect two controllers first.', 'err');
@@ -1642,9 +1682,10 @@ function swapPads() {
   if (c2 && c2 !== c1 && !trackers.has(c2.id)) stopAll(c2);
   [padIndex, OP2.padIndex] = [OP2.padIndex, padIndex];
   seenPad = null; OP2.seen = null;
+  tradePrefs();
   if (OP2.padIndex != null && !op2Chosen()) { const free = stripCams().find((c) => c.id !== state.activeId); if (free) { op2Set().camId = free.id; persist(); } }
   renderPadChip(padAt(pads, padIndex)); renderCams(); renderOp2();
-  log('Swapped controllers 1 and 2.', 'ok');
+  log('Swapped controllers 1 and 2. Each person keeps their own presets, Invert tilt and max speed.', 'ok');
   rumble(0.35, 80);
   setTimeout(() => { const c = op2Cam(); if (c) rumble(0.35, 80, c); }, 250);
 }
@@ -1659,6 +1700,7 @@ function makeDirector2() {
   if (c2 && c2 !== c1 && !trackers.has(c2.id)) stopAll(c2);
   [padIndex, OP2.padIndex] = [OP2.padIndex, padIndex];
   seenPad = null; OP2.seen = null;
+  tradePrefs();
   if (c1 && c2 && c1.id !== c2.id) {
     state.activeId = c2.id; editingId = c2.id;
     op2Set().camId = c1.id;
@@ -1792,9 +1834,10 @@ function handleButtons2(gp, cam) {
   // Director + camera operator: hold View and press LB + RB to make this controller the director.
   if (appMode() === 'dirop' && b[8] && b[4] && b[5] && (edge(4) || edge(5))) { makeDirector2(); return; }
   if (!cam) { if (edge(14)) stepCam2(-1); if (edge(15)) stepCam2(1); return; }
-  const save = b[8], bank = b[4] ? 4 : 0;
-  if (edge(0)) { if (b[4]) presetFor(cam, 5, save); else if (b[5]) presetFor(cam, 1, save); else trackA(cam); }
-  [1, 2, 3].forEach((i) => { if (edge(i)) presetFor(cam, i + 1 + bank, save); });
+  const save = b[8], bank = b[4] ? 4 : 0, pset = op2Set().presetSet;
+  const p2 = (n) => presetFor(cam, n, save, false, pset, 'Controller 2');
+  if (edge(0)) { if (b[4]) p2(5); else if (b[5]) p2(1); else trackA(cam); }
+  [1, 2, 3].forEach((i) => { if (edge(i)) p2(i + 1 + bank); });
   if (b[4] && tcOn() && appMode() === 'dirop' && (edge(12) || edge(13) || edge(15))) {
     noSwitch(cam, 2); // controller 2 is the camera operator; controller 1 switches
   } else {
@@ -1826,7 +1869,7 @@ function readInput2() {
   const prec = !!gp.buttons[5]?.pressed;
   OP2.prec = prec;
   const s = state.settings, top = op2Set().maxSpeed, pf = prec ? s.precision : 1;
-  if (s.invertTilt) tilt = -tilt;
+  if (op2Set().invertTilt) tilt = -tilt; // controller 2's own choice
   return {
     pan: r2(clamp(pan * top * pf, -1, 1)), tilt: r2(clamp(tilt * top * pf, -1, 1)), zoom: r2(clamp(zoom * pf, -1, 1)), focus: 0,
     raw: { pan: clamp(gp.axes[0] || 0, -1, 1), tilt: -clamp(gp.axes[1] || 0, -1, 1) },
@@ -3030,7 +3073,7 @@ function renderOp2() {
   $('op2Dir').hidden = appMode() !== 'dirop';
   $('dirIs2').disabled = !connected || padIndex == null;
   $('op2Sub').textContent = !connected ? 'Press any button on the second Xbox controller.'
-    : `${(pad.id || '').replace(/\s*\(.*$/, '') || 'Controller'}${c ? `, driving ${c.name}` : ''}`;
+    : `${(pad.id || '').replace(/\s*\(.*$/, '') || 'Controller'}${c ? `, driving ${c.name}` : ''} · presets ${S.presetSet ? '9–16' : '1–8'}${S.invertTilt ? ' · tilt inverted' : ''}`;
   const box = $('op2Cams');
   box.textContent = '';
   for (const k of stripCams()) {
@@ -3752,7 +3795,17 @@ bindRange('sDz', 'oDz', 'deadzone', (v) => pct(v) + '%');
 bindRange('sTdz', 'oTdz', 'triggerDz', (v) => pct(v) + '%');
 bindRange('sExpo', 'oExpo', 'expo', (v) => v.toFixed(1));
 bindRange('sPrec', 'oPrec', 'precision', (v) => pct(v) + '%');
-for (const [id, key] of [['sInvTilt', 'invertTilt'], ['sInvFocus', 'invertFocus'], ['sRumble', 'rumble']]) {
+function renderCtlPrefs() {
+  const s = state.settings, o = op2Set();
+  $('sInvTilt').checked = !!s.invertTilt; $('sInvTilt2').checked = !!o.invertTilt;
+  $('sPresets1').value = String(s.presetSet ? 1 : 0); $('sPresets2').value = String(o.presetSet ? 1 : 0);
+}
+$('sInvTilt').onchange = () => { state.settings.invertTilt = $('sInvTilt').checked; persist(); };
+$('sInvTilt2').onchange = () => { op2Set().invertTilt = $('sInvTilt2').checked; persist(); renderOp2(); };
+$('sPresets1').onchange = () => { state.settings.presetSet = Number($('sPresets1').value); persist(); log(`Controller 1 presets: ${setLabel(state.settings.presetSet)}.`); };
+$('sPresets2').onchange = () => { op2Set().presetSet = Number($('sPresets2').value); persist(); renderOp2(); log(`Controller 2 presets: ${setLabel(op2Set().presetSet)}.`); };
+renderCtlPrefs();
+for (const [id, key] of [['sInvFocus', 'invertFocus'], ['sRumble', 'rumble']]) {
   $(id).checked = !!state.settings[key];
   $(id).onchange = () => { state.settings[key] = $(id).checked; persist(); };
 }
