@@ -760,7 +760,7 @@ h2{font-size:16px;margin:0}
     <table class="map">
       <tr><td>Turn it on</td><td>Choose <b>3. Two camera operators</b> at the top, then press any button on each controller. Each drives <b>its own camera</b> at the same moment; neither waits for the other.</td></tr>
       <tr><td>Same layout</td><td>Sticks, triggers, presets, precision (RB), speed (D-pad up / down), focus, auto-track and lock work the same on each controller’s camera. Preview, cut, auto and Go live are off.</td></tr>
-      <tr><td>Own presets and Invert tilt</td><td>Each controller has its own 8 presets (controller 1 uses camera presets 1 to 8, controller 2 uses 9 to 16) and its own Invert tilt. Change them in Feel and connection, <b>Each controller’s own settings</b>.</td></tr>
+      <tr><td>Presets and Invert tilt</td><td>Controller 2 recalls <b>the same presets as controller 1</b> (the director), but can’t save over them; it buzzes. Or give controller 2 its own set (camera presets 9 to 16) that it can save. Each controller has its own Invert tilt. Change them in Feel and connection, <b>Each controller’s own settings</b>.</td></tr>
       <tr><td>D-pad left / right</td><td>Picks that controller’s camera. It skips the camera the other controller has.</td></tr>
       <tr><td>Xbox button</td><td>Does nothing on controller 2. The DSK button belongs to the director.</td></tr>
       <tr><td>Wrong controller?</td><td>Click <b>Swap 1 and 2</b> in the Controller 2 bar. <b>Buzz it</b> rumbles controller 2.</td></tr>
@@ -828,10 +828,10 @@ h2{font-size:16px;margin:0}
       </div>
       <div class="ctlrow" id="ctlRow2"><b>Controller 2</b>
         <label class="check"><input type="checkbox" id="sInvTilt2"> Invert tilt (push up to tilt down)</label>
-        <label class="f"><span>Presets</span><select id="sPresets2"><option value="0">Set 1: camera presets 1 to 8</option><option value="1">Set 2: camera presets 9 to 16</option></select></label>
+        <label class="f"><span>Presets</span><select id="sPresets2"><option value="share">Same as controller 1 (recall only)</option><option value="0">Own: set 1, camera presets 1 to 8</option><option value="1">Own: set 2, camera presets 9 to 16</option></select></label>
       </div>
       <label class="f" style="margin-top:6px"><span>Director + camera operator: when the director goes onto controller 2’s camera</span><select id="sDirTake"><option value="take">The director takes it over (controller 2 pauses until the director moves on)</option><option value="share">Both share it (whichever controller is pushing moves it)</option></select></label>
-      <p class="hint" id="ctlPrefsHint" style="margin:4px 0 0">Each controller saves and recalls its own 8 presets on every camera. Pick the same set on both to share them. These follow the person: <b>Swap 1 and 2</b> and <b>Make controller 2 the director</b> move them with the controller.</p>
+      <p class="hint" id="ctlPrefsHint" style="margin:4px 0 0">Controller 2 starts with the same presets as controller 1 (the director), recall only. Give it its own set to let the camera operator save their own shots. These follow the person: <b>Swap 1 and 2</b> and <b>Make controller 2 the director</b> move them with the controller.</p>
     </fieldset>
     <label class="check"><input type="checkbox" id="sInvFocus"> Swap focus direction</label>
     <label class="check"><input type="checkbox" id="sRumble"> Rumble on preset save and camera switch</label>
@@ -882,7 +882,7 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 const MIN_MOVE = 1 / 24;
 const mapSpeed = (v, top) => (!v || top <= 0 ? 0 : Math.sign(v) * (Math.min(MIN_MOVE, top) + Math.max(0, top - MIN_MOVE) * Math.min(1, Math.abs(v))));
 const uid = () => Math.random().toString(36).slice(2, 9);
-const APP_VERSION = '1.24.0'; // keep in step with package.json "version"
+const APP_VERSION = '1.25.0'; // keep in step with package.json "version"
 document.getElementById('appVersion').textContent = 'v' + APP_VERSION;
 document.title = `LW Broadcaster ${APP_VERSION}`;
 // Present when running inside the LW Broadcaster desktop app (built-in bridge).
@@ -1095,6 +1095,10 @@ try {
   if (o2.invertTilt == null) o2.invertTilt = !!state.settings.invertTilt;
   if (o2.presetSet !== 0 && o2.presetSet !== 1) o2.presetSet = 1;
   if (state.settings.presetSet !== 0 && state.settings.presetSet !== 1) state.settings.presetSet = 0;
+  // 1.25 (Micah, 2026-12-19): controller 2 uses the director's (controller 1's) presets by default,
+  // recall only, so the camera operator gets the same shots and can't save over them. "Own" keeps
+  // its own set (presets 9 to 16 stay saved on the cameras either way).
+  if (o2.presetMode !== 'share' && o2.presetMode !== 'own') o2.presetMode = 'share';
 }
 if (location.protocol.startsWith('http') && location.port === '8787' && !localStorage.getItem(STORE_KEY)) state.settings.bridge = location.origin;
 function persist() {
@@ -1593,6 +1597,9 @@ function rumble(strong = 0.5, ms = 120, cam = null, force = false) {
 const PRESETS_PER_SET = 8;
 const presetSlot = (n, set) => n + PRESETS_PER_SET * (set ? 1 : 0);
 const setLabel = (set) => (set ? 'set 2 (camera presets 9 to 16)' : 'set 1 (camera presets 1 to 8)');
+// Controller 2's preset set: controller 1's when sharing, otherwise its own.
+const op2Share = () => op2Set().presetMode !== 'own';
+const op2PresetSet = () => (op2Share() ? state.settings.presetSet : op2Set().presetSet);
 function preset(n, save) { presetFor(activeCam(), n, save, true, state.settings.presetSet, twoOps() ? 'Controller 1' : ''); }
 function presetFor(cam, n, save, fromUser, set = 0, who = '') {
   const btn = fromUser && document.querySelector(`.pbtn[data-n="${n}"]`);
@@ -1889,8 +1896,14 @@ function handleButtons2(gp, cam) {
     }
     return;
   }
-  const save = b[8], bank = b[4] ? 4 : 0, pset = op2Set().presetSet;
-  const p2 = (n) => presetFor(cam, n, save, false, pset, 'Controller 2');
+  const save = b[8], bank = b[4] ? 4 : 0, pset = op2PresetSet();
+  const p2 = (n) => {
+    if (save && op2Share()) { // the director's presets: recall only
+      rumble(0.6, 250, cam);
+      return log('Controller 2 uses the director\u2019s presets, so it can recall them but not save. A lead can give controller 2 its own presets in Each controller\u2019s own settings.', 'err');
+    }
+    presetFor(cam, n, save, false, pset, 'Controller 2');
+  };
   if (edge(0)) { if (b[4]) p2(5); else if (b[5]) p2(1); else trackA(cam); }
   [1, 2, 3].forEach((i) => { if (edge(i)) p2(i + 1 + bank); });
   if (b[4] && tcOn() && appMode() === 'dirop' && (edge(12) || edge(13) || edge(15))) {
@@ -3143,7 +3156,7 @@ function renderOp2() {
   $('op2Dir').hidden = appMode() !== 'dirop';
   $('dirIs2').disabled = !connected || padIndex == null;
   $('op2Sub').textContent = !connected ? 'Press any button on the second Xbox controller.'
-    : `${(pad.id || '').replace(/\s*\(.*$/, '') || 'Controller'}${c ? `, driving ${c.name}` : ''} · presets ${S.presetSet ? '9–16' : '1–8'}${S.invertTilt ? ' · tilt inverted' : ''}`;
+    : `${(pad.id || '').replace(/\s*\(.*$/, '') || 'Controller'}${c ? `, driving ${c.name}` : ''} · ${op2Share() ? 'director\u2019s presets' : `presets ${S.presetSet ? '9–16' : '1–8'}`}${S.invertTilt ? ' · tilt inverted' : ''}`;
   const box = $('op2Cams');
   box.textContent = '';
   for (const k of stripCams().filter((x) => !isKey(x))) {
@@ -3872,12 +3885,17 @@ bindRange('sPrec', 'oPrec', 'precision', (v) => pct(v) + '%');
 function renderCtlPrefs() {
   const s = state.settings, o = op2Set();
   $('sInvTilt').checked = !!s.invertTilt; $('sInvTilt2').checked = !!o.invertTilt;
-  $('sPresets1').value = String(s.presetSet ? 1 : 0); $('sPresets2').value = String(o.presetSet ? 1 : 0);
+  $('sPresets1').value = String(s.presetSet ? 1 : 0); $('sPresets2').value = o.presetMode === 'own' ? String(o.presetSet ? 1 : 0) : 'share';
 }
 $('sInvTilt').onchange = () => { state.settings.invertTilt = $('sInvTilt').checked; persist(); };
 $('sInvTilt2').onchange = () => { op2Set().invertTilt = $('sInvTilt2').checked; persist(); renderOp2(); };
 $('sPresets1').onchange = () => { state.settings.presetSet = Number($('sPresets1').value); persist(); log(`Controller 1 presets: ${setLabel(state.settings.presetSet)}.`); };
-$('sPresets2').onchange = () => { op2Set().presetSet = Number($('sPresets2').value); persist(); renderOp2(); log(`Controller 2 presets: ${setLabel(op2Set().presetSet)}.`); };
+$('sPresets2').onchange = () => {
+  const v = $('sPresets2').value, o = op2Set();
+  if (v === 'share') o.presetMode = 'share'; else { o.presetMode = 'own'; o.presetSet = Number(v); }
+  persist(); renderOp2();
+  log(o.presetMode === 'share' ? 'Controller 2 presets: the same as controller 1, recall only.' : `Controller 2 presets: its own, ${setLabel(o.presetSet)}.`);
+};
 renderCtlPrefs();
 $('sDirTake').value = state.settings.dirTakeover === 'share' ? 'share' : 'take';
 $('sDirTake').onchange = () => { state.settings.dirTakeover = $('sDirTake').value; persist(); renderOp2(); renderCams(); };
