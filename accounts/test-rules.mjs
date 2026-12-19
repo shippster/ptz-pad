@@ -66,10 +66,11 @@ await t('the leaderboard uses the account nickname', () => assertFails(setDoc(do
 await t('the leaderboard holds nothing else', () => assertFails(setDoc(doc(as('a'), 'board/a'), { ...entry('Sam', 500), email: 'x@example.com' })));
 await t('leaderboard XP stays in range', () => assertFails(setDoc(doc(as('a'), 'board/a'), entry('Sam', 99999))));
 await t('nobody posts for someone else', () => assertFails(setDoc(doc(as('a'), 'board/b'), entry('Bo', 10))));
-await t('an unapproved volunteer is not on the leaderboard', async () => {
+await t('a volunteer not yet approved is on the leaderboard too', async () => {
   await setDoc(doc(as('c'), 'volunteers/c'), vol('Cy', 'cy1'));
-  await assertFails(setDoc(doc(as('c'), 'board/c'), entry('Cy', 10)));
+  await assertSucceeds(setDoc(doc(as('c'), 'board/c'), entry('Cy', 10)));
 });
+await t('someone without an account record is not on the leaderboard', () => assertFails(setDoc(doc(as('nobody'), 'board/nobody'), entry('Ghost', 10))));
 await t('signed-in volunteers read the leaderboard', () => assertSucceeds(getDocs(collection(as('c'), 'board'))));
 await t('signed-out visitors cannot read the leaderboard', () => assertFails(getDocs(collection(anon, 'board'))));
 await t('a lead removes a leaderboard entry', () => assertSucceeds(deleteDoc(doc(as('lead1'), 'board/a'))));

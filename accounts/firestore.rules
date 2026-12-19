@@ -11,7 +11,7 @@ rules_version = '2';
 //   signoffs/{uid}          a lead's sign-off after three services
 //   keys/{uid}              an older account's training key, so a lead can help someone who lost
 //                           theirs; the volunteer deletes it when they set their own password
-//   board/{uid}             leaderboard entry: nickname and XP only, for approved volunteers
+//   board/{uid}             leaderboard entry: nickname and XP only, for every volunteer
 // Each person reads and writes only their own records. Leads read everyone's, approve accounts,
 // make other leads, record sign-offs and look up a lost training key. Nobody can make themselves
 // a lead or sign themselves off.
@@ -78,7 +78,7 @@ service cloud.firestore {
     match /board/{uid} {
       allow read: if signedIn();
       allow create, update: if isSelf(uid)
-        && (get(/databases/$(db)/documents/volunteers/$(uid)).data.approved == true || isLead())
+        && exists(/databases/$(db)/documents/volunteers/$(uid))
         && request.resource.data.keys().hasOnly(['nickname', 'xp', 'updated'])
         && request.resource.data.nickname == get(/databases/$(db)/documents/volunteers/$(uid)).data.nickname
         && request.resource.data.xp is int && request.resource.data.xp >= 0 && request.resource.data.xp <= 3000
