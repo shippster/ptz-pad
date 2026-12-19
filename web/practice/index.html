@@ -22,6 +22,7 @@
 <script src="lessons.js"></script>
 <script src="toolkit.js"></script>
 <script src="walkthroughs.js"></script>
+<script src="lesson-audio.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -2133,7 +2134,7 @@ function wtMount(id) {
   if (was && was.tx) $('wtTx').open = true;
   const vb = $('wtVoice');
   const showVo = () => { vb.textContent = VO.on ? '🔊' : '🔇'; vb.setAttribute('aria-pressed', VO.on); vb.setAttribute('aria-label', VO.on ? 'Narration on' : 'Narration off'); };
-  if (!canSpeak()) vb.hidden = true;
+  if (!canSpeak() && !CLIPS[id]) vb.hidden = true;
   voNote();
   const cb = $('wtCCb');
   const showCC = () => { cb.classList.toggle('on', VO.cc); cb.setAttribute('aria-pressed', VO.cc); cb.setAttribute('aria-label', VO.cc ? 'Captions on' : 'Captions off'); wtDraw(); };
@@ -2153,8 +2154,10 @@ function wtMount(id) {
   requestAnimationFrame(() => WT && wtDraw()); // again once the canvas has its size
   if (was && was.playing) wtPlay();
 }
-/* narration: the browser's own voice reads each caption. No audio files, nothing sent anywhere.
-   The video waits at the end of a step until the voice has finished it, so the two never drift apart. */
+/* narration: a recorded clip for each caption (lesson-audio.js and audio/, made by tools/make-lesson-audio.py with
+   Kokoro, a free open-source voice). A caption with no clip yet is read by the device's own voice, where it has one.
+   The video waits at the end of a step until the narration has finished it, so the two never drift apart. */
+const CLIPS = window.PTZ_WALK_AUDIO && typeof window.PTZ_WALK_AUDIO === 'object' ? window.PTZ_WALK_AUDIO : {};
 const VO = { on: true, cc: true, busy: false, until: 0, si: -1, voice: null };
 try { VO.on = localStorage.getItem('ptzTraining.wtVoice') !== '0'; VO.cc = localStorage.getItem('ptzTraining.wtCC') !== '0'; } catch (e) {}
 /* closed captions: the spoken words on the picture, a short phrase at a time. They follow the voice's word
@@ -2190,7 +2193,18 @@ function pickVoice() {
 }
 function voSay(text) {
   voHush();
-  if (!VO.on || !canSpeak() || !text) return;
+  if (!VO.on || !text) return;
+  const clip = WT && CLIPS[WT.id] && CLIPS[WT.id][text];
+  if (clip) {
+    if (!VO.el) { VO.el = new Audio(); VO.el.preload = 'auto'; }
+    const el = VO.el, tok = (VO.tok = (VO.tok || 0) + 1), done = () => { if (VO.tok === tok) VO.busy = false; };
+    el.onended = done; el.onerror = done;
+    VO.ch = null; el.src = clip; VO.busy = true; VO.until = performance.now() + (4 + text.split(/\s+/).length * 0.5) * 1000;
+    el.ontimeupdate = () => { if (VO.tok === tok && el.duration) VO.ch = { si: VO.si, f: el.currentTime / el.duration }; }; // captions follow the clip
+    const p = el.play(); if (p && p.catch) p.catch(done); // refused or failed: carry on silently
+    return;
+  }
+  if (!canSpeak()) return;
   let t = text; for (const [re, to] of SAY_AS) t = t.replace(re, to);
   const u = new SpeechSynthesisUtterance(t), v = pickVoice();
   u.lang = v ? v.lang : 'en-US'; u.rate = 1; if (v) try { u.voice = v; } catch (e) {}
@@ -2202,8 +2216,8 @@ function voSay(text) {
   VO.ch = null; VO.u = u; VO.busy = true; VO.until = performance.now() + (1.5 + t.split(/\s+/).length * 0.5) * 1000; // never wait longer than this
   try { speechSynthesis.speak(u); } catch (e) { VO.busy = false; }
 }
-function voNote() { const n = $('wtNoVo'); if (n) n.hidden = !(VO.on && (VO.dead || !canSpeak())); }
-function voHush() { VO.busy = false; VO.u = null; if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) {} }
+function voNote() { const n = $('wtNoVo'); if (n) n.hidden = !(VO.on && !(WT && CLIPS[WT.id]) && (VO.dead || !canSpeak())); }
+function voHush() { VO.busy = false; VO.u = null; VO.tok = (VO.tok || 0) + 1; if (VO.el) try { VO.el.pause(); } catch (e) {} if (canSpeak()) try { speechSynthesis.cancel(); } catch (e) {} }
 const voBusy = () => VO.busy && performance.now() < VO.until;
 function voStep() { // say the step on screen, once, while playing
   const si = WT.frames[Math.floor(WT.f)].si;
