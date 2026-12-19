@@ -228,6 +228,9 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:#20242b;border:1px
 .acts button{min-height:36px;padding:0 10px;font-size:14px}
 .acts button.keyshow{background:#2b2615;border-color:var(--gold);color:var(--gold);user-select:all}
 /* video walkthroughs in lessons */
+.wtmon{border:3px solid #000}.wtmon.live{border-color:var(--red)}
+.tag.trk{background:#1f7a3a}
+
 .wttx{margin:10px 0 0;border-top:1px solid var(--line);padding-top:6px}
 .wttx summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;list-style:none}
 .wttx summary::-webkit-details-marker{display:none}
@@ -1719,15 +1722,17 @@ function frame(now) {
    touches the practice camera's own state. */
 const WALKS = window.PTZ_WALKTHROUGHS && typeof window.PTZ_WALKTHROUGHS === 'object' ? window.PTZ_WALKTHROUGHS : {};
 const WT_FPS = 60, WT_LEAD = 0.9; // a moving step shows its caption this long before the move starts
-const BTN = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, View: 8, Menu: 9 };
+const BTN = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, View: 8, Menu: 9, 'Left stick click': 10, 'Right stick click': 11, 'D-pad up': 12, 'D-pad down': 13, 'D-pad left': 14, 'D-pad right': 15 };
 const readSecs = (t) => 1.4 + String(t || '').split(/\s+/).length * 0.3;
 const flip = (t) => String(t || '').replace(/\{(down|up)\}/g, (_, d) => (invTilt ? (d === 'down' ? 'up' : 'down') : d));
 function wtBuild(w) {
   const p = people.pastor, dt = 1 / WT_FPS, frames = [], chapters = [];
-  const c = { ox: 0, oy: 0, s: 1, pan: 0, tilt: 0, lz: 0, vp: 0, vt: 0, vz: 0 };
+  // each camera keeps its own position, like the real ones; the walkthrough starts on Camera 1, off air
+  const cams = CAMS.map((k) => ({ ox: k.ox, oy: k.oy, s: k.s, pan: k.home.pan, tilt: k.home.tilt, lz: Math.log(k.home.z), vp: 0, vt: 0, vz: 0 }));
+  let ci = 0, c = cams[0], live = -1, top0 = S.maxSpeed, track = false, walkPh = 0;
   const pz = { x: -4, face: 0 };
-  const geo = () => { const fw = HFOV / Math.exp(c.lz), fh = fw * 9 / 16; return { fw, fh, headTop: p.feet + p.h, hx: pz.x }; };
-  const push = (si, pad) => frames.push({ si, pan: c.pan, tilt: c.tilt, lz: c.lz, px: pz.x, face: pz.face, pad });
+  const geo = () => { const fw = HFOV / Math.exp(c.lz), fh = fw * 9 / 16; return { fw, fh, headTop: (p.feet + p.h - c.oy) * c.s, hx: (pz.x - c.ox) * c.s, hs: p.h * c.s }; };
+  const push = (si, pad, moving) => frames.push({ si, ci, live, spd: top0, track, pan: c.pan, tilt: c.tilt, lz: c.lz, px: pz.x, face: pz.face, walk: moving ? (walkPh += dt * 6) : 0, pad });
   const physics = (cmd) => {
     const a = 1 - Math.exp(-dt / TAU);
     c.vp += (cmd.pan * PAN_MAX - c.vp) * a; c.vt += (cmd.tilt * TILT_MAX - c.vt) * a; c.vz += (cmd.zoom * ZOOM_RATE - c.vz) * a;
@@ -1736,37 +1741,75 @@ function wtBuild(w) {
     if (!cmd.zoom && Math.abs(c.vz) < 0.002) c.vz = 0;
     c.pan = clamp(c.pan + c.vp * dt, -110, 110); c.tilt = clamp(c.tilt + c.vt * dt, -30, 30); c.lz = clamp(c.lz + c.vz * dt, 0, Math.log(ZMAX));
   };
+  // a framing target ({ pan, tilt, zoom } or { fx, room, ratio }) as camera angles
+  const target = (a) => {
+    let g = geo();
+    const q = a.who && people[a.who]; // frame someone else on stage: { who: 'leader', ... }
+    if (q) g = { ...g, headTop: (q.feet + q.h - c.oy) * c.s, hx: (q.x - c.ox) * c.s, hs: q.h * c.s };
+    const lz = a.ratio != null ? Math.log(clamp(HFOV * 9 / 16 / (a.ratio * g.hs), 1, ZMAX)) : a.zoom != null ? Math.log(clamp(+a.zoom, 1, ZMAX)) : null;
+    const fwT = lz != null ? HFOV / Math.exp(lz) : g.fw, fhT = fwT * 9 / 16;
+    return { lz, tilt: a.room != null ? a.room * fhT + g.headTop - fhT / 2 : a.tilt, pan: a.fx != null ? g.hx - (a.fx - 0.5) * fwT : a.pan };
+  };
   (w.steps || []).forEach((st, si) => {
     chapters.push(frames.length);
     if (st.pastor) Object.assign(pz, st.pastor);
-    if (st.camera) Object.assign(c, { pan: +st.camera.pan || 0, tilt: +st.camera.tilt || 0, lz: Math.log(clamp(+st.camera.zoom || 1, 1, ZMAX)), vp: 0, vt: 0, vz: 0 });
+    if (st.cam != null) { ci = clamp(+st.cam, 0, cams.length - 1); c = cams[ci]; }
+    if (st.live != null) live = st.live === true ? ci : st.live === false ? -1 : +st.live;
+    if (st.speed != null) top0 = clamp(+st.speed, 0.1, 1);
+    if (st.tracking != null) track = st.tracking;
+    if (st.camera) { const t = target(st.camera); Object.assign(c, { pan: t.pan != null ? t.pan : c.pan, tilt: t.tilt != null ? t.tilt : c.tilt, lz: t.lz != null ? t.lz : c.lz, vp: 0, vt: 0, vz: 0 }); }
     const held = (st.press || []).map((n) => BTN[n]).filter((n) => n != null);
     if (st.rb) held.push(BTN.RB);
     const idle = () => ({ lx: 0, ly: 0, lt: 0, rt: 0, b: held });
     const start = frames.length;
     const minEnd = start + Math.round(Math.max(+st.hold || 0, readSecs(st.say)) * WT_FPS);
-    if (st.aim) {
-      for (let i = 0; i < WT_LEAD * WT_FPS; i++) { physics({ pan: 0, tilt: 0, zoom: 0 }); push(si, idle()); }
-      const a = st.aim, g = geo(), top = S.maxSpeed * (st.rb ? S.precision : 1), pf = st.rb ? S.precision : 1;
-      const lz = a.ratio != null ? Math.log(clamp(HFOV * 9 / 16 / (a.ratio * p.h), 1, ZMAX)) : null;
-      const fwT = lz != null ? HFOV / Math.exp(lz) : g.fw, fhT = fwT * 9 / 16;
-      const tilt = a.room != null ? a.room * fhT + g.headTop - fhT / 2 : a.tilt;
-      const pan = a.fx != null ? g.hx - (a.fx - 0.5) * fwT : a.pan;
+    const lead = () => { for (let i = 0; i < WT_LEAD * WT_FPS; i++) { physics({ pan: 0, tilt: 0, zoom: 0 }); push(si, idle()); } };
+    const rest = (n) => { while (frames.length < n) { physics({ pan: 0, tilt: 0, zoom: 0 }); push(si, idle()); } };
+    const top = top0 * (st.rb ? S.precision : 1), pf = st.rb ? S.precision : 1;
+    if (st.glide) { // a preset recall or home: the camera moves itself, smoothly
+      lead();
+      const t = target(st.glide), from = { pan: c.pan, tilt: c.tilt, lz: c.lz }, to = { pan: t.pan != null ? t.pan : c.pan, tilt: t.tilt != null ? t.tilt : c.tilt, lz: t.lz != null ? t.lz : c.lz };
+      const dur = clamp(Math.hypot(to.pan - from.pan, to.tilt - from.tilt) / 40 + Math.abs(to.lz - from.lz) / 1.2, 0.6, 2.5);
+      for (let i = 0; i <= dur * WT_FPS; i++) { const u = i / (dur * WT_FPS), e = u * u * (3 - 2 * u); c.pan = from.pan + (to.pan - from.pan) * e; c.tilt = from.tilt + (to.tilt - from.tilt) * e; c.lz = from.lz + (to.lz - from.lz) * e; push(si, idle()); }
+      rest(Math.max(minEnd, frames.length + Math.round(0.8 * WT_FPS)));
+    } else if (st.walk) { // the pastor walks to walk.to; the camera follows him (by stick, or by itself when tracking)
+      lead();
+      const to = +st.walk.to, sp = +st.walk.speed || 1.1, fx = st.walk.fx != null ? +st.walk.fx : null, mag = st.stick != null ? +st.stick : 0.5;
+      pz.face = Math.sign(to - pz.x) || pz.face;
+      for (let i = 0; i < 40 * WT_FPS; i++) {
+        const moving = Math.abs(to - pz.x) > 1e-3;
+        if (moving) pz.x += clamp(to - pz.x, -sp * dt, sp * dt);
+        let lx = 0;
+        if (fx != null) { // keep his head at fx, leading him (the target sits ahead of where he walks)
+          const g = geo(), want = g.hx - (fx - 0.5) * g.fw, err = want - c.pan;
+          const cmd = clamp(err / 3, -1, 1);
+          if (track) { c.pan += clamp(err * 2.2 * dt, -PAN_MAX * 0.4 * dt, PAN_MAX * 0.4 * dt); }
+          else if (Math.abs(err) > 0.15) lx = Math.sign(cmd) * Math.max(0.16, Math.abs(cmd) * mag);
+        }
+        if (!track) physics({ pan: mapSpeed(shape(lx), top), tilt: 0, zoom: 0 });
+        push(si, { lx, ly: 0, lt: 0, rt: 0, b: held }, moving);
+        if (!moving && !c.vp && Math.abs(lx) < 1e-6) break;
+      }
+      rest(Math.max(minEnd, frames.length + Math.round(0.6 * WT_FPS)));
+    } else if (st.aim) {
+      lead();
+      const t = target(st.aim);
       const ax = [];
-      if (pan != null) ax.push({ k: 'pan', to: pan, v: 'vp', max: PAN_MAX });
-      if (tilt != null) ax.push({ k: 'tilt', to: tilt, v: 'vt', max: TILT_MAX });
-      if (lz != null) ax.push({ k: 'lz', to: lz, v: 'vz', max: ZOOM_RATE, zoom: true });
+      if (t.pan != null) ax.push({ k: 'pan', to: t.pan, v: 'vp', max: PAN_MAX });
+      if (t.tilt != null) ax.push({ k: 'tilt', to: t.tilt, v: 'vt', max: TILT_MAX });
+      if (t.lz != null) ax.push({ k: 'lz', to: t.lz, v: 'vz', max: ZOOM_RATE, zoom: true });
       const big = Math.max(1e-6, ...ax.filter((x) => !x.zoom).map((x) => Math.abs(x.to - c[x.k]) / x.max));
       for (const x of ax) { x.dir = Math.sign(x.to - c[x.k]); x.w = x.zoom ? 1 : Math.abs(x.to - c[x.k]) / x.max / big; x.on = x.dir !== 0; }
       const mag = st.stick != null ? +st.stick : 0.45;
-      for (let i = 0; i < 20 * WT_FPS; i++) {
+      for (let i = 0; i < 30 * WT_FPS; i++) {
         let lx = 0, ly = 0, lt = 0, rt = 0;
         for (const x of ax) {
           if (!x.on) continue;
           const left = (x.to - c[x.k]) * x.dir - Math.abs(c[x.v]) * TAU; // stop early by what the camera will coast
           if (left <= 0) { x.on = false; continue; }
-          if (x.k === 'pan') lx = x.dir * mag * x.w;
-          if (x.k === 'tilt') ly = x.dir * mag * x.w;
+          const push = Math.max(0.2, mag * x.w); // past the stick's dead zone, so even a small fix moves
+          if (x.k === 'pan') lx = x.dir * push;
+          if (x.k === 'tilt') ly = x.dir * push;
           if (x.zoom) { if (x.dir > 0) rt = +st.rt || 0.6; else lt = +st.lt || 0.6; }
         }
         const zoom = trig({ value: rt }) - trig({ value: lt });
@@ -1775,11 +1818,8 @@ function wtBuild(w) {
         push(si, { lx, ly, lt, rt, b });
         if (!ax.some((x) => x.on) && !c.vp && !c.vt && !c.vz) break;
       }
-      const settle = frames.length + Math.round(0.8 * WT_FPS);
-      while (frames.length < Math.max(minEnd, settle)) { physics({ pan: 0, tilt: 0, zoom: 0 }); push(si, idle()); }
-    } else {
-      while (frames.length < minEnd) { physics({ pan: 0, tilt: 0, zoom: 0 }); push(si, idle()); }
-    }
+      rest(Math.max(minEnd, frames.length + Math.round(0.8 * WT_FPS)));
+    } else rest(minEnd);
   });
   return { frames, chapters };
 }
@@ -1790,7 +1830,7 @@ function wtHtml(id) {
     <div class="wthead"><span class="wtbadge">▶ Video</span> ${esc(w.title || 'Watch it')}</div>
     <div class="wtgrid">
       <div class="wtmon"><canvas id="wtCv" aria-label="Animated practice camera view"></canvas>
-        <div class="hud"><div class="bl"><span class="tag">Camera 1</span><span class="tag amber" id="wtPrec" hidden>PRECISION</span></div><div class="br"><span class="tag" id="wtZoom">1.0×</span><span class="tag" id="wtShot">Wide</span></div></div>
+        <div class="hud"><div class="tl"><span class="tag red" id="wtLive" hidden>ON AIR</span><span class="tag trk" id="wtTrk" hidden>TRACKING</span></div><div class="tr"><span class="tag" id="wtSpd" hidden></span></div><div class="bl"><span class="tag" id="wtCam">Camera 1</span><span class="tag amber" id="wtPrec" hidden>PRECISION</span></div><div class="br"><span class="tag" id="wtZoom">1.0×</span><span class="tag" id="wtShot">Wide</span></div></div>
         <div class="wtcc" id="wtCC" aria-hidden="true"><span></span></div>
         <button class="wtplay" id="wtBig" type="button" aria-label="Play the video">▶</button>
       </div>
@@ -1946,14 +1986,14 @@ function wtDraw(now = performance.now()) {
   if (!cw || !ch) return;
   if (cv2.width !== cw || cv2.height !== ch) { cv2.width = cw; cv2.height = ch; }
   const p = people.pastor, keep = { x: p.x, face: p.face, walk: p.walk, arm: p.arm }, saved = { ctx, W, Hc, dpr };
-  const c = { ox: 0, oy: 0, s: 1, view: { pan: fr.pan, tilt: fr.tilt, lz: fr.lz } };
+  const K = CAMS[fr.ci] || CAMS[0], c = { ox: K.ox, oy: K.oy, s: K.s, view: { pan: fr.pan, tilt: fr.tilt, lz: fr.lz } };
   let m;
   try {
     ctx = cv2.getContext('2d'); W = cw; Hc = ch; dpr = r;
-    Object.assign(p, { x: fr.px, face: fr.face, walk: 0, arm: Math.sin(WT.f / WT_FPS * 1.6) * 0.3 });
+    Object.assign(p, { x: fr.px, face: fr.face, walk: fr.walk, arm: fr.walk ? 0 : Math.sin(WT.f / WT_FPS * 1.6) * 0.3 });
     render(WT.f / WT_FPS * 1000, c, true);
     m = measure(c);
-    wtOverlay(c, m, st.show || [], r);
+    wtOverlay(c, m, st.show || [], r, fr);
   } finally { Object.assign(p, keep); ({ ctx, W, Hc, dpr } = saved); }
   // the controller picture
   const pad = $('wtPad'), on = new Set(fr.pad.b);
@@ -1966,15 +2006,19 @@ function wtDraw(now = performance.now()) {
   if (fr.pad.lx || fr.pad.ly) use.push('Left stick: ' + [fr.pad.ly ? (fr.pad.ly < 0 ? 'tilt down' : 'tilt up') : '', fr.pad.lx ? (fr.pad.lx < 0 ? 'pan left' : 'pan right') : ''].filter(Boolean).join(', '));
   if (fr.pad.rt) use.push('RT: zoom in'); if (fr.pad.lt) use.push('LT: zoom out');
   if (on.has(BTN.RB)) use.push('RB held: precision');
-  for (const n of st.press || []) if (n !== 'RB') use.push(n);
+  const pressed = (st.press || []).filter((n) => n !== 'RB'); if (pressed.length) use.push(pressed.join(' + ') + (st.does ? ': ' + st.does : ''));
   $('wtUse').textContent = use.join(' · ') || ' ';
   const cc = $('wtCC'), line = VO.cc ? ccText(fr.si, (WT.f - WT.chapters[fr.si]) / WT_FPS, flip(st.say)) : '';
   if (cc.dataset.t !== line) { cc.dataset.t = line; cc.firstChild.textContent = line; cc.hidden = !line; }
   if ($('wtCap').dataset.si !== String(fr.si)) $('wtTxList').querySelectorAll('li').forEach((li, i) => li.classList.toggle('now', i === fr.si));
   if ($('wtCap').dataset.si !== String(fr.si)) { $('wtCap').dataset.si = fr.si; $('wtCap').textContent = flip(st.say); }
   $('wtZoom').textContent = Math.exp(fr.lz).toFixed(1) + '×';
-  $('wtShot').textContent = m.inFrame ? m.shot : '–';
+  $('wtShot').textContent = m.inFrame ? m.shot : ''; $('wtShot').hidden = !m.inFrame || (st.aim && st.aim.who) || (st.glide && st.glide.who) || false;
   $('wtPrec').hidden = !on.has(BTN.RB);
+  $('wtCam').textContent = K.name.split(' ·')[0];
+  $('wtLive').hidden = fr.live !== fr.ci; cv2.parentNode.classList.toggle('live', fr.live === fr.ci);
+  $('wtTrk').hidden = !fr.track;
+  const sp = $('wtSpd'), showSp = (st.show || []).includes('speed'); sp.hidden = !showSp; if (showSp) sp.textContent = 'Max speed ' + Math.round(fr.spd * 100) + '%';
   const n = WT.frames.length, pctDone = (WT.f / (n - 1)) * 100;
   $('wtFill').style.width = pctDone + '%';
   $('wtProg').setAttribute('aria-valuenow', Math.round(pctDone));
@@ -1982,7 +2026,7 @@ function wtDraw(now = performance.now()) {
   $('wtTime').textContent = mmss(WT.f / WT_FPS) + ' / ' + mmss(n / WT_FPS);
   wtUi();
 }
-function wtOverlay(c, m, show, r) {
+function wtOverlay(c, m, show, r, fr) {
   const thirds = show.includes('thirds');
   ctx.save();
   ctx.lineWidth = (thirds ? 2.5 : 1) * r; ctx.strokeStyle = thirds ? 'rgba(242,193,78,.9)' : 'rgba(255,255,255,.3)';
@@ -1994,6 +2038,12 @@ function wtOverlay(c, m, show, r) {
   if (thirds && m.inFrame) {
     const ex = m.fx + (p.face * p.h * 0.068 * 0.6) / m.fw; // between the eyes, a little toward where he faces
     ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 3 * r; ctx.beginPath(); ctx.arc(ex * W, m.eyeFromTop * Hc, 9 * r, 0, 7); ctx.stroke();
+  }
+  if ((show.includes('track') || fr.track) && m.fx > -0.1 && m.fx < 1.1) { // auto-tracking: comfort zone (green) and the locked person (red)
+    ctx.lineWidth = 3 * r;
+    ctx.strokeStyle = '#34c759'; ctx.strokeRect(W * 0.36, Hc * 0.1, W * 0.28, Hc * 0.8);
+    const hw = (p.h * 0.2 * c.s) / m.fw * W, top = Math.max(0, m.room) * Hc, bot = Math.min(Hc, top + (p.h * c.s) / m.fh * Hc);
+    ctx.strokeStyle = '#ff453a'; ctx.strokeRect(m.fx * W - hw, top + 2 * r, hw * 2, bot - top - 4 * r);
   }
   if (show.includes('headroom') && m.fx > -0.2 && m.fx < 1.2) {
     const good = m.room > 0.03 && m.room < 0.16, cut = m.room <= 0.03;
