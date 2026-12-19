@@ -3,6 +3,13 @@
 Each version's notes appear in the app's update notice and on the GitHub release.
 Write them for the people running the cameras: what changed and what they need to do.
 
+## 1.22.0 (2026-12-19)
+
+- **The director can take over the camera operator's camera.** In **4. Director + camera operator**, the director's D-pad left / right (or a click on the camera strip) no longer skips controller 2's camera. Go onto it and the director has control of it.
+- **Controller 2 pauses, then gets it back.** When the director takes its camera, controller 2 buzzes and its sticks and buttons pause; the Controller 2 bar says "Director has it". When the director picks another camera, controller 2 has its camera back. Meanwhile controller 2 can press D-pad left / right to move to a different camera.
+- **Prefer sharing?** Feel and connection, **Each controller's own settings**: set "when the director goes onto controller 2's camera" to **Both share it**, and whichever controller is pushing moves it.
+- **To update:** click **Update now** in the update notice (or install this version over the old one). Your cameras, presets and settings carry over.
+
 ## 1.21.0 (2026-12-19)
 
 - **Each controller has its own presets.** With two controllers, controller 1 saves and recalls camera presets 1 to 8 and controller 2 uses camera presets 9 to 16, so one operator can no longer save over the other's shots. The buttons are the same on both (B, X, Y, RB + A, LB + A/B/X/Y; hold View to save).
