@@ -1,6 +1,6 @@
 /*
   Video walkthroughs for the camera course: window.PTZ_WALKTHROUGHS, keyed by lesson id (m1, m2 ...).
-  The training page plays each one in its lesson as a short animated video: the practice camera
+  The training page plays each one in its lesson (and 'welcome' on the welcome page) as a short animated video: the practice camera
   moves while an on-screen Xbox controller shows which stick or button is being used.
 
   Narration: the page reads each caption aloud with the device's own voice (a speaker button turns
@@ -40,6 +40,23 @@
     the pastor.
 */
 window.PTZ_WALKTHROUGHS = {
+  welcome: {
+    title: 'Watch: how this course works',
+    steps: [
+      { say: 'Welcome to camera training for Living Word\'s live stream. This is our sanctuary, as seen by one of our PTZ cameras.', cam: 0, camera: { pan: 0, tilt: 0, zoom: 1 }, hold: 6 },
+      { say: 'The course has eight lessons. The first half is camera craft: shot sizes, headroom, framing and smooth moves.', aim: { ratio: 0.6, fx: 0.5, room: 0.12 }, rt: 0.6, show: ['headroom'] },
+      { say: 'The second half is running LW Broadcaster and your camera during a real Sunday stream.', live: true, hold: 5.5 },
+      { say: 'You practice with an Xbox controller, just like in the booth. The left stick moves the camera, and the triggers zoom.', live: false, aim: { ratio: 1.3, fx: 0.5, room: 0.12 }, lt: 0.6 },
+      { say: 'No controller? The Practice tab also has touch controls and keyboard keys.', aim: { fx: 0.4, room: 0.12 }, stick: 0.4 },
+      { say: 'Each lesson starts with a short video like this one. The videos introduce the ideas, but they don\'t cover everything.', hold: 6 },
+      { say: 'So read the whole lesson below the video. The quiz asks about all of it.', hold: 5 },
+      { say: 'After a lesson, take its quiz. Score 80 percent to open the next lesson. You can retake a quiz any time.', hold: 6 },
+      { say: 'Practice is required. Some lessons have a drill on the practice camera, and you need at least a bronze medal to keep going.', aim: { ratio: 0.6, fx: 0.5, room: 0.12 }, rt: 0.6, show: ['thirds'] },
+      { say: 'Quizzes and drills earn XP. You level up from Trainee toward Broadcast pro, and the leaderboard shows everyone\'s nickname, level and XP.', hold: 7 },
+      { say: 'Your progress is saved to your account, so you can pick up on any device.', hold: 4.5 },
+      { say: 'When you finish, the Toolkit tab stays with you in the booth. Ready? Open lesson one.', glide: { pan: 0, tilt: 0, zoom: 1 }, hold: 5 },
+    ],
+  },
   m1: {
     title: 'Watch: program, preview and your camera',
     steps: [
