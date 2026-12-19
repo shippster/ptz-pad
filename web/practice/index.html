@@ -220,6 +220,10 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:#20242b;border:1px
 .welcome p{font-size:17px;line-height:1.55}
 .wbtns{display:grid;gap:10px;margin:18px 0}
 button.big{min-height:56px;font-size:18px;border-radius:12px}
+.pneed{max-width:760px;margin:14px 0 4px;border:2px solid var(--red);background:#2a1b1b}
+.pneed h3{color:#ff9b94;margin:0 0 6px}.pneed p{margin:6px 0}
+.pneed .bar button{text-align:left}
+.st.lockp{color:#ff9b94}
 .news{max-width:760px;margin:4px 0 18px;border-color:var(--gold)}
 .news h3{color:var(--gold);margin:0 0 4px}
 .newrow{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;width:100%;margin-top:8px;padding:10px 12px;min-height:56px}
@@ -331,6 +335,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
   <section style="padding-top:18px" id="lHome">
     <h2>Lessons</h2>
     <p>The course, one module at a time, about 3 hours in all. Read a module, try its drills on the Practice camera tab, then pass its quiz to open the next one. Finished modules stay open, so come back to them any time.</p>
+    <div id="lPractice" class="card pneed" hidden></div>
     <button class="welcomecta" id="lWelcome" type="button"><span class="pc-ico" aria-hidden="true">🧭</span><span><b>How this course works</b><small>Start here: the videos, the reading, the quizzes, practice with a controller, XP and the leaderboard.</small></span><span class="pc-go" aria-hidden="true">›</span></button>
     <a class="practicecta" href="#practice"><span class="pc-ico" aria-hidden="true">🎮</span><span><b>Practice camera</b><small>Drive a virtual PTZ camera with an Xbox controller, phone or keyboard. Every drill earns XP.</small></span><span class="pc-go" aria-hidden="true">›</span></a>
     <div id="lNews" class="card news" hidden></div>
@@ -1301,6 +1306,7 @@ function finishQuiz() {
   $('qBox').innerHTML = `${quizTop('Close')}<h3>${esc(z.name)}: ${right} of ${n} (${pct}%)</h3>
     <p>${passed ? (pct === 100 ? 'Perfect score.' : 'Passed.') : 'You need 80% to pass. Read the module again and retry.'} ${gained > 0 ? `You earned <b class="gold">${gained} XP</b>.` : r.passed ? 'No new XP this time.' : ''}</p>
     ${r.passed && !r.perfect ? '<p class="note">A perfect score on a retake earns 25 more XP.</p>' : ''}
+    <div id="qPract"></div>
     <div class="bar"><button id="qAgain">Take it again</button><button id="qDone" class="on"></button></div>`;
   $('qAgain').onclick = () => startQuiz(z.id);
   wireQuit(); scrollTo(0, 0);
@@ -1308,8 +1314,12 @@ function finishQuiz() {
   const li = LESSONS.findIndex((l) => l.id === z.id), go = r.passed ? li + 1 : li;
   const blk = r.passed && li >= 0 && LESSONS[go] ? drillBlock(go) : -1;
   const target = blk >= 0 ? blk : li >= 0 && LESSONS[go] && lessonUnlocked(go) ? go : -1;
-  $('qDone').textContent = blk >= 0 ? `Practice first: ${drillName(missingDrills(blk)[0])}` : target < 0 ? 'Back to lessons' : r.passed ? `Next lesson: ${LESSONS[target].title}` : 'Back to the lesson';
-  $('qDone').onclick = () => { endQuiz(); location.hash = 'lessons'; route(); if (target >= 0) openLesson(target); else closeLesson(); };
+  if (blk >= 0) {
+    const miss = missingDrills(blk);
+    $('qPract').innerHTML = `<div class="card pneed"><h3>Practice needed to open Module ${go + 1}</h3><p>Module ${go + 1} stays locked until you earn at least a bronze medal on ${esc(miss.map(drillName).join(' and '))} (module ${blk + 1}) on the Practice camera tab. The drills aren't optional.</p></div>`;
+  }
+  $('qDone').textContent = blk >= 0 ? `🎮 Practice now: ${drillName(missingDrills(blk)[0])}` : target < 0 ? 'Back to lessons' : r.passed ? `Next lesson: ${LESSONS[target].title}` : 'Back to the lesson';
+  $('qDone').onclick = () => { endQuiz(); if (blk >= 0) { goDrill(missingDrills(blk)[0]); return; } location.hash = 'lessons'; route(); if (target >= 0) openLesson(target); else closeLesson(); };
 }
 
 /* ---------- lessons tab: text comes from lessons.js (window.PTZ_LESSONS) ---------- */
@@ -1347,6 +1357,15 @@ function drillBlock(i) {
   for (let j = 0; j <= i - DRILL_AHEAD - 1; j++) if (missingDrills(j).length) return j;
   return -1;
 }
+// Drills still owed in modules the learner has opened, oldest first: [{ i, ids }].
+function practiceOwed() {
+  if (typeof ACC !== 'undefined' && ACC.me && ACC.me.role === 'lead') return [];
+  return LESSONS.map((l, i) => ({ i, ids: missingDrills(i) })).filter((o) => o.ids.length && (SEEN[LESSONS[o.i].id] || G.quiz[LESSONS[o.i].id]));
+}
+// The first module that is locked only because of missing drills, or -1.
+function practiceLocked() { return LESSONS.findIndex((l, i) => { const quizOk = i <= 0 || !lessonQuiz(LESSONS[i - 1]) || !!(G.quiz[LESSONS[i - 1].id] && G.quiz[LESSONS[i - 1].id].passed); return quizOk && drillBlock(i) >= 0; }); }
+const owedList = (owed) => owed.map((o) => o.ids.map((id) => `${drillName(id)} (module ${o.i + 1})`).join(', ')).join(', ');
+function goDrill(id) { closeLesson(); location.hash = 'practice'; route(); startDrill(DRILLS.find((d) => d.id === id)); scrollTo(0, 0); }
 const drillName = (id) => { const d = DRILLS.find((x) => x.id === id); return d ? d.name.replace(/^\d+ · /, '') : id; };
 function lessonUnlocked(i) {
   if (i <= 0) return true;
@@ -1361,18 +1380,26 @@ function renderLessons() {
     if (l.part !== part) { if (part) html += '</div>'; part = l.part; html += `<div class="lpart">${esc(part || '')}</div><div class="qlist">`; }
     const open = lessonUnlocked(i), r = G.quiz[l.id];
     const blk = drillBlock(i), quizOk = i <= 0 || !lessonQuiz(LESSONS[i - 1]) || !!(G.quiz[LESSONS[i - 1].id] && G.quiz[LESSONS[i - 1].id].passed);
-    const need = !open && quizOk && blk >= 0 ? `<span class="st">Earn a medal on ${esc(drillName(missingDrills(blk)[0]))} (module ${blk + 1}) to open</span>` : '';
+    const need = !open && quizOk && blk >= 0 ? `<span class="st lockp">Locked: practice first. Earn a medal on ${esc(missingDrills(blk).map(drillName).join(' and '))} (module ${blk + 1}) to open</span>` : '';
     const st = need || (!open ? `<span class="st">Pass the module ${i} quiz to open</span>` : r && r.passed && pendingUpdates(l.id).length ? `<span class="st newc">New content · redo for +${UPDATE_XP * pendingUpdates(l.id).length} XP</span>` : r && r.passed ? `<span class="st pass">Done · quiz passed</span>` : `<span class="st">Open${l.minutes ? ' · about ' + (+l.minutes) + ' min' : ''}</span>`);
     const vid = WALKS[l.id] ? '<span class="wtbadge">▶ Video</span>' : '';
     html += `<button class="qitem ${open ? '' : 'locked'}" data-l="${i}" ${open ? '' : 'aria-disabled="true"'}><small>Module ${i + 1}</small><b>${esc(l.title)}</b>${vid}${st}</button>`;
   });
+  const owed = practiceOwed(), lockedAt = practiceLocked(), pb = $('lPractice');
+  pb.hidden = !owed.length;
+  pb.innerHTML = owed.length ? `<h3>${lockedAt >= 0 ? `Practice needed to open Module ${lockedAt + 1}` : 'Practice needed'}</h3>
+    <p>The practice drills aren't optional. Every module's drills need at least a <b>bronze medal</b> on the Practice camera tab. You can read up to two modules ahead without them, and then the next module stays locked${lockedAt >= 0 ? ` (that's why Module ${lockedAt + 1} is locked now)` : ''}.</p>
+    <p class="note">Still to do:</p>
+    <div class="bar">${owed.flatMap((o) => o.ids.map((id) => `<button data-drill="${esc(id)}">🎮 ${esc(drillName(id))} <small>(module ${o.i + 1})</small></button>`)).join('')}</div>
+    <p class="note">Use an Xbox controller if you have one; touch controls or the keyboard work too.</p>` : '';
+  pb.querySelectorAll('[data-drill]').forEach((b) => (b.onclick = () => goDrill(b.dataset.drill)));
   const pend = pendingUpdates();
   $('lNews').hidden = !pend.length;
   $('lNews').innerHTML = pend.length ? `<h3>New since you finished</h3><p class="note">These modules have new content. Your XP and scores are safe. Read the new parts and pass the quiz again for <b class="gold">+${UPDATE_XP} XP</b> each.</p>${[...new Set(pend.map((u) => u.module))].map((m) => { const i = LESSONS.findIndex((l) => l.id === m); return i < 0 ? '' : `<button class="newrow" data-l="${i}"><b>Module ${i + 1}: ${esc(LESSONS[i].title)}</b><small>${pend.filter((u) => u.module === m).map((u) => `${esc(u.date)}: ${esc(u.title)}`).join('<br>')}</small></button>`; }).join('')}` : '';
   $('lNews').querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => openLesson(+b.dataset.l)));
   document.querySelector('[data-tab="lessons"]').classList.toggle('hasnew', pend.length > 0);
   $('lList').innerHTML = html + '</div>';
-  $('lList').querySelectorAll('button').forEach((b) => (b.onclick = () => { const i = +b.dataset.l; if (lessonUnlocked(i)) openLesson(i); }));
+  $('lList').querySelectorAll('button').forEach((b) => (b.onclick = () => { const i = +b.dataset.l; if (lessonUnlocked(i)) openLesson(i); else if (drillBlock(i) >= 0) { toast('Practice first: ' + missingDrills(drillBlock(i)).map(drillName).join(' and ')); $('lPractice').scrollIntoView({ block: 'center' }); } }));
   if (lessonOpen !== null && !$('lBox').hidden) openLesson(lessonOpen, true);
 }
 function openLesson(i, keepScroll) {
@@ -1423,13 +1450,14 @@ function openWelcome() {
     <ol class="wsteps">
       <li><b>Watch the video</b>A short introduction to the module. The videos don't cover everything, so don't stop there.</li>
       <li><b>Read the whole lesson</b>The reading is the real lesson. The quiz asks about all of it, so read every part before you take the quiz.</li>
-      <li><b>Practice the drills</b>On the Practice camera tab. You can read up to two modules ahead, but then you'll need at least a bronze medal on the drills you skipped.</li>
+      <li><b>Practice the drills (required)</b>On the Practice camera tab. Every drill needs at least a bronze medal. You can read up to two modules ahead, and then the next module stays locked until you do the drills you skipped.</li>
       <li><b>Pass the quiz</b>Score 80% to open the next module. You can retake a quiz as often as you like.</li>
     </ol>
+    <div class="card pneed"><h3>The practice drills are required</h3><p>Reading and quizzes aren't enough on their own. Modules 2, 3, 4 and 6 have drills on the Practice camera tab, and each one needs at least a bronze medal. Skip them and Part 2 stays locked. Lessons shows a red <b>Practice needed</b> box with the drills you still owe.</p></div>
     <h4>Practice with an Xbox controller</h4>
     <p>The Practice camera is a pretend PTZ camera in a drawn sanctuary. Connect an Xbox controller to your phone or computer (Bluetooth or a cable) and it moves just like the cameras in the booth, with the same buttons as LW Broadcaster. No controller? Use the on-screen touch controls or the keyboard. Practice never connects to the real cameras or the live stream.</p>
     <h4>XP, levels and the leaderboard</h4>
-    <p>Passing a quiz earns 50 XP, plus 25 for passing on your first try and 25 for a perfect score. Drill medals earn 50 for bronze, 100 for silver and 200 for gold. XP moves you up from Trainee to Broadcast pro. Tap the trophy button to see the leaderboard: once a lead approves your account, you're on it with your nickname, level and XP, nothing else.</p>
+    <p>Passing a quiz earns 50 XP, plus 25 for passing on your first try and 25 for a perfect score. Drill medals earn 50 for bronze, 100 for silver and 200 for gold. XP moves you up from Trainee to Broadcast pro. Tap the trophy button to see the leaderboard: everyone with an account is on it, with their nickname, level and XP, nothing else.</p>
     <h4>When you're done</h4>
     <p>The Toolkit tab keeps quick cards for the booth, with a box where you can ask questions in plain words. After the course, a lead watches you run a camera at three services and signs you off.</p>
     <div class="bar"><button id="wGo" class="on">${started && nl ? 'Continue: ' + esc(nl.title) : 'Start Module 1'}</button><button id="wPractice">Try the Practice camera</button></div>`;
@@ -1771,9 +1799,9 @@ async function pushProgress() {
     return true;
   } catch (e) { acctMsg('Couldn\'t save to your account just now. It\'s kept here and will save next time.', true); return false; }
 }
-// Leaderboard entry: nickname and XP only, written by approved volunteers for themselves.
+// Leaderboard entry: nickname and XP only, written by each volunteer for themselves (everyone with a nickname is on it).
 async function pushBoard() {
-  if (!ACC.user || !ACC.me || !(ACC.me.approved || ACC.me.role === 'lead')) return;
+  if (!ACC.user || !ACC.me) return;
   const { fs } = ACC.fb;
   try { await fs.setDoc(D('board/' + ACC.user.uid), { nickname: ACC.me.nickname, xp: Math.round(totalXp()), updated: fs.serverTimestamp() }); } catch (e) {}
 }
@@ -1782,7 +1810,6 @@ async function loadBoard() {
   $('boardBody').innerHTML = ''; $('boardTable').hidden = true;
   if (!window.PTZ_FIREBASE_CONFIG) { msg('The leaderboard needs volunteer accounts, which aren\'t switched on here.'); return; }
   if (!ACC.user || !ACC.me) { msg('Sign in on the Progress tab to see the leaderboard.'); return; }
-  if (!ACC.me.approved && ACC.me.role !== 'lead') { msg('You\'ll see the leaderboard once a lead approves your account.'); return; }
   msg('Loading…');
   try {
     await pushBoard();

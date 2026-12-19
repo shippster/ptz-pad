@@ -67,7 +67,7 @@ Volunteers can save their progress to an account, so it follows them between dev
 
 Accounts made before December 20, 2026 sign in with a nickname and a training key the page made up. They still work, and the Progress tab offers to add Google or an email to the same account, so the nickname, XP and progress stay. Their key is saved where only its volunteer and leads can read it, so a lead can look up a lost one (and so a lead could sign in as that volunteer); it's deleted when the volunteer sets their own password.
 
-The trophy button opens a leaderboard of nickname, level and XP. Only signed-in volunteers can see it, and only approved accounts (and leads) appear on it. Each person writes their own entry, so the rules check it uses their account nickname and an XP in the course's range. After changing `accounts/firestore.rules`, publish the new rules in the Firebase console (Firestore Database > Rules).
+The trophy button opens a leaderboard of nickname, level and XP. Only signed-in volunteers can see it, and everyone with an account and a nickname appears on it. Each person writes their own entry, so the rules check it uses their account nickname and an XP in the course's range. After changing `accounts/firestore.rules`, publish the new rules in the Firebase console (Firestore Database > Rules).
 
 Accounts use a free Firebase project and stay off until it's set up:
 
