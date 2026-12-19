@@ -3,6 +3,13 @@
 Each version's notes appear in the app's update notice and on the GitHub release.
 Write them for the people running the cameras: what changed and what they need to do.
 
+## 1.25.0 (2026-12-19)
+
+- **Controller 2 uses the director's presets.** With two controllers, controller 2 now recalls the same presets as controller 1 (the director) on every camera, with the same buttons. Set a shot once as the director and the camera operator gets it too.
+- **The camera operator can't save over them.** On controller 2, View + a preset button buzzes and saves nothing, so the director's presets stay safe.
+- **Want the old way?** Feel and connection, **Each controller's own settings**, Controller 2 **Presets**: pick **Own: set 2** to give controller 2 its own presets again (camera presets 9 to 16, which it can save). Any presets controller 2 saved there are still on the cameras.
+- **To update:** click **Update now** in the update notice (or install this version over the old one).
+
 ## 1.24.0 (2026-12-19)
 
 - **Source 8 is now the key, DSK 2.** "Singing Words" in slot 8 is replaced by **DSK 2**, the TriCaster's downstream key 2 (the bottom-right picture-in-picture for scripture and sermon slides). It sits in the row like a camera, and you select it like a camera: D-pad left / right, or click it.
