@@ -1,5 +1,5 @@
 // Camera volunteer toolkit: quick-reference cards for the booth.
-// Matches LW Broadcaster 1.21.0. Owned by the course thread; the page code only reads it.
+// Matches LW Broadcaster 1.22.0. Owned by the course thread; the page code only reads it.
 // Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
 window.PTZ_TOOLKIT = [
   {

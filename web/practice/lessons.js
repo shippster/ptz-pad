@@ -1,5 +1,5 @@
 // Camera volunteer course: lesson text for the training page's Lessons tab.
-// Matches LW Broadcaster 1.21.0. Owned by the course thread; the page code only reads it.
+// Matches LW Broadcaster 1.22.0. Owned by the course thread; the page code only reads it.
 // Body format: plain text, blank-line paragraphs, '- ' bullets, **bold** only.
 window.PTZ_LESSONS = [
   {

@@ -159,7 +159,7 @@ kbd{font:600 13px ui-monospace,monospace;background:#2a2f38;border:1px solid #45
 .qquit{flex:none;font-size:14px;min-height:40px}
 .qprog{height:6px;background:#262a31;border-radius:3px;overflow:hidden;margin:0 0 6px}
 .qprog b{display:block;height:100%;background:var(--gold)}
-body:not([data-tab=practice]) footer{display:none}
+body:not([data-page=practice]) footer{display:none}
 .qq{font-size:19px;font-weight:600;margin:10px 0}
 .qimg{width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin:8px 0}
 .opts{display:grid;gap:8px}
@@ -220,6 +220,12 @@ input{font:16px Barlow,sans-serif;color:var(--ink);background:#20242b;border:1px
 .welcome p{font-size:17px;line-height:1.55}
 .wbtns{display:grid;gap:10px;margin:18px 0}
 button.big{min-height:56px;font-size:18px;border-radius:12px}
+.news{max-width:760px;margin:4px 0 18px;border-color:var(--gold)}
+.news h3{color:var(--gold);margin:0 0 4px}
+.newrow{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;width:100%;margin-top:8px;padding:10px 12px;min-height:56px}
+.newrow small{color:var(--dim);font-weight:500;line-height:1.35}
+.st.newc{color:var(--gold)}
+.tabs button.hasnew::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:middle}
 .practicecta{display:flex;align-items:center;gap:14px;margin:4px 0 18px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#3a1d1b,#2b2615);border:1px solid #6a3a2c;color:var(--ink);text-decoration:none;max-width:760px}
 .practicecta b{display:block;font:700 22px "Barlow Condensed",sans-serif}
 .practicecta small{display:block;color:var(--dim);font-size:15px;line-height:1.4}
@@ -313,6 +319,7 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
     <h2>Lessons</h2>
     <p>The course, one module at a time, about 3 hours in all. Read a module, try its drills on the Practice camera tab, then pass its quiz to open the next one. Finished modules stay open, so come back to them any time.</p>
     <a class="practicecta" href="#practice"><span class="pc-ico" aria-hidden="true">🎮</span><span><b>Practice camera</b><small>Drive a virtual PTZ camera with an Xbox controller, phone or keyboard. Every drill earns XP.</small></span><span class="pc-go" aria-hidden="true">›</span></a>
+    <div id="lNews" class="card news" hidden></div>
     <div id="lList"></div>
   </section>
   <article id="lBox" class="lesson" hidden></article>
@@ -1033,6 +1040,24 @@ function finalDrillGap(id) {
   if (!LESSONS.length || id !== LESSONS[LESSONS.length - 1].id || (G.quiz[id] && G.quiz[id].passed)) return -1;
   return LESSONS.findIndex((l, j) => missingDrills(j).length > 0);
 }
+/* ---------- course updates: what's new since a learner passed a module ----------
+   When a module gains content, add an entry here (never change or reuse an id). Learners who
+   passed that module before it changed see "New in module N" and earn UPDATE_XP for passing its
+   quiz again. Anyone passing the module for the first time gets the update as part of it, with no
+   bonus. Results are kept per quiz as ups (updates covered) and bon (bonuses earned), saved with
+   the account like everything else, so earlier XP and scores never change. */
+const UPDATE_XP = 25;
+const COURSE_UPDATES = [
+  { id: 'u20261217-m5', module: 'm5', date: 'Dec 17', title: 'Reading the multiview, your station, VISCA and NDI cameras, and the nine sources' },
+  { id: 'u20261217-m6', module: 'm6', date: 'Dec 17', title: 'Connecting an Xbox controller to your phone or laptop' },
+  { id: 'u20261217-m7', module: 'm7', date: 'Dec 17', title: 'What the director sees, the director\'s joystick, overlays and the lyrics corner, the STREAM button, and switching the director' },
+  { id: 'u20261217-m8', module: 'm8', date: 'Dec 17', title: 'What you see while auto-tracking, and the last-resort restart' },
+  { id: 'u20261219-m7', module: 'm7', date: 'Dec 19', title: 'Your own presets as the second operator, and when the director takes over your camera (LW Broadcaster 1.21 and 1.22)' },
+].concat(Array.isArray(window.PTZ_UPDATES) ? window.PTZ_UPDATES : []);
+// Updates a learner still has to catch up on: modules they passed before the update came out.
+function pendingUpdates(moduleId) {
+  return COURSE_UPDATES.filter((u) => (!moduleId || u.module === moduleId) && G.quiz[u.module] && G.quiz[u.module].passed && !(G.quiz[u.module].ups || []).includes(u.id));
+}
 const LEVELS = [['Trainee', 0], ['Spotter', 100], ['Framer', 300], ['Steady hand', 600], ['Camera operator', 1000], ['Smooth operator', 1500], ['Shot caller', 2000], ['Broadcast pro', 2300]];
 const DRILL_XP = [0, 50, 100, 200]; // bronze 50, silver +50, gold +100
 const TIERS = {
@@ -1052,7 +1077,7 @@ const TIER_HINT = {
   follow: 'Silver: framed 90%, good headroom 70%. Gold: 95%, 85% and 10 moves or fewer.',
 };
 const tierOf = (id) => (G.drills[id] ? G.drills[id].tier : 0);
-const quizXp = (r) => (r && r.passed ? 50 + (r.firstTry ? 25 : 0) + (r.perfect ? 25 : 0) : 0);
+const quizXp = (r) => (r && r.passed ? 50 + (r.firstTry ? 25 : 0) + (r.perfect ? 25 : 0) + UPDATE_XP * (r.bon || []).filter((id) => COURSE_UPDATES.some((u) => u.id === id)).length : 0);
 function totalXp() {
   let xp = 0;
   for (const id in G.quiz) if (QUIZZES.some((q) => q.id === id)) xp += quizXp(G.quiz[id]);
@@ -1190,7 +1215,7 @@ const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 function renderQuizList() {
   $('qList').innerHTML = QUIZZES.map((z, i) => {
     const r = G.quiz[z.id];
-    const st = !r ? `<span class="st">Not taken · up to 100 XP</span>` : r.passed ? `<span class="st ${r.perfect ? 'gold' : 'pass'}">Passed · best ${r.best}% · ${quizXp(r)} XP</span>` : `<span class="st">Best ${r.best}% · try again</span>`;
+    const st = !r ? `<span class="st">Not taken · up to 100 XP</span>` : r.passed && pendingUpdates(z.id).length ? `<span class="st newc">Updated · pass again for +${UPDATE_XP * pendingUpdates(z.id).length} XP</span>` : r.passed ? `<span class="st ${r.perfect ? 'gold' : 'pass'}">Passed · best ${r.best}% · ${quizXp(r)} XP</span>` : `<span class="st">Best ${r.best}% · try again</span>`;
     if (!quizOpen(z.id)) return `<button class="qitem locked" data-q="${z.id}"><small>Module ${i + 1}</small><b>${esc(z.name)}</b><small>${z.qs.length} questions</small><span class="st">${finalDrillGap(z.id) >= 0 ? `Earn a medal on ${esc(drillName(missingDrills(finalDrillGap(z.id))[0]))} (module ${finalDrillGap(z.id) + 1}) first` : `Read the module ${i + 1} lesson first`}</span></button>`;
     return `<button class="qitem" data-q="${z.id}"><small>Module ${i + 1}</small><b>${esc(z.name)}</b><small>${z.qs.length} questions</small>${st}</button>`;
   }).join('');
@@ -1241,7 +1266,12 @@ function answer(k) {
 function finishQuiz() {
   const { z, right } = QZ, n = z.qs.length, pct = Math.round((right / n) * 100), passed = pct >= 80;
   const before = totalXp(), old = G.quiz[z.id] || { attempts: 0, best: 0 };
-  const r = { attempts: old.attempts + 1, best: Math.max(old.best || 0, pct), passed: !!old.passed || passed, firstTry: !!old.firstTry || (passed && old.attempts === 0), perfect: !!old.perfect || pct === 100 };
+  const r = { ...old, attempts: old.attempts + 1, best: Math.max(old.best || 0, pct), passed: !!old.passed || passed, firstTry: !!old.firstTry || (passed && old.attempts === 0), perfect: !!old.perfect || pct === 100 };
+  if (passed) { // this pass covers every update to the module; it's a bonus only if they had passed before it came out
+    const mine = COURSE_UPDATES.filter((u) => u.module === z.id), ups = new Set(old.ups || []), bon = new Set(old.bon || []);
+    for (const u of mine) { if (!ups.has(u.id) && old.passed) bon.add(u.id); ups.add(u.id); }
+    if (mine.length) { r.ups = [...ups]; r.bon = [...bon]; }
+  }
   G.quiz[z.id] = r;
   G.log.push({ source: 'course', kind: 'quiz', module: QUIZZES.indexOf(z) + 1, score: pct, attempt: r.attempts, xp: quizXp(r) - quizXp(old), ts: Date.now() });
   if (G.log.length > 300) G.log = G.log.slice(-300);
@@ -1312,10 +1342,15 @@ function renderLessons() {
     const open = lessonUnlocked(i), r = G.quiz[l.id];
     const blk = drillBlock(i), quizOk = i <= 0 || !lessonQuiz(LESSONS[i - 1]) || !!(G.quiz[LESSONS[i - 1].id] && G.quiz[LESSONS[i - 1].id].passed);
     const need = !open && quizOk && blk >= 0 ? `<span class="st">Earn a medal on ${esc(drillName(missingDrills(blk)[0]))} (module ${blk + 1}) to open</span>` : '';
-    const st = need || (!open ? `<span class="st">Pass the module ${i} quiz to open</span>` : r && r.passed ? `<span class="st pass">Done · quiz passed</span>` : `<span class="st">Open${l.minutes ? ' · about ' + (+l.minutes) + ' min' : ''}</span>`);
+    const st = need || (!open ? `<span class="st">Pass the module ${i} quiz to open</span>` : r && r.passed && pendingUpdates(l.id).length ? `<span class="st newc">New content · redo for +${UPDATE_XP * pendingUpdates(l.id).length} XP</span>` : r && r.passed ? `<span class="st pass">Done · quiz passed</span>` : `<span class="st">Open${l.minutes ? ' · about ' + (+l.minutes) + ' min' : ''}</span>`);
     const vid = WALKS[l.id] ? '<span class="wtbadge">▶ Video</span>' : '';
     html += `<button class="qitem ${open ? '' : 'locked'}" data-l="${i}" ${open ? '' : 'aria-disabled="true"'}><small>Module ${i + 1}</small><b>${esc(l.title)}</b>${vid}${st}</button>`;
   });
+  const pend = pendingUpdates();
+  $('lNews').hidden = !pend.length;
+  $('lNews').innerHTML = pend.length ? `<h3>New since you finished</h3><p class="note">These modules have new content. Your XP and scores are safe. Read the new parts and pass the quiz again for <b class="gold">+${UPDATE_XP} XP</b> each.</p>${[...new Set(pend.map((u) => u.module))].map((m) => { const i = LESSONS.findIndex((l) => l.id === m); return i < 0 ? '' : `<button class="newrow" data-l="${i}"><b>Module ${i + 1}: ${esc(LESSONS[i].title)}</b><small>${pend.filter((u) => u.module === m).map((u) => `${esc(u.date)}: ${esc(u.title)}`).join('<br>')}</small></button>`; }).join('')}` : '';
+  $('lNews').querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => openLesson(+b.dataset.l)));
+  document.querySelector('[data-tab="lessons"]').classList.toggle('hasnew', pend.length > 0);
   $('lList').innerHTML = html + '</div>';
   $('lList').querySelectorAll('button').forEach((b) => (b.onclick = () => { const i = +b.dataset.l; if (lessonUnlocked(i)) openLesson(i); }));
   if (lessonOpen !== null && !$('lBox').hidden) openLesson(lessonOpen, true);
@@ -1329,6 +1364,7 @@ function openLesson(i, keepScroll) {
   $('lBox').innerHTML = `<button id="lBack">← All lessons</button>
     <div class="note" style="margin-top:14px">${esc(l.part || '')} · Module ${i + 1}${l.minutes ? ' · about ' + (+l.minutes) + ' minutes' : ''}</div>
     <h3>${esc(l.title)}</h3>
+    ${pendingUpdates(l.id).length ? `<div class="task newin"><b>New since you passed this module:</b> ${pendingUpdates(l.id).map((u) => esc(u.title)).join('; ')}. Read through, then pass the quiz again for <b class="gold">+${UPDATE_XP * pendingUpdates(l.id).length} XP</b>.</div>` : ''}
     ${wtHtml(l.id)}
     ${(l.parts || []).map((p) => `<h4>${esc(p.title)}</h4>${mdText(p.body)}`).join('')}
     ${l.task ? `<div class="task"><b>Try it.</b> ${mdText(l.task)}</div>` : ''}
@@ -1438,8 +1474,7 @@ $('bLoad').onclick = () => {
     if (!t.startsWith('PTZ1-')) throw 0;
     const d = JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));
     const before = totalXp();
-    for (const id in d.quiz || {}) { const a = G.quiz[id] || {}, b = d.quiz[id]; G.quiz[id] = { attempts: Math.max(a.attempts || 0, b.attempts || 0), best: Math.max(a.best || 0, b.best || 0), passed: !!(a.passed || b.passed), firstTry: !!(a.firstTry || b.firstTry), perfect: !!(a.perfect || b.perfect) }; }
-    for (const id in d.drills || {}) if (TIERS[id]) G.drills[id] = { tier: clamp(Math.max(tierOf(id), +d.drills[id].tier || 0), 0, 3), attempts: Math.max((G.drills[id] && G.drills[id].attempts) || 0, d.drills[id].attempts || 0) };
+    mergeInto(G, migrateIds({ quiz: d.quiz || {}, drills: d.drills || {} })); // same best-of-both merge as accounts
     gain(before, 'Progress loaded');
     acctAfterGain(null);
     $('codeMsg').textContent = 'Loaded. Your best results from both devices are combined.';
@@ -1482,7 +1517,7 @@ function route() {
   if (t !== 'quizzes') endQuiz();
   if (t === 'practice') pairFirstTime();
   if (t !== 'lessons' || gated) wtPause();
-  document.body.dataset.tab = t;
+  document.body.dataset.page = t;
 }
 /* ---------- welcome: an account comes first ----------
    Lessons and Quizzes need an account (Micah's rule), so results always save to it.
@@ -1602,7 +1637,7 @@ async function onUser(u) {
 // Keeps the best of both: results only ever go up when two copies meet.
 function mergeInto(dst, src) {
   dst.quiz = dst.quiz || {}; dst.drills = dst.drills || {};
-  for (const id in src.quiz || {}) { const a = dst.quiz[id] || {}, b = src.quiz[id] || {}; dst.quiz[id] = { attempts: Math.max(a.attempts || 0, b.attempts || 0), best: Math.max(a.best || 0, b.best || 0), passed: !!(a.passed || b.passed), firstTry: !!(a.firstTry || b.firstTry), perfect: !!(a.perfect || b.perfect) }; }
+  for (const id in src.quiz || {}) { const a = dst.quiz[id] || {}, b = src.quiz[id] || {}; dst.quiz[id] = { attempts: Math.max(a.attempts || 0, b.attempts || 0), best: Math.max(a.best || 0, b.best || 0), passed: !!(a.passed || b.passed), firstTry: !!(a.firstTry || b.firstTry), perfect: !!(a.perfect || b.perfect) }; const ups = [...new Set([...(a.ups || []), ...(b.ups || [])])], bon = [...new Set([...(a.bon || []), ...(b.bon || [])])]; if (ups.length) dst.quiz[id].ups = ups; if (bon.length) dst.quiz[id].bon = bon; }
   for (const id in src.drills || {}) { const a = dst.drills[id] || {}, b = src.drills[id] || {}; dst.drills[id] = { tier: clamp(Math.max(a.tier || 0, +b.tier || 0), 0, 3), attempts: Math.max(a.attempts || 0, b.attempts || 0) }; }
 }
 // Moves results saved under an old id to its new id (see ID_ALIASES), keeping the better result.
