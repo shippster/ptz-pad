@@ -398,7 +398,9 @@ Note: **A** on its own starts auto-tracking, not preset 1. You'll use it in Modu
 
 - **Hold a waist-up** on someone walking across the stage, keeping looking room ahead of them.
 - **A 10-second push-in** from waist-up to elbows-up with gentle RT pressure.
-- **A slow pan** across the band in precision mode (hold RB), with no stops or jerks.`
+- **A slow pan** across the band in precision mode (hold RB), with no stops or jerks.
+
+On the Practice camera tab, the directions are above the picture. The grid turns **green when you're doing it right** and **red when you need to adjust**, and the line above the picture says what to change. That's only for practice: in the booth, red means live and green means preview.`
       }
     ],
     task: 'Complete the three drills at rehearsal while a lead watches.',

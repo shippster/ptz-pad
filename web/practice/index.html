@@ -67,10 +67,45 @@ header p{margin:4px 0 0;color:var(--dim)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
 .card p{margin:6px 0}
 .drills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.drills button{min-height:40px;padding:0 10px;font-size:14px}
-.drills button.on.done::after{color:#0a7a2f}
-#dStatus{font-weight:600;margin-top:8px;padding:8px 10px;border-radius:8px;background:#262a31}
-#dStatus.pass{background:#12391f;color:#b8f5c8}
+.drills button{min-height:44px;padding:0 12px;font-size:14px}
+/* the simulator screen: directions on top, then the picture, always 16:9 so the grid colors match what is seen */
+#sim,#mon{scroll-margin-top:8px}
+.mon.sim{aspect-ratio:auto}
+.sim .pic{position:relative;width:100%;aspect-ratio:16/9;margin:0 auto}
+.coach{background:var(--panel);padding:10px 12px 0}
+.ctop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ctop h3{margin:0;font-size:20px}
+.ctop .cbtns{display:flex;gap:6px;flex:none}
+.ctop button{min-height:44px;padding:0 12px;font-size:14px}
+#dGo{margin:4px 0 8px;font-size:16px;line-height:1.4}
+.cue{display:flex;align-items:center;gap:10px;margin:0 -12px;padding:8px 12px;min-height:46px;font-weight:600;font-size:17px;line-height:1.3;background:#262a31}
+.cue i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 16px/1 Barlow,sans-serif;background:#59606d;color:#fff}
+.cue #dStatus{flex:1}
+.cue #dCount{flex:none;font-variant-numeric:tabular-nums}
+.cue.good,.cue.pass{background:#12391f;color:#c9f8d5}.cue.good i,.cue.pass i{background:var(--green);color:#06210e}
+.cue.fix{background:#4a1714;color:#ffdcd8}.cue.fix i{background:var(--red)}
+.sim .meter{margin:0 -12px;border-radius:0}
+.checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:32px}
+.checks span{padding:3px 11px;border-radius:999px;font-weight:600;font-size:15px;border:1px solid}
+.checks .todo{border-color:#59606d;color:var(--dim)}.checks .y{background:#12391f;border-color:#2b7a45;color:#c9f8d5}.checks .n{background:#4a1714;border-color:#a33a32;color:#ffdcd8}
+.mon.fs{border-radius:0;display:flex;flex-direction:column;background:#000}
+.mon.fs .coach{width:100%}
+.mon.fs .pic{width:min(100%,calc((100dvh - var(--coach-h,120px) - 6px)*16/9));margin:auto}
+@media(orientation:landscape) and (max-height:520px){
+  .mon.sim:not(.fs) .pic{width:min(100%,calc((100dvh - var(--coach-h,120px) - 14px)*16/9))}
+  .drills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.drills button{flex:none}
+  .coach{padding-top:4px}#dGo{margin:0 0 4px;font-size:15px;line-height:1.3}.cue{min-height:40px;padding:4px 12px}
+}
+@media(max-width:719px){
+  .drills{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 10px;padding:0 16px 4px;scrollbar-width:none}
+  .drills button{flex:none}
+  .ctop h3{font-size:19px}
+  .cue{min-height:60px}
+  /* stick and zoom right under the picture, so both stay on screen while driving */
+  #touch{grid-template-columns:1fr 1fr;justify-items:center;margin-top:8px}
+  #dGo{font-size:15px;line-height:1.35;margin:2px 0 6px}
+  #touch .tbtns{grid-column:1/-1;order:1}
+}
 .meter{height:8px;background:#262a31;border-radius:4px;overflow:hidden;margin-top:8px}
 .meter b{display:block;height:100%;width:0;background:var(--green);transition:width .1s}
 .reads{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:15px;margin-top:8px}
@@ -183,7 +218,7 @@ body:not([data-page=practice]) footer{display:none}
 .badge b{display:block;color:var(--dim);font:700 18px "Barlow Condensed",sans-serif}
 .badge.got{border:1px solid var(--gold);color:var(--ink)}.badge.got b{color:var(--gold)}
 input{font:16px Barlow,sans-serif;color:var(--ink);background:#20242b;border:1px solid #3a404b;border-radius:10px;min-height:44px;padding:0 12px;flex:1;min-width:200px}
-#xpPop{position:fixed;left:50%;top:84px;transform:translate(-50%,0);background:var(--gold);color:#1a1405;font:700 22px "Barlow Condensed",sans-serif;padding:8px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:9}
+#xpPop{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;text-align:center;transform:translate(-50%,0);background:var(--gold);color:#1a1405;font:700 22px "Barlow Condensed",sans-serif;padding:8px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:9}
 #xpPop.show{opacity:1;transform:translate(-50%,8px)}
 @media(prefers-reduced-motion:reduce){#xpPop,.xpbar b{transition:none}}
 /* phones first: compact header, tabs along the bottom like an app, big tap targets */
@@ -349,8 +384,16 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
   <div class="chiprow"><button id="bPair" type="button" class="pairbtn">🎮 Connect a controller</button><div id="chip"><i></i><span id="chipText">No controller yet. Press any button on it.</span></div></div>
   <p class="protip"><b>Pro tip:</b> hold the <b>precision bumper (RB)</b> for slower, more accurate moves. It drops the camera to 30% speed, so small framing fixes look smooth on the stream. On a phone, hold <b>Precision</b> in Touch controls.</p>
   <div class="stage">
-    <div>
-      <div class="mon" id="mon">
+    <div id="sim">
+      <div class="drills" id="drills" role="group" aria-label="Pick a drill"></div>
+      <div class="mon sim" id="mon">
+        <div class="coach" id="coach">
+          <div class="ctop"><h3 id="dTitle"></h3><div class="cbtns"><button id="dAgain" type="button">Retry</button><button id="dNext" type="button" class="on" hidden>Next</button></div></div>
+          <p id="dGo"></p>
+          <div class="cue" id="cue"><i id="cIco" aria-hidden="true"></i><span id="dStatus" role="status">Pick a drill, or just drive.</span><span id="dCount"></span></div>
+          <div class="meter"><b id="dMeter"></b></div>
+        </div>
+        <div class="pic">
         <canvas id="cv" aria-label="Virtual camera view of a church sanctuary"></canvas>
         <div class="hud">
           <div class="tl"><span class="tag" id="hCam">Camera 1</span><span class="tag red" id="hLive" hidden>ON AIR</span></div>
@@ -359,16 +402,9 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
           <div class="br"><span class="tag" id="hFocus">Auto focus</span></div>
           <div id="toast"></div>
         </div>
+        </div>
       </div>
-      <div class="bar">
-        <button id="bGrid" class="on" aria-pressed="true">Thirds grid</button>
-        <button id="bInv" aria-pressed="false" title="Push the stick up to tilt down, like a flight game. Controller only, same as LW Broadcaster's Invert tilt setting.">Invert tilt</button>
-        <button id="bTouch" aria-pressed="false">Touch controls</button>
-        <button id="bFull">Full screen</button>
-        <span class="sp"></span>
-        <label class="note" for="sDelay">Video delay</label>
-        <select id="sDelay"><option value="0">None</option><option value="150">0.15 s</option><option value="300">0.3 s</option></select>
-      </div>
+      <div class="checks" id="checks"></div>
       <div id="touch" aria-label="Touch controls">
         <div class="joy" id="joy" aria-label="Pan and tilt stick"><b></b></div>
         <div class="tbtns">
@@ -378,6 +414,15 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
           <button data-t="cam">Next camera</button><button data-t="live">Go live</button><button data-t="home">Home</button>
         </div>
         <div class="rock" id="rock" aria-label="Zoom rocker"><span>IN</span><span>OUT</span><b></b></div>
+      </div>
+      <div class="bar">
+        <button id="bGrid" class="on" aria-pressed="true">Thirds grid</button>
+        <button id="bInv" aria-pressed="false" title="Push the stick up to tilt down, like a flight game. Controller only, same as LW Broadcaster's Invert tilt setting.">Invert tilt</button>
+        <button id="bTouch" aria-pressed="false">Touch controls</button>
+        <button id="bFull">Full screen</button>
+        <span class="sp"></span>
+        <label class="note" for="sDelay">Video delay</label>
+        <select id="sDelay"><option value="0">None</option><option value="150">0.15 s</option><option value="300">0.3 s</option></select>
       </div>
       <div class="card padcard">
         <svg class="padsvg" viewBox="0 0 320 200" aria-hidden="true">
@@ -405,17 +450,18 @@ footer{padding:30px 0 40px;color:var(--dim);font-size:14px}
 
     <div class="side">
       <div class="card">
-        <h3>Drills</h3>
-        <div class="drills" id="drills"></div>
-        <div id="dTitle" style="font-weight:600"></div>
-        <p id="dText"></p>
-        <div id="dStatus">Pick a drill, or just drive.</div>
-        <div class="meter"><b id="dMeter"></b></div>
+        <h3>Your shot right now</h3>
         <dl class="reads">
           <dt>Shot</dt><dd id="rShot">–</dd>
           <dt>Headroom</dt><dd id="rHead">–</dd>
           <dt>Speaker in frame</dt><dd id="rPos">–</dd>
         </dl>
+      </div>
+      <div class="card">
+        <h3>What the colors mean</h3>
+        <p><b style="color:#5fe085">✓ Green grid:</b> you're doing it right. Hold it, or keep going.</p>
+        <p><b style="color:#ff8a80">✗ Red grid:</b> adjust. The line above the picture says what to change.</p>
+        <p>A dashed outline shows where to put the head, or the cross. In the booth, red and green mean something else: live and preview.</p>
       </div>
     </div>
   </div>
@@ -705,6 +751,38 @@ function screenText(c, k) {
 }
 const kOf = (c, lz) => W / (HFOV / Math.exp(lz)) / dpr; // CSS px per camera degree
 function toScreen(c, x, y, k) { return { x: W / 2 + k * dpr * ((x - c.ox) * c.s - c.view.pan), y: Hc / 2 - k * dpr * ((y - c.oy) * c.s - c.view.tilt) }; }
+const MARK = { good: '#34e06a', pass: '#34e06a', fix: '#ff453a' };
+// The 3x3 grid doubles as the drill's feedback: green when the shot is right, red when it needs adjusting.
+function feedbackGrid(now) {
+  const col = mark === 'pass' && now - markAt > 3000 ? null : MARK[mark]; // back to white a moment after passing
+  const lines = () => {
+    ctx.beginPath();
+    for (const f of [1 / 3, 2 / 3]) { ctx.moveTo(W * f, 0); ctx.lineTo(W * f, Hc); ctx.moveTo(0, Hc * f); ctx.lineTo(W, Hc * f); }
+    if (col) ctx.rect(2 * dpr, 2 * dpr, W - 4 * dpr, Hc - 4 * dpr);
+    ctx.stroke();
+  };
+  ctx.save();
+  if (!col) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = dpr; lines(); ctx.restore(); return; }
+  ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 6 * dpr; lines();
+  ctx.strokeStyle = col; ctx.lineWidth = 3.5 * dpr; lines();
+  const a = mark !== 'pass' && drill && (typeof drill.aim === 'function' ? drill.aim() : drill.aim);
+  if (a) { // dashed outline of where the subject goes
+    const path = () => {
+      ctx.beginPath();
+      if (a.box) { ctx.rect(W * (0.5 - a.box[0]), Hc * (0.5 - a.box[1]), W * a.box[0] * 2, Hc * a.box[1] * 2); }
+      else { // head and shoulders at waist-up size (a head is 13.6% of a person's height, shoulders 30%)
+        const u = Hc / 0.58, x = W * a.fx, y = Hc * 0.27, hr = u * 0.068, sh = u * 0.15, sy = y + u * 0.1;
+        ctx.arc(x, y, hr * 1.15, 0, 7);
+        ctx.moveTo(x - sh, sy + u * 0.12); ctx.quadraticCurveTo(x - sh, sy, x - sh * 0.55, sy); ctx.moveTo(x + sh, sy + u * 0.12); ctx.quadraticCurveTo(x + sh, sy, x + sh * 0.55, sy);
+      }
+      ctx.stroke();
+    };
+    ctx.setLineDash([7 * dpr, 5 * dpr]);
+    ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 5 * dpr; path();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 * dpr; path();
+  }
+  ctx.restore();
+}
 function render(now, c = cam(), still = false) {
   const v = c.view, k = kOf(c, v.lz) * dpr;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, Hc);
@@ -713,12 +791,7 @@ function render(now, c = cam(), still = false) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   screenText(c, k / dpr);
   if (!af) { ctx.fillStyle = 'rgba(0,0,0,0)'; }
-  if (grid && !still) {
-    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = dpr;
-    ctx.beginPath();
-    for (const f of [1 / 3, 2 / 3]) { ctx.moveTo(W * f, 0); ctx.lineTo(W * f, Hc); ctx.moveTo(0, Hc * f); ctx.lineTo(W, Hc * f); }
-    ctx.stroke();
-  }
+  if (grid && !still) feedbackGrid(now);
 }
 
 /* ---------- input ---------- */
@@ -926,98 +999,150 @@ function measure(c) {
 const listeners = [];
 function emit(type, n) { for (const f of listeners) f(type, n); }
 let drill = null, hold = 0;
-function status(txt, pass) { const s = $('dStatus'); s.textContent = txt; s.classList.toggle('pass', !!pass); }
+let mark = 'free', markAt = 0; // what the grid shows: 'good' green, 'fix' red, 'pass' green for a moment, 'free' white
+const ICON = { good: '✓', pass: '★', fix: '✗', free: '•' };
+/* The one place a drill gives feedback. state colors the grid and the line above the picture,
+   msg says what to do, checks are [label, ok] pairs (null: not done yet), count is a running number (kept out of the
+   screen reader's live text so it isn't read out many times a second). */
+let shownChecks = '';
+function coach(state, msg, checks, count) {
+  if (mark !== state) { mark = state; markAt = performance.now(); $('cue').className = 'cue ' + state; $('cIco').textContent = ICON[state]; }
+  if ($('dStatus').textContent !== msg) $('dStatus').textContent = msg;
+  if ($('dCount').textContent !== (count || '')) $('dCount').textContent = count || '';
+  const h = (checks || []).map(([t, ok]) => `<span class="${ok ? 'y' : ok == null ? 'todo' : 'n'}">${ok ? '✓' : ok == null ? '○' : '✗'} ${t}</span>`).join('');
+  if (h !== shownChecks) { shownChecks = h; $('checks').innerHTML = h; }
+}
 function meter(f) { $('dMeter').style.width = Math.round(clamp(f, 0, 1) * 100) + '%'; }
-function holdFor(ok, secs, dt, okText, notText) {
+function holdFor(ok, secs, dt, okText, notText, checks) {
   hold = ok ? hold + dt : 0; meter(hold / secs);
-  if (hold >= secs) return true;
-  status(ok ? okText + ' Hold it…' : notText, false); return false;
+  if (hold >= secs) { coach('good', okText, checks); return true; }
+  coach(ok ? 'good' : 'fix', ok ? okText + ' Hold it…' : notText, checks, ok ? (secs - hold).toFixed(1) + ' s' : ''); return false;
 }
 const pct = (f) => Math.round(f * 100) + '%';
+// Good headroom, everywhere on this page: a little space above the head, or the eyes on the top third line.
+const roomHigh = (m) => m.room >= 0.22 && m.eyeFromTop >= 0.36; // too much space above
+const roomGood = (m) => m.room > 0.02 && !roomHigh(m);
+const roomSay = (m) => (m.room <= 0.02 ? 'Tilt up. He needs a little space above his head.' : 'Tilt down. Too much space above his head.');
+const findHim = (m) => (m.fx <= 0.05 ? 'Pan left to find the pastor.' : m.fx >= 0.95 ? 'Pan right to find the pastor.' : m.eyeFromTop <= 0.03 ? 'Tilt up to find the pastor.' : 'Tilt down to find the pastor.');
+const onTouch = () => $('touch').classList.contains('show');
+const saveHow = () => (onTouch() ? 'tap Save to…, then Preset 2' : 'hold View and press B');
+const recallHow = () => (onTouch() ? 'tap Preset 2' : 'press B');
 const DRILLS = [
-  { id: 'free', name: 'Free drive', text: 'The pastor preaches and walks; the band plays. Try every button. Watch the controller picture light up.', pastor: 'loop', start() { status('Just drive. Pick a drill when you’re ready.'); meter(0); }, tick() {} },
-  { id: 'cross', name: '1 · Find the cross', text: 'Pan and tilt to the cross on the back wall, center it, and zoom in to at least 3×. Push the stick only a little for slow moves.', pastor: 'loop',
+  { id: 'free', name: 'Free drive', text: () => 'Drive any way you like. Pick a drill above to get directions here and a grid that turns green or red.', pastor: 'loop', start() { coach('free', 'Just drive. Nothing is scored.'); meter(0); }, tick() {} },
+  { id: 'cross', name: '1 · Find the cross', text: () => 'Put the middle of the cross in the dashed box, zoom in to 3× or closer, and hold for 1.5 seconds.', pastor: 'loop', aim: { box: [0.08, 0.1] },
     tick(m, c, dt) {
-      const v = c.view, fw = HFOV / Math.exp(v.lz), fh = fw * 9 / 16;
-      const x = ((0 - c.ox) * c.s - v.pan) / fw, y = ((8 - c.oy) * c.s - v.tilt) / fh, z = Math.exp(v.lz);
-      return holdFor(Math.abs(x) < 0.08 && Math.abs(y) < 0.1 && z >= 3, 1.5, dt, 'Centered at ' + z.toFixed(1) + '×.', z < 3 ? `Zoom: ${z.toFixed(1)}×. Get to 3× with RT.` : 'Center the cross in the frame.');
+      const v = c.view, fw = HFOV / Math.exp(v.lz), fh = fw * 9 / 16, z = Math.exp(v.lz);
+      const at = clamp(v.tilt / c.s + c.oy, 8, 9.4); // the middle of the whole cross, or where its beams meet
+      const x = ((0 - c.ox) * c.s - v.pan) / fw, y = ((at - c.oy) * c.s - v.tilt) / fh;
+      const xOk = Math.abs(x) < 0.08, yOk = Math.abs(y) < 0.1, zOk = z >= 3;
+      const why = !xOk ? (x > 0 ? 'Pan right to the cross.' : 'Pan left to the cross.') : !yOk ? (y > 0 ? 'Tilt up to the cross.' : 'Tilt down to the cross.') : `Zoom in. You're at ${z.toFixed(1)}×, get to 3×.`;
+      return holdFor(xOk && yOk && zOk, 1.5, dt, 'Cross is centered.', why, [['Left and right', xOk], ['Up and down', yOk], ['Zoom 3×', zOk]]);
     } },
-  { id: 'headroom', name: '2 · Medium shot, good headroom', text: 'The pastor is at the pulpit. Frame him waist up, with a little space above his head (about a finger’s width on a phone) and his eyes near the top third line.', pastor: 'pulpit',
+  { id: 'headroom', name: '2 · Medium shot, good headroom', text: () => 'Zoom in on the pastor until he fits the dashed outline: waist up, eyes near the top line. Hold for 2 seconds.', pastor: 'pulpit', aim: { fx: 0.5 },
     tick(m, c, dt) {
-      const sizeOk = m.ratio > 0.42 && m.ratio < 0.75, roomOk = m.room > 0.03 && m.room < 0.16, xOk = m.fx > 0.28 && m.fx < 0.72;
-      const why = !m.inFrame ? 'Find the pastor at the pulpit.' : m.ratio >= 0.75 ? 'Zoom in: waist up is a medium shot.' : m.ratio <= 0.42 ? 'Too tight. Zoom out to waist up.' : m.room <= 0.03 ? 'Head is cut off or touching the top. Tilt up a little.' : m.room >= 0.16 ? 'Too much headroom. Tilt down so his eyes sit near the top third line.' : 'Bring him nearer the middle.';
-      return holdFor(sizeOk && roomOk && xOk && m.inFrame, 2, dt, 'Nice medium shot.', why);
+      const sizeOk = m.ratio > 0.42 && m.ratio < 0.75, roomOk = roomGood(m), xOk = m.fx > 0.28 && m.fx < 0.72;
+      const why = !m.inFrame ? findHim(m) : !xOk ? (m.fx < 0.5 ? 'Pan left to bring him to the middle.' : 'Pan right to bring him to the middle.') : m.ratio >= 0.75 ? 'Zoom in to waist up.' : m.ratio <= 0.42 ? 'Too tight. Zoom out to waist up.' : roomSay(m);
+      return holdFor(sizeOk && roomOk && xOk && m.inFrame, 2, dt, 'Nice medium shot.', why, [['Waist up', m.inFrame && sizeOk], ['Headroom', m.inFrame && roomOk], ['Position', m.inFrame && xOk]]);
     } },
-  { id: 'thirds', name: '3 · Rule of thirds, lead room', text: 'The pastor has turned to talk to the right side of the room. Frame him waist up or closer, with his head on the left third line, so there’s room in front of where he’s looking.', pastor: 'turned',
+  { id: 'thirds', name: '3 · Rule of thirds, lead room', text: () => 'The pastor is looking right. Frame him waist up with his head on the left line, so the open space is in front of him. Hold for 2 seconds.', pastor: 'turned', aim: { fx: 0.335 },
     tick(m, c, dt) {
-      const ok = m.inFrame && m.ratio < 0.75 && m.ratio > 0.25 && m.fx > 0.25 && m.fx < 0.42 && m.room > 0.02 && m.room < 0.18;
-      const why = !m.inFrame ? 'Find the pastor, stage left of the pulpit.' : m.ratio >= 0.75 ? 'Zoom in to waist up or closer.' : m.fx >= 0.42 ? 'Give him lead room: put his head on the left third line.' : m.fx <= 0.25 ? 'Too far left. Ease him toward the left third line.' : m.room <= 0.02 ? 'Tilt up: he needs a little headroom.' : 'Too much headroom. Tilt down a little.';
-      return holdFor(ok, 2, dt, 'Lead room looks right.', why);
+      const sizeOk = m.ratio < 0.75 && m.ratio > 0.25, xOk = m.fx > 0.25 && m.fx < 0.42, roomOk = roomGood(m);
+      const why = !m.inFrame ? findHim(m) : m.ratio >= 0.75 ? 'Zoom in to waist up or closer.' : m.ratio <= 0.25 ? 'Too tight. Zoom out a little.' : m.fx >= 0.42 ? 'Pan right to put his head on the left line.' : m.fx <= 0.25 ? 'Pan left. He’s too close to the edge.' : roomSay(m);
+      return holdFor(m.inFrame && sizeOk && xOk && roomOk, 2, dt, 'Lead room looks right.', why, [['Waist up', m.inFrame && sizeOk], ['Left line', m.inFrame && xOk], ['Headroom', m.inFrame && roomOk]]);
     } },
-  { id: 'follow', name: '4 · Follow the walk', text: 'The pastor walks the stage for 40 seconds. Keep him framed full or medium wide. Make a few long, slow moves instead of many quick jabs.', pastor: 'loop',
+  { id: 'follow', name: '4 · Follow the walk', text: () => 'Keep the pastor framed for 40 seconds as he walks, from full body to waist up. Make a few long, slow moves, not quick jabs.', pastor: 'loop',
     start() { this.t = 0; this.inF = 0; this.room = 0; this.moves = 0; this.moving = false; P.i = 0; P.waiting = true; P.t = 0; people.pastor.x = -4; },
     tick(m, c, dt) {
       this.t += dt;
-      const sized = m.ratio < 1.6 && m.ratio > 0.4;
+      const sized = m.ratio < 1.6 && m.ratio > 0.4, roomOk = roomGood(m);
       if (m.inFrame && sized) this.inF += dt;
-      if (m.inFrame && sized && m.room > 0.02 && m.room < 0.22) this.room += dt;
+      if (m.inFrame && sized && roomOk) this.room += dt;
       const mv = Math.abs(c.vp) > 0.3; if (mv && !this.moving) this.moves++; this.moving = mv;
       meter(this.t / 40);
-      if (this.t < 40) { status(`${Math.ceil(40 - this.t)} s left · framed ${pct(this.inF / this.t)} · moves ${this.moves}`, false); return false; }
-      const f = this.inF / this.t, r = this.room / this.t; this.f = f; this.r = r;
-      if (f >= 0.8) { status(`Done: framed ${pct(f)}, good headroom ${pct(r)}, ${this.moves} moves. Fewer, smoother moves look better on the stream.`, true); this.over = true; return true; }
-      status(`Framed ${pct(f)} of the time. Aim for 80%. Press Start again to retry; try a wider shot.`, false); this.over = true; return false;
-    } },
-  { id: 'push', name: '5 · Slow push-in', text: 'Start wide. Zoom in slowly to a close-up of the pastor at the pulpit, taking at least 4 seconds, and keep his head in the frame the whole way. Light pressure on RT.', pastor: 'pulpit',
-    start() { const c = cam(); moveTo(c, { pan: c.home.pan, tilt: c.home.tilt, lz: 0 }); this.t0 = null; this.lost = false; },
-    tick(m, c, dt) {
-      const z = Math.exp(c.view.lz);
-      if (this.t0 == null) { meter(0); if (z > 1.3 && !c.go) { this.t0 = performance.now(); this.lost = false; } status(z <= 1.3 ? 'Wide. Squeeze RT gently to begin.' : 'Zoom back out to wide to begin.', false); return false; }
-      if (!m.inFrame) this.lost = true;
-      const secs = (performance.now() - this.t0) / 1000;
-      meter(clamp(Math.log(z) / Math.log(1 / 0.42 * 4.5), 0, 1));
-      if (z <= 1.15) { this.t0 = null; return false; }
-      if (m.ratio <= 0.42) {
-        if (this.lost) status('He left the frame on the way in. Zoom out to wide and try again.', false);
-        else if (secs < 4) status(`Close-up in ${secs.toFixed(1)} s: too quick. Zoom out and go slower.`, false);
-        else { this.secs = secs; status(`Smooth: close-up in ${secs.toFixed(1)} s, head in frame the whole way.`, true); return true; }
+      const checks = [['In frame', m.inFrame], ['Size', m.inFrame && sized], ['Headroom', m.inFrame && roomOk]];
+      if (this.t < 40) {
+        const ok = m.inFrame && sized && roomOk;
+        const why = !m.inFrame ? findHim(m) : m.ratio >= 1.6 ? 'Zoom in until he fills the frame, head to toe.' : m.ratio <= 0.4 ? 'Too tight to follow. Zoom out.' : roomSay(m);
+        coach(ok ? 'good' : 'fix', ok ? (m.fx < 0.2 ? 'Good, but he’s near the edge. Ease left.' : m.fx > 0.8 ? 'Good, but he’s near the edge. Ease right.' : 'Good. Stay with him.') : why, checks, `${Math.ceil(40 - this.t)} s · framed ${pct(this.inF / this.t)}`);
         return false;
       }
-      status(`${secs.toFixed(1)} s · ${m.shot}`, false); return false;
+      const f = this.inF / this.t, r = this.room / this.t; this.f = f; this.r = r; this.over = true;
+      if (f >= 0.8) { coach('good', `Framed ${pct(f)}, good headroom ${pct(r)}, ${this.moves} moves.`, checks); return true; }
+      coach('fix', `Not yet: framed ${pct(f)}, and you need 80%. Tap Retry and try a wider shot.`); return false;
     } },
-  { id: 'preset', name: '6 · Save and recall a preset', text: 'Frame the pastor at the pulpit, waist up. Hold View and press B to save it as preset 2. Pan somewhere else, then press B alone to recall it.', pastor: 'pulpit',
-    start() { this.stage = 0; },
+  { id: 'push', name: '5 · Slow push-in', text: () => `Start wide. ${onTouch() ? 'Push the zoom slider up a little' : 'Squeeze RT gently'} and zoom slowly to a close-up of the pastor. Take 4 seconds or more and keep his head in the frame.`, pastor: 'pulpit',
+    start() { const c = cam(); moveTo(c, { pan: c.home.pan, tilt: c.home.tilt, lz: 0 }); this.t0 = null; this.lost = this.quick = false; },
+    tick(m, c, dt) {
+      const z = Math.exp(c.view.lz), back = this.lost ? 'He left the frame. Zoom all the way out and try again.' : 'Too quick. Zoom all the way out and go slower.';
+      if (z <= 1.15) this.t0 = null;
+      if (this.t0 == null) {
+        meter(0); if (z > 1.3 && !c.go) { this.t0 = performance.now(); this.lost = this.quick = false; }
+        if (!c.go) coach('good', onTouch() ? 'Wide and ready. Zoom in slowly.' : 'Wide and ready. Squeeze RT gently.');
+        else coach('free', 'Getting to the wide shot…');
+        return false;
+      }
+      const secs = (performance.now() - this.t0) / 1000, left = Math.max(0, Math.log(m.ratio / 0.42));
+      if (!m.inFrame) this.lost = true;
+      if (m.ratio <= 0.42 && secs < 4) this.quick = true; // stays failed until they go wide again
+      const fast = c.vz > 0.05 && secs + left / c.vz < 4; // at this speed they'd arrive in under 4 s
+      const checks = [['Head in frame', !this.lost], ['Slow and smooth', !this.quick && !fast]];
+      if (this.lost || this.quick) { meter(0); coach('fix', back, checks); return false; }
+      meter(Math.log(z) / (Math.log(z) + left));
+      if (m.ratio <= 0.42) { this.secs = secs; coach('good', `Smooth close-up in ${secs.toFixed(1)} s.`, checks); return true; }
+      const edge = m.fx < 0.18 ? 'Pan left' : m.fx > 0.82 ? 'Pan right' : m.eyeFromTop < 0.12 ? 'Tilt up' : m.eyeFromTop > 0.85 ? 'Tilt down' : '';
+      if (edge) coach('fix', `${edge}. He’s about to leave the frame.`, checks, secs.toFixed(1) + ' s');
+      else if (fast) coach('fix', 'Slow down. Ease off the zoom.', checks, secs.toFixed(1) + ' s');
+      else coach('good', 'Good. Keep zooming in slowly.', checks, secs.toFixed(1) + ' s');
+      return false;
+    } },
+  { id: 'preset', name: '6 · Save and recall a preset', text: () => `Three steps: frame the pastor about waist up, then ${saveHow()} to save. Pan away. Then ${recallHow()} to jump back.`, pastor: 'pulpit',
+    start() { this.stage = 0; }, aim() { return this.stage < 1 ? { fx: 0.5 } : null; },
     on(type, n) { const c = cam(); if (type === 'save' && n === 2) { const m = measure(c); this.stage = m.inFrame && m.ratio < 1.1 ? 1 : -1; } if (type === 'recall' && n === 2 && this.stage === 2) this.stage = 3; },
     tick(m, c, dt) {
-      const p = c.presets[2];
-      if (this.stage === -1) { status('Saved, but the pastor wasn’t framed tight enough. Frame him waist up and save again (View + B).', false); meter(0); return false; }
-      if (this.stage === 0) { status('Frame him, then hold View and press B.', false); meter(0); return false; }
-      if (this.stage === 1) { meter(0.4); status('Saved to preset 2. Now pan away from the pulpit.', false); if (p && Math.abs(c.pan - p.pan) > 6) this.stage = 2; return false; }
-      if (this.stage === 2) { meter(0.7); status('Now press B to go back to preset 2.', false); return false; }
-      if (!c.go) { meter(1); status('Preset 2 recalled. On Sunday, presets get you to a shot fast and the same every time.', true); return true; }
+      const p = c.presets[2], st = this.stage, checks = [['Saved', st >= 1 || (st < 0 ? false : null)], ['Panned away', st >= 2 || null], ['Recalled', st >= 3 || null]];
+      if (st < 1) {
+        const ok = m.inFrame && m.ratio < 1.1;
+        meter(0);
+        coach(ok ? 'good' : 'fix', ok ? `Step 1: framed. Now ${saveHow()}.` : (st < 0 ? 'Saved too early. ' : 'Step 1: ') + (m.inFrame ? 'Zoom in to waist up.' : findHim(m)), checks);
+        return false;
+      }
+      if (st === 1) { meter(0.4); coach('good', 'Step 2: saved. Now pan away from the pastor.', checks); if (p && Math.abs(c.pan - p.pan) > 6) this.stage = 2; return false; }
+      if (st === 2) { meter(0.7); coach('good', `Step 3: now ${recallHow()} to go back.`, checks); return false; }
+      if (!c.go) { meter(1); coach('good', 'Back on your saved shot.', checks); return true; }
       return false;
     } },
 ];
 listeners.push((type, n) => { if (drill && drill.on) drill.on(type, n); });
 function renderDrills() {
   $('drills').innerHTML = DRILLS.map((d) => `<button data-d="${d.id}" class="${drill === d ? 'on' : ''} ${tierOf(d.id) ? 'done' : ''}">${d.name}${tierOf(d.id) ? ' · ' + ['', 'Bronze', 'Silver', 'Gold'][tierOf(d.id)] : ''}</button>`).join('');
-  $('drills').querySelectorAll('button').forEach((b) => (b.onclick = () => startDrill(DRILLS.find((d) => d.id === b.dataset.d))));
+  $('drills').querySelectorAll('button').forEach((b) => (b.onclick = () => { startDrill(DRILLS.find((d) => d.id === b.dataset.d)); showSim(); }));
 }
+function drillText() { if (drill) $('dGo').textContent = drill.text(); } // the wording follows touch or controller
+const smallScreen = () => innerWidth < 720 || innerHeight <= 520;
+// On a phone, line up the directions, picture and stick on one screen; the drill buttons are just above.
+const showSim = () => $(smallScreen() ? 'mon' : 'sim').scrollIntoView({ block: 'start' });
+$('dAgain').onclick = () => startDrill(drill);
+$('dNext').onclick = () => startDrill(nextDrill());
+const nextDrill = () => DRILLS[DRILLS.indexOf(drill) + 1] || DRILLS[0];
 function startDrill(d) {
   drill = d; hold = 0; d.over = false; d.passed = false; d.t0 = performance.now(); P.mode = d.pastor;
   // Every start or retry begins from the camera's home shot, so a frame left from the last try can't score.
   if (d.id !== 'free') { const c = cam(); Object.assign(c, { pan: c.home.pan, tilt: c.home.tilt, lz: Math.log(c.home.z), vp: 0, vt: 0, vz: 0, go: null }); }
-  $('dTitle').textContent = d.name.replace(/^\d · /, ''); $('dText').textContent = d.text;
-  if (d.start) d.start(); else { status('Go.', false); meter(0); }
-  renderDrills();
+  $('dTitle').textContent = d.name.replace(/^(\d) · /, 'Drill $1: ');
+  $('dAgain').hidden = d.id === 'free'; $('dNext').hidden = true;
+  drillText(); coach('free', 'Go.'); meter(0);
+  if (d.start) d.start();
+  renderDrills(); showPicked();
 }
+// On a phone the drill buttons are one row that scrolls sideways: keep the picked one in sight.
+function showPicked() { const box = $('drills'), b = box.querySelector('.on'); if (b) box.scrollLeft += b.getBoundingClientRect().left - box.getBoundingClientRect().left - 16; }
 function drillTick(m, c, dt) {
   if (!drill || drill.passed || (drill.over && drill.id === 'follow')) return;
   if (drill.tick(m, c, dt) === true) {
     drill.passed = true;
     const tier = TIERS[drill.id] ? TIERS[drill.id](drill, (performance.now() - drill.t0) / 1000) : 1;
-    const base = drill.id === 'follow' ? $('dStatus').textContent : $('dStatus').textContent.replace(' Hold it…', '');
-    status(base + ' ' + ['', 'Bronze!', 'Silver!', 'Gold!'][tier] + (tier < 3 ? ' ' + TIER_HINT[drill.id] : ''), true);
+    coach('pass', $('dStatus').textContent + ' ' + ['', 'Bronze!', 'Silver!', 'Gold!'][tier] + (tier < 3 ? ' ' + TIER_HINT[drill.id] : ''));
+    $('dNext').hidden = nextDrill().id === 'free';
     awardDrill(drill.id, tier);
   }
 }
@@ -1094,11 +1219,11 @@ const TIERS = {
   follow: (d) => (d.f >= 0.95 && d.r >= 0.85 && d.moves <= 10 ? 3 : d.f >= 0.9 && d.r >= 0.7 ? 2 : 1),
 };
 const TIER_HINT = {
-  cross: 'Silver under 15 s, gold under 8 s. Tap the drill to go again.',
-  headroom: 'Silver under 20 s, gold under 10 s. Tap the drill to go again.',
-  thirds: 'Silver under 20 s, gold under 10 s. Tap the drill to go again.',
-  preset: 'Silver under 40 s, gold under 20 s. Tap the drill to go again.',
-  push: 'Silver takes 6 s or more, gold 8 s or more. Tap the drill to go again.',
+  cross: 'Silver under 15 s, gold under 8 s. Tap Retry for a better medal.',
+  headroom: 'Silver under 20 s, gold under 10 s. Tap Retry for a better medal.',
+  thirds: 'Silver under 20 s, gold under 10 s. Tap Retry for a better medal.',
+  preset: 'Silver under 40 s, gold under 20 s. Tap Retry for a better medal.',
+  push: 'Silver takes 6 s or more, gold 8 s or more. Tap Retry for a better medal.',
   follow: 'Silver: framed 90%, good headroom 70%. Gold: 95%, 85% and 10 moves or fewer.',
 };
 const tierOf = (id) => (G.drills[id] ? G.drills[id].tier : 0);
@@ -1367,7 +1492,7 @@ function practiceOwed() {
 // The first module that is locked only because of missing drills, or -1.
 function practiceLocked() { return LESSONS.findIndex((l, i) => { const quizOk = i <= 0 || !lessonQuiz(LESSONS[i - 1]) || !!(G.quiz[LESSONS[i - 1].id] && G.quiz[LESSONS[i - 1].id].passed); return quizOk && drillBlock(i) >= 0; }); }
 const owedList = (owed) => owed.map((o) => o.ids.map((id) => `${drillName(id)} (module ${o.i + 1})`).join(', ')).join(', ');
-function goDrill(id) { closeLesson(); location.hash = 'practice'; route(); startDrill(DRILLS.find((d) => d.id === id)); scrollTo(0, 0); }
+function goDrill(id) { closeLesson(); location.hash = 'practice'; route(); startDrill(DRILLS.find((d) => d.id === id)); showSim(); }
 const drillName = (id) => { const d = DRILLS.find((x) => x.id === id); return d ? d.name.replace(/^\d+ · /, '') : id; };
 function lessonUnlocked(i) {
   if (i <= 0) return true;
@@ -1425,7 +1550,7 @@ function openLesson(i, keepScroll) {
   $('lBack').onclick = closeLesson;
   if ($('lQuiz')) $('lQuiz').onclick = () => { if (!quizOpen(l.id) && finalDrillGap(l.id) >= 0) { openLesson(finalDrillGap(l.id)); scrollTo(0, 0); return; } location.hash = 'quizzes'; route(); startQuiz(l.id); };
   if ($('lNext')) $('lNext').onclick = () => openLesson(i + 1);
-  $('lBox').querySelectorAll('[data-drill]').forEach((b) => (b.onclick = () => { location.hash = 'practice'; route(); startDrill(DRILLS.find((d) => d.id === b.dataset.drill)); scrollTo(0, 0); }));
+  $('lBox').querySelectorAll('[data-drill]').forEach((b) => (b.onclick = () => { location.hash = 'practice'; route(); startDrill(DRILLS.find((d) => d.id === b.dataset.drill)); showSim(); }));
   if (!keepScroll) { scrollTo(0, 0); $('lBack').focus({ preventScroll: true }); }
 }
 function closeLesson() { wtStop(); lessonOpen = null; welcomeOpen = false; $('lBox').hidden = true; $('lHome').hidden = false; renderLessons(); }
@@ -1452,7 +1577,7 @@ function openWelcome() {
     <ol class="wsteps">
       <li><b>Watch the video</b>A short introduction to the module. The videos don't cover everything, so don't stop there.</li>
       <li><b>Read the whole lesson</b>The reading is the real lesson. The quiz asks about all of it, so read every part before you take the quiz.</li>
-      <li><b>Practice the drills (required)</b>On the Practice camera tab. Every drill needs at least a bronze medal. You can read up to two modules ahead, and then the next module stays locked until you do the drills you skipped.</li>
+      <li><b>Practice the drills (required)</b>On the Practice camera tab. The directions are above the picture, and the grid turns green when your shot is right and red when you need to adjust. Every drill needs at least a bronze medal. You can read up to two modules ahead, and then the next module stays locked until you do the drills you skipped.</li>
       <li><b>Pass the quiz</b>Score 80% to open the next module. You can retake a quiz as often as you like.</li>
     </ol>
     <div class="card pneed"><h3>The practice drills are required</h3><p>Reading and quizzes aren't enough on their own. Modules 2, 3, 4 and 6 have drills on the Practice camera tab, and each one needs at least a bronze medal. Skip them and Part 2 stays locked. Lessons shows a red <b>Practice needed</b> box with the drills you still owe.</p></div>
@@ -2044,7 +2169,7 @@ function hud(m, c) {
   $('hSpeed').textContent = 'Max speed ' + Math.round(S.maxSpeed * 100) + '%';
   $('hPrec').hidden = !precision; $('hLive').hidden = live !== ci; $('mon').classList.toggle('live', live === ci);
   $('rShot').textContent = m.inFrame ? m.shot : 'not in shot';
-  $('rHead').textContent = !m.inFrame ? '–' : m.room < 0 ? 'head cut off' : m.room < 0.03 ? 'tight (' + pct(m.room) + ')' : m.room > 0.18 ? 'too much (' + pct(m.room) + ')' : 'good (' + pct(m.room) + ')';
+  $('rHead').textContent = !m.inFrame ? '–' : m.room < 0 ? 'head cut off' : m.room < 0.03 ? 'tight (' + pct(m.room) + ')' : roomHigh(m) ? 'too much (' + pct(m.room) + ')' : 'good (' + pct(m.room) + ')';
   $('rPos').textContent = !m.inFrame ? '–' : m.fx < 0.42 ? 'left third' : m.fx > 0.58 ? 'right third' : 'center';
 }
 let last = performance.now(), hudT = 0;
@@ -2421,13 +2546,15 @@ function wtOverlay(c, m, show, r, fr) {
 /* ---------- page controls ---------- */
 $('bGrid').onclick = () => { grid = !grid; $('bGrid').classList.toggle('on', grid); $('bGrid').setAttribute('aria-pressed', grid); };
 const bT = $('bTouch');
-function showTouch(on) { $('touch').classList.toggle('show', on); bT.classList.toggle('on', on); bT.setAttribute('aria-pressed', on); }
+function showTouch(on) { $('touch').classList.toggle('show', on); bT.classList.toggle('on', on); bT.setAttribute('aria-pressed', on); drillText(); }
 bT.onclick = () => showTouch(!$('touch').classList.contains('show'));
 if (matchMedia('(pointer: coarse)').matches) showTouch(true);
 $('bFull').onclick = async () => { try { const m = $('mon'); if (document.fullscreenElement) await document.exitFullscreen(); else if (m.requestFullscreen) await m.requestFullscreen(); else if (m.webkitRequestFullscreen) m.webkitRequestFullscreen(); else toast('Full screen isn’t available here. Turn the phone sideways instead.'); } catch (e) { toast('Full screen isn’t available here. Turn the phone sideways instead.'); } };
 function showInv() { $('bInv').classList.toggle('on', invTilt); $('bInv').setAttribute('aria-pressed', invTilt); }
 $('bInv').onclick = () => { invTilt = !invTilt; try { localStorage.setItem('ptzTraining.invTilt', invTilt ? '1' : '0'); } catch (e) {} showInv(); };
 showInv();
+new ResizeObserver(() => $('mon').style.setProperty('--coach-h', $('coach').offsetHeight + 'px')).observe($('coach'));
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => $('mon').classList.toggle('fs', (document.fullscreenElement || document.webkitFullscreenElement) === $('mon')));
 $('sDelay').onchange = (e) => { delayMs = +e.target.value; };
 addEventListener('gamepadconnected', () => { if (!matchMedia('(pointer: coarse)').matches) showTouch(false); });
 
