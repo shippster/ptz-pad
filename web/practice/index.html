@@ -1266,6 +1266,9 @@ const BADGES = [
 
 /* ---------- quizzes (from the course's module lessons; Part 2 answers from LW Broadcaster 1.19.0) ---------- */
 // still: a rendered frame of the pastor. ratio = frame height / pastor height, room = headroom share, fx = head across the frame
+// Answers are shuffled every time a question is shown (answerOrder). List them in any order here; a is the
+// right one's place in this list. keep: n holds the last n answers in place, for ones that only read well
+// there (Both, Neither) or a numbered list (keep: 4).
 const QUIZZES = [
   { id: 'm1', name: 'Your role on a live stream', qs: [
     { q: 'What do viewers on YouTube see right now?', o: ['Preview', 'Program', 'Whatever camera you are driving', 'The Command log'], a: 1, why: 'Program is the live output. Anything on program is seen by everyone watching.' },
@@ -1301,11 +1304,11 @@ const QUIZZES = [
     { q: 'A camera button in LW Broadcaster is red. What does that mean?', o: ['It\'s on preview', 'It\'s live on program', 'It has lost its connection', 'It\'s auto-tracking'], a: 1, why: 'Red tally means live on program; green means preview.' },
     { q: 'A camera button is green. What does that mean?', o: ['It\'s on preview', 'It\'s live on program', 'It\'s your controller\'s camera', 'It\'s ready to update'], a: 0, why: 'Green means preview: the next shot lined up.' },
     { q: 'Your controller gives a short double rumble. Why?', o: ['The battery is low', 'Your camera just went live', 'A preset was saved', 'Auto-tracking lost the speaker'], a: 1, why: 'LW Broadcaster double-rumbles when your camera goes on program.' },
-    { q: 'Which setup lets two people each drive their own camera, with no switching?', o: ['1. Director', '2. One camera operator', '3. Two camera operators', '4. Director + camera operator'], a: 2, why: 'Two camera operators: each controller drives its own camera; preview, cut and Go live are off.' },
+    { q: 'Which setup lets two people each drive their own camera, with no switching?', o: ['1. Director', '2. One camera operator', '3. Two camera operators', '4. Director + camera operator'], a: 2, keep: 4, why: 'Two camera operators: each controller drives its own camera; preview, cut and Go live are off.' },
     { q: 'Which of these belongs to leads, not volunteers?', o: ['The Presets panel', 'Feel and connection', 'The camera list', 'The Command log'], a: 1, why: 'Camera settings, Feel and connection, TriCaster setup and Tracking PID control belong to leads.' },
     { q: 'How are our five cameras connected?', o: ['All five over NDI', '2 VISCA and 3 NDI', '3 VISCA and 2 NDI', 'All five over USB'], a: 1, why: 'Two VISCA cameras and three NDI cameras feed the TriCaster TC1.' },
     { q: 'On the TC1 multiview, which window shows what\'s live on YouTube?', o: ['Top right, red: PROGRAM', 'Top left, green: PREVIEW', 'Your own camera\'s box', 'Whichever box is biggest'], a: 0, why: 'Program (red, top right) is the live output. Preview (green, top left) is the next shot.' },
-    { q: 'Which kind of camera sends picture, sound and control over one network connection?', o: ['NDI (Cameras 3 to 5)', 'VISCA over IP (Cameras 1 and 2)', 'Both', 'Neither: picture always needs its own cable'], a: 0, why: 'NDI carries picture, sound and control on one network cable. VISCA over IP sends only the control commands; the picture travels on a separate cable.' },
+    { q: 'Which kind of camera sends picture, sound and control over one network connection?', o: ['NDI (Cameras 3 to 5)', 'VISCA over IP (Cameras 1 and 2)', 'Both', 'Neither: picture always needs its own cable'], a: 0, keep: 2, why: 'NDI carries picture, sound and control on one network cable. VISCA over IP sends only the control commands; the picture travels on a separate cable.' },
   ] },
   { id: 'm6', name: 'Driving with the Xbox controller', qs: [
     { q: 'How do you zoom in?', o: ['RT', 'LT', 'RB', 'Y'], a: 0, why: 'RT zooms in and LT zooms out; trigger pressure sets the speed.' },
@@ -1394,12 +1397,21 @@ function quizTop(label) {
   return `<div class="qtop"><button type="button" class="qquit" id="qQuit">✕ ${label}</button><span class="note">${esc(QZ.z.name)}</span></div>`;
 }
 function wireQuit() { $('qQuit').onclick = () => { endQuiz(); scrollTo(0, 0); }; }
+// The order to show a question's answers in, as places in item.o. Scoring still uses those places.
+function answerOrder(item) {
+  const ord = item.o.map((_, k) => k);
+  for (let n = ord.length - (item.keep || 0) - 1; n > 0; n--) {
+    const j = Math.floor(Math.random() * (n + 1));
+    [ord[n], ord[j]] = [ord[j], ord[n]];
+  }
+  return ord;
+}
 function showQ() {
   const { z, i } = QZ, item = z.qs[i];
   QZ.answered = false;
   $('qBox').innerHTML = `${quizTop('Quit quiz')}<div class="qprog" aria-hidden="true"><b style="width:${Math.round((i / z.qs.length) * 100)}%"></b></div><div class="note">Question ${i + 1} of ${z.qs.length}</div>
     ${item.still ? '<canvas class="qimg" id="qImg" aria-label="A camera shot of the pastor"></canvas>' : ''}
-    <div class="qq">${esc(item.q)}</div><div class="opts">${item.o.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join('')}</div><div id="qWhy"></div>`;
+    <div class="qq">${esc(item.q)}</div><div class="opts">${answerOrder(item).map((k) => `<button data-k="${k}">${esc(item.o[k])}</button>`).join('')}</div><div id="qWhy"></div>`;
   if (item.still) requestAnimationFrame(() => drawStill($('qImg'), item.still));
   $('qBox').querySelectorAll('.opts button').forEach((b) => (b.onclick = () => answer(+b.dataset.k)));
   wireQuit(); scrollTo(0, 0);
